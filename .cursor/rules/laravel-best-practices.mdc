@@ -1,0 +1,137 @@
+---
+description: Extended mandatory Laravel, Vue, and architecture standards
+alwaysApply: true
+---
+
+# Laravel Engineering Playbook (Mandatory)
+
+This rule is mandatory for every change in this project and must be consulted before implementing anything. If a change conflicts with this rule, prefer this rule unless the user explicitly requests an exception.
+
+## 1) Core Architecture Principles
+- Apply SRP (Single Responsibility Principle): each class/module has one clear responsibility.
+- Apply SOLID principles by default; avoid tight coupling and hidden side effects.
+- Respect MVC boundaries:
+  - Controllers: orchestration only (thin controllers).
+  - Models: data behavior, relationships, scopes, casts, accessors/mutators.
+  - Views: presentation only (no business logic).
+- Move business logic to dedicated services/actions (`app/Services`, `app/Actions`).
+- Keep domain rules centralized and reusable; avoid duplicating business rules across controllers/jobs/commands.
+- Use Form Requests for validation and authorization; avoid inline controller validation when complex.
+- Prefer dependency injection via constructor or method injection.
+
+## 2) Design Patterns (Use Pragmatically)
+- Use Service Layer for business workflows.
+- Use Repository pattern only when it provides clear abstraction value (do not over-engineer).
+- Use Strategy pattern for interchangeable business rules.
+- Use Factory pattern for object/test data creation.
+- Use DTO/value objects for explicit data contracts across layers when payloads become complex.
+- Use Action classes for single business operations with clear input/output.
+- Prefer composition over inheritance.
+
+## 3) Laravel Conventions and Structure
+- Prefer Laravel conventions over custom structures.
+- Use Eloquent relationships/scopes instead of manual query duplication.
+- Keep migrations explicit, reversible, and safe for production.
+- Use API Resources/Transformers for response shaping.
+- Use Policies/Gates for authorization rules.
+- Use route model binding where possible.
+- Keep routes grouped by middleware/prefix/name for readability.
+- Place reusable query logic in scopes, not controllers.
+- Favor framework features first (queues, events, notifications, cache, rate-limiting) before custom implementations.
+
+## 4) Database and Data Integrity
+- Every schema change must go through migrations.
+- Add proper indexes for frequent filters/joins/order fields.
+- Enforce integrity with foreign keys and constraints where applicable.
+- Use transactions for multi-step write operations that must be atomic.
+- Prevent N+1 with eager loading (`with`, `loadMissing`) where needed.
+- Avoid `select *` in heavy queries; select only required columns.
+- Use seeders/factories for repeatable local/test data setup.
+
+## 5) Validation, Security, and Privacy
+- Validate all external input via Form Requests or explicit validator classes.
+- Authorize every sensitive action with policies/gates.
+- Never trust frontend validation alone.
+- Escape/encode output by default; prevent XSS and injection vectors.
+- Do not commit secrets (`.env`, credentials, keys, tokens).
+- Use signed URLs, throttling, CSRF protection, and secure cookies where relevant.
+- Minimize PII exposure in logs and responses.
+- Store files through Laravel storage abstraction, not raw paths.
+
+## 6) Error Handling and Observability
+- Do not silently swallow exceptions.
+- Throw meaningful domain/application exceptions.
+- Convert exceptions to user-safe messages; keep sensitive traces internal.
+- Log with context (ids, actor, operation), never with secrets.
+- Prefer structured logs for production diagnostics.
+- Keep a consistent error response format for APIs.
+
+## 7) Performance and Scalability
+- Cache expensive read operations with clear invalidation strategy.
+- Offload heavy/slow tasks to queues/jobs.
+- Keep controllers fast; no heavy loops with DB calls inside.
+- Paginate large result sets.
+- Avoid unnecessary serialization and large payloads.
+- Profile and optimize real bottlenecks before premature optimization.
+
+## 8) Testing Standards (Minimum Expectations)
+- Add/maintain tests for every meaningful behavior change.
+- Prioritize feature tests for HTTP flows and integration points.
+- Add unit tests for isolated business logic/services/actions.
+- Mock external services and side effects in tests.
+- Assert happy path + key failure/edge cases.
+- Keep tests deterministic and independent.
+
+## 9) Frontend (Vue + Vite + Tailwind)
+- Keep Vue components focused and small; split large screens into subcomponents.
+- Put stateful/business logic in composables when reused.
+- Keep UI text, formatting, and labels consistent.
+- Avoid inline complex expressions in templates.
+- Keep accessibility basics: labels, semantic elements, keyboard navigability.
+- Prefer utility classes and reusable design tokens over one-off styling hacks.
+- Keep frontend behavior aligned with backend validation/authorization rules.
+
+## 10) API and Contract Discipline
+- Maintain backward compatibility unless explicitly requested otherwise.
+- Version API changes when breaking behavior is unavoidable.
+- Keep response structures stable and predictable.
+- Use explicit request/response DTO/resource mapping for clarity.
+- Document contract changes (params, fields, status codes).
+
+## 11) Naming, Readability, and Maintainability
+- Use intention-revealing names for classes/methods/variables.
+- Keep methods short and cohesive.
+- Remove dead code and commented legacy blocks.
+- Avoid magic numbers/strings; extract constants/config.
+- Prefer explicitness over cleverness.
+- Add concise comments only for non-obvious decisions.
+
+## 12) Laravel Commands and Engineering Workflow
+- Use Laravel Artisan commands for framework operations whenever available.
+- Prefer this sequence:
+  1. Inspect existing code and conventions.
+  2. Generate files with Artisan (`make:*`) when available.
+  3. Implement minimal, clean changes.
+  4. Run `php artisan test` (or targeted tests).
+  5. Run frontend build/check if relevant (`npm run build` / lint).
+  6. Clear/refresh caches when required (`php artisan optimize:clear`).
+- Typical commands:
+  - `php artisan make:model|controller|request|migration|seeder|policy|resource|command|job`
+  - `php artisan migrate`
+  - `php artisan test`
+  - `php artisan route:list`
+  - `php artisan optimize:clear`
+
+## 13) Change Safety Rules
+- Do not introduce breaking changes unless explicitly requested.
+- Do not alter unrelated behavior while implementing a request.
+- Preserve existing UX flows unless asked to redesign.
+- If unsure, implement the smallest safe change and then iterate.
+
+## 14) Definition of Done (Before Finishing)
+- Code follows MVC + SRP boundaries.
+- Validation + authorization are covered.
+- Relevant tests/build pass.
+- No new lint/runtime errors introduced.
+- Behavior matches request without side-effect regressions.
+- Do not introduce breaking changes unless explicitly requested.
