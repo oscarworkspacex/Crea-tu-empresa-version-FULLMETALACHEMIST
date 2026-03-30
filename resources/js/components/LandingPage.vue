@@ -41,14 +41,6 @@
             <div class="relative max-w-7xl mx-auto px-6 lg:px-8">
                 <div class="grid lg:grid-cols-2 gap-16 items-center">
                     <div class="animate-fade-in-up space-y-8">
-                        <div class="inline-flex items-center gap-2.5 px-4 py-2 rounded-full bg-white/5 border border-white/10 backdrop-blur-md shadow-xl">
-                            <span class="relative flex h-2.5 w-2.5">
-                                <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
-                                <span class="relative inline-flex rounded-full h-2.5 w-2.5 bg-emerald-500"></span>
-                            </span>
-                            <span class="text-slate-300 text-xs font-semibold tracking-wide uppercase">Disponible 24/7</span>
-                        </div>
-
                         <h1 class="text-5xl lg:text-7xl font-serif font-bold text-white leading-[1.1] tracking-tight">
                             Crea tu empresa
                         </h1>
@@ -97,20 +89,6 @@
                             </div>
                         </div>
 
-                        <div class="grid grid-cols-3 gap-8 pt-12 border-t border-white/10">
-                            <div>
-                                <p class="text-3xl font-bold text-white font-serif">+500</p>
-                                <p class="text-xs text-slate-500 uppercase tracking-wider mt-1">Casos Exitosos</p>
-                            </div>
-                            <div>
-                                <p class="text-3xl font-bold text-white font-serif">98%</p>
-                                <p class="text-xs text-slate-500 uppercase tracking-wider mt-1">Satisfacción</p>
-                            </div>
-                            <div>
-                                <p class="text-3xl font-bold text-white font-serif">24h</p>
-                                <p class="text-xs text-slate-500 uppercase tracking-wider mt-1">Tiempo Respuesta</p>
-                            </div>
-                        </div>
                     </div>
 
                     <div class="relative lg:h-auto animate-fade-in-left">
@@ -157,9 +135,6 @@
                         <div class="flex items-center gap-3 mb-6">
                             <span class="text-2xl font-serif font-bold text-slate-900">Legal Flow</span>
                         </div>
-                        <p class="text-slate-500 text-sm leading-relaxed max-w-xs">
-                            Redefiniendo el acceso a la justicia mediante tecnología propietaria y una red global de expertos legales.
-                        </p>
                     </div>
                     <div>
                         <h4 class="font-bold text-slate-900 mb-4">Plataforma</h4>
