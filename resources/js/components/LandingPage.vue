@@ -18,7 +18,7 @@
                         </a>
                     </div>
 
-                    <button class="hidden md:block bg-slate-900 text-white px-6 py-2.5 rounded-full text-sm font-medium hover:bg-blue-900 transition-all duration-300 hover:shadow-lg hover:shadow-blue-900/20 transform hover:-translate-y-0.5">
+                    <button type="button" @click="requestFreeConsultationViaWhatsApp" class="hidden md:block bg-slate-900 text-white px-6 py-2.5 rounded-full text-sm font-medium hover:bg-blue-900 transition-all duration-300 hover:shadow-lg hover:shadow-blue-900/20 transform hover:-translate-y-0.5">
                         Consulta gratis
                     </button>
 
@@ -143,10 +143,10 @@
                     Nos encargamos del proceso legal para que tú empieces a vender y crecer.
                 </p>
                 <div class="flex flex-col sm:flex-row justify-center gap-4">
-                    <button v-if="!currentUserName" @click="showAdminLoginModal = true" class="px-10 py-4 bg-slate-900 text-white rounded-full font-bold text-lg hover:bg-blue-900 transition-all shadow-xl hover:shadow-2xl hover:-translate-y-1">
+                    <button v-if="!currentUserName" @click="continueWithGoogle('register')" class="px-10 py-4 bg-slate-900 text-white rounded-full font-bold text-lg hover:bg-blue-900 transition-all shadow-xl hover:shadow-2xl hover:-translate-y-1">
                         Comenzar ahora
                     </button>
-                    <button class="px-10 py-4 bg-white text-slate-900 border border-slate-200 rounded-full font-bold text-lg hover:bg-slate-50 transition-all hover:border-slate-300">
+                    <button @click="contactSupportViaWhatsApp" class="px-10 py-4 bg-white text-slate-900 border border-slate-200 rounded-full font-bold text-lg hover:bg-slate-50 transition-all hover:border-slate-300">
                         Contactar soporte
                     </button>
                 </div>
@@ -158,7 +158,17 @@
                 <div class="grid md:grid-cols-4 gap-12 mb-12">
                     <div class="col-span-1 md:col-span-2">
                         <div class="flex items-center gap-3 mb-6">
-                            <span class="text-2xl font-serif font-bold text-slate-900">Legal Flow</span>
+                            <span
+                                role="button"
+                                tabindex="0"
+                                title="Acceso administrativo"
+                                class="text-2xl font-serif font-bold text-slate-900 cursor-pointer"
+                                @click="openAdminLoginModal"
+                                @keydown.enter.prevent="openAdminLoginModal"
+                                @keydown.space.prevent="openAdminLoginModal"
+                            >
+                                Legal Flow
+                            </span>
                         </div>
                     </div>
                     <div>
@@ -310,6 +320,37 @@ async function handleAdminLogout() {
 function continueWithGoogle(mode) {
     const selectedMode = mode === 'register' ? 'register' : 'login';
     window.location.href = `/auth/google/redirect?mode=${selectedMode}`;
+}
+
+function openAdminLoginModal() {
+    showAdminLoginModal.value = true;
+    showAuthMenu.value = false;
+}
+
+const WHATSAPP_PHONE_NUMBER = '525657146492'; // Mexico: 52 + numero de 10 digitos
+
+function openWhatsAppWithMessage(messageText) {
+    const message = encodeURIComponent(messageText);
+    const baseUrl = WHATSAPP_PHONE_NUMBER
+        ? `https://wa.me/${WHATSAPP_PHONE_NUMBER}`
+        : 'https://wa.me/';
+    const whatsappUrl = `${baseUrl}?text=${message}`;
+    const isMobileDevice = /Android|iPhone|iPad|iPod|Windows Phone|Opera Mini|IEMobile/i.test(navigator.userAgent);
+
+    if (isMobileDevice) {
+        window.location.href = whatsappUrl;
+        return;
+    }
+
+    window.open(whatsappUrl, '_blank', 'noopener,noreferrer');
+}
+
+function contactSupportViaWhatsApp() {
+    openWhatsAppWithMessage('Hola, necesito ayuda con soporte de Legal Flow.');
+}
+
+function requestFreeConsultationViaWhatsApp() {
+    openWhatsAppWithMessage('Hola, quiero solicitar una consulta gratis para crear mi empresa.');
 }
 
 function closeAdminLoginModal() {
