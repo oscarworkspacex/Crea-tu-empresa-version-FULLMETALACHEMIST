@@ -52,12 +52,18 @@
         </nav>
 
         <section class="relative pt-32 pb-20 lg:pt-48 lg:pb-32 overflow-hidden bg-slate-900">
-            <div class="absolute inset-0 bg-[radial-gradient(ellipse_at_top_right,_var(--tw-gradient-stops))] from-blue-900/40 via-slate-900 to-slate-950"></div>
-            <div class="absolute inset-0 opacity-20" style="background-image: radial-gradient(#cbd5e1 1px, transparent 1px); background-size: 32px 32px;"></div>
-            <div class="absolute top-20 left-10 w-72 h-72 bg-blue-600/20 rounded-full blur-[100px] animate-pulse-slow"></div>
-            <div class="absolute bottom-20 right-10 w-96 h-96 bg-amber-500/10 rounded-full blur-[120px] animate-pulse-slow animation-delay-2000"></div>
+            <div class="absolute inset-0 z-0 bg-[radial-gradient(ellipse_at_top_right,_var(--tw-gradient-stops))] from-blue-900/40 via-slate-900 to-slate-950"></div>
+            <div class="absolute inset-0 z-0 opacity-20" style="background-image: radial-gradient(#cbd5e1 1px, transparent 1px); background-size: 32px 32px;"></div>
+            <div class="absolute top-20 left-10 z-0 w-72 h-72 bg-blue-600/20 rounded-full blur-[100px] animate-pulse-slow"></div>
+            <div class="absolute bottom-20 right-10 z-0 w-96 h-96 bg-amber-500/10 rounded-full blur-[120px] animate-pulse-slow animation-delay-2000"></div>
 
-            <div class="relative max-w-7xl mx-auto px-6 lg:px-8">
+            <div class="relative z-10 max-w-7xl mx-auto px-6 lg:px-8">
+                <div
+                    v-if="googleAuthError"
+                    class="mb-6 rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-700"
+                >
+                    {{ googleAuthError }}
+                </div>
                 <div class="grid lg:grid-cols-2 gap-16 items-center">
                     <div class="animate-fade-in-up space-y-8">
                         <h1 class="text-5xl lg:text-7xl font-serif font-bold text-white leading-[1.1] tracking-tight">
@@ -245,6 +251,10 @@ import heroImage from '../../images/hero-image.jpg';
 
 defineProps({
     currentUserName: {
+        type: String,
+        default: '',
+    },
+    googleAuthError: {
         type: String,
         default: '',
     },

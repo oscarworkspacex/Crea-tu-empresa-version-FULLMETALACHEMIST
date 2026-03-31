@@ -1,5 +1,19 @@
 <?php
 
+$resolveOutboundSslVerify = static function (): bool|string {
+    $cacert = env('HTTP_CLIENT_CACERT_PATH') ?: env('GOOGLE_CACERT_PATH');
+    if (is_string($cacert) && $cacert !== '' && is_file($cacert)) {
+        return $cacert;
+    }
+
+    $explicit = env('HTTP_CLIENT_VERIFY') ?: env('GOOGLE_HTTP_VERIFY');
+    if ($explicit !== null && $explicit !== '') {
+        return filter_var($explicit, FILTER_VALIDATE_BOOLEAN);
+    }
+
+    return env('APP_ENV') === 'production';
+};
+
 return [
 
     /*
@@ -9,8 +23,8 @@ return [
     |
     | This file is for storing the credentials for third party services such
     | as Mailgun, Postmark, AWS and more. This file provides the de facto
-    | location for this type of information, allowing packages to have
-    | a conventional file to locate the various service credentials.
+    | location for this type of information, allowing packages to have a
+    | consistent place to locate this type of information.
     |
     */
 
@@ -35,10 +49,22 @@ return [
         ],
     ],
 
+    /*
+     * SSL para salidas HTTPS (Guzzle / Illuminate Http) en Windows sin CA bundle.
+     * HTTP_CLIENT_* tiene prioridad; si no existen, se usan GOOGLE_* por compatibilidad.
+     */
+    'outbound_ssl' => [
+        'verify' => $resolveOutboundSslVerify(),
+    ],
+
     'google' => [
         'client_id' => env('GOOGLE_CLIENT_ID'),
         'client_secret' => env('GOOGLE_CLIENT_SECRET'),
-        'redirect' => env('GOOGLE_REDIRECT_URI'),
+        // Fallback for Socialite bootstrap; the app overrides this with the current request host in GoogleAuthController.
+        'redirect' => env('GOOGLE_REDIRECT_URI', '/auth/google/callback'),
+        'guzzle' => [
+            'verify' => $resolveOutboundSslVerify(),
+        ],
     ],
 
     'openai' => [

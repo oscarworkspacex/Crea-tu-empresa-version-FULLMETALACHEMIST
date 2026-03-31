@@ -2,6 +2,7 @@
     <LandingPage
         v-if="!isIntakePage"
         :current-user-name="currentUserName"
+        :google-auth-error="googleAuthError"
         @go-to-intake="goToIntake"
     />
 
@@ -33,12 +34,16 @@ function getGoogleAuthErrorMessage() {
         return 'Inicio de sesion con Google cancelado por el usuario.';
     }
 
+    if (status === 'ssl_local') {
+        return 'PHP no pudo validar el certificado SSL con Google (frecuente en Windows). En .env local: borra GOOGLE_HTTP_VERIFY si lo tienes en true, o apunta GOOGLE_CACERT_PATH a cacert.pem (descarga en curl.se/ca/cacert.pem). En produccion usa verificacion SSL o cacert.pem.';
+    }
+
     if (status === 'denegado') {
-        return 'No se pudo iniciar sesion con Google. Verifica tu configuracion e intenta nuevamente.';
+        return 'No pudimos completar la conexion con Google en este intento. Vuelve a intentarlo; si el problema continua, revisa que la URI de redireccion en Google coincida con la direccion que usas en el navegador.';
     }
 
     if (status === 'no_account') {
-        return 'No encontramos una cuenta registrada con ese Google. Elige "Crear cuenta nueva".';
+        return 'No encontramos una cuenta con ese Google. Usa "Registrar usuario" para crear una cuenta nueva, o inicia sesion si ya te registraste.';
     }
 
     if (status === 'config_missing') {

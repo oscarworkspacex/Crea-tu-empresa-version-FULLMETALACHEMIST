@@ -34,7 +34,10 @@ class CompanyNameSuggestionController extends Controller
             $validated['giro']
         );
 
-        $response = Http::withToken($apiKey)
+        $response = Http::withOptions([
+            'verify' => config('services.outbound_ssl.verify', true),
+        ])
+            ->withToken($apiKey)
             ->timeout(25)
             ->post('https://api.openai.com/v1/chat/completions', [
                 'model' => $model,

@@ -10,18 +10,42 @@
                         </div>
                         <span class="text-2xl font-serif font-bold text-slate-900 tracking-tight">Legal Flow</span>
                     </div>
-                    <a
-                        href="/"
-                        class="hidden md:inline-flex bg-slate-900 text-white px-6 py-2.5 rounded-full text-sm font-medium hover:bg-blue-900 transition-all duration-300 hover:shadow-lg hover:shadow-blue-900/20 transform hover:-translate-y-0.5"
-                    >
-                        Volver al inicio
-                    </a>
-                    <span
-                        v-if="currentUserName"
-                        class="hidden md:inline-flex ml-3 px-3 py-1.5 rounded-full text-xs font-medium text-slate-600 bg-slate-100 border border-slate-200"
-                    >
-                        Usuario: {{ currentUserName }}
-                    </span>
+                    <div class="flex items-center gap-3">
+                        <a
+                            href="/"
+                            class="hidden md:inline-flex bg-slate-900 text-white px-6 py-2.5 rounded-full text-sm font-medium hover:bg-blue-900 transition-all duration-300 hover:shadow-lg hover:shadow-blue-900/20 transform hover:-translate-y-0.5"
+                        >
+                            Volver al inicio
+                        </a>
+                        <div
+                            v-if="currentUserName"
+                            class="hidden md:block relative"
+                            data-user-menu
+                        >
+                            <button
+                                type="button"
+                                @click.stop="toggleUserMenu"
+                                class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full text-xs font-medium text-slate-600 bg-slate-100 border border-slate-200 hover:bg-slate-200 transition-colors"
+                            >
+                                <span>Usuario: {{ currentUserName }}</span>
+                                <svg class="w-3 h-3 text-slate-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
+                                </svg>
+                            </button>
+                            <div
+                                v-if="showUserMenu"
+                                class="absolute right-0 mt-2 w-40 bg-white border border-slate-200 rounded-xl shadow-lg p-2 z-50"
+                            >
+                                <button
+                                    type="button"
+                                    @click="handleLogout"
+                                    class="w-full text-left px-3 py-2 rounded-lg text-sm text-slate-700 hover:bg-slate-100 transition-colors"
+                                >
+                                    Cerrar sesión
+                                </button>
+                            </div>
+                        </div>
+                    </div>
                 </div>
             </div>
         </nav>
@@ -278,8 +302,16 @@
                                 </thead>
                                 <tbody>
                                     <tr v-for="(row, idx) in capitalRows" :key="idx" class="border-b border-slate-100">
-                                        <td class="p-2">
-                                            <input v-model="row.nombre" type="text" class="input-base" :placeholder="`Accionista ${idx + 1}`">
+                                        <td class="p-2 align-top">
+                                            <div class="flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-center">
+                                                <input v-model="row.nombre" type="text" class="input-base w-full min-w-[8rem] sm:max-w-[11rem]" :placeholder="`Accionista ${idx + 1}`">
+                                                <select v-if="socios[idx]" v-model="socios[idx].tipo" class="input-base w-full sm:w-64 shrink-0">
+                                                    <option value="pf_mex">Persona física mexicana</option>
+                                                    <option value="pf_ext">Persona física extranjera</option>
+                                                    <option value="pm_mex">Persona moral mexicana</option>
+                                                    <option value="pm_ext">Persona moral extranjera</option>
+                                                </select>
+                                            </div>
                                         </td>
                                         <td class="p-2"><input v-model.number="row.partes" type="number" min="0" class="input-base"></td>
                                         <td class="p-2"><input v-model.number="row.valor" type="number" min="0" class="input-base"></td>
@@ -288,9 +320,9 @@
                                         <td class="p-2">
                                             <button
                                                 type="button"
-                                                class="text-rose-600 hover:underline"
-                                                @click="removeCapitalRow(idx)"
-                                                :disabled="capitalRows.length <= 2"
+                                                class="text-rose-600 hover:underline disabled:opacity-40 disabled:cursor-not-allowed disabled:no-underline"
+                                                @click="removeLinkedSocio(idx)"
+                                                :disabled="capitalRows.length <= minimumSociosCount"
                                             >
                                                 Quitar
                                             </button>
@@ -313,8 +345,16 @@
                                 </thead>
                                 <tbody>
                                     <tr v-for="(row, idx) in capitalRows" :key="idx" class="border-b border-slate-100">
-                                        <td class="p-2">
-                                            <input v-model="row.nombre" type="text" class="input-base" :placeholder="`Socio ${idx + 1}`">
+                                        <td class="p-2 align-top">
+                                            <div class="flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-center">
+                                                <input v-model="row.nombre" type="text" class="input-base w-full min-w-[8rem] sm:max-w-[11rem]" :placeholder="`Socio ${idx + 1}`">
+                                                <select v-if="socios[idx]" v-model="socios[idx].tipo" class="input-base w-full sm:w-64 shrink-0">
+                                                    <option value="pf_mex">Persona física mexicana</option>
+                                                    <option value="pf_ext">Persona física extranjera</option>
+                                                    <option value="pm_mex">Persona moral mexicana</option>
+                                                    <option value="pm_ext">Persona moral extranjera</option>
+                                                </select>
+                                            </div>
                                         </td>
                                         <td class="p-2"><input v-model.number="row.partes" type="number" min="0" class="input-base"></td>
                                         <td class="p-2"><input v-model.number="row.valor" type="number" min="0" class="input-base"></td>
@@ -322,9 +362,9 @@
                                         <td class="p-2">
                                             <button
                                                 type="button"
-                                                class="text-rose-600 hover:underline"
-                                                @click="removeCapitalRow(idx)"
-                                                :disabled="capitalRows.length <= 2"
+                                                class="text-rose-600 hover:underline disabled:opacity-40 disabled:cursor-not-allowed disabled:no-underline"
+                                                @click="removeLinkedSocio(idx)"
+                                                :disabled="capitalRows.length <= minimumSociosCount"
                                             >
                                                 Quitar
                                             </button>
@@ -346,8 +386,16 @@
                                 </thead>
                                 <tbody>
                                     <tr v-for="(row, idx) in capitalRows" :key="idx" class="border-b border-slate-100">
-                                        <td class="p-2">
-                                            <input v-model="row.nombre" type="text" class="input-base" :placeholder="`Asociado ${idx + 1}`">
+                                        <td class="p-2 align-top">
+                                            <div class="flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-center">
+                                                <input v-model="row.nombre" type="text" class="input-base w-full min-w-[8rem] sm:max-w-[11rem]" :placeholder="`Asociado ${idx + 1}`">
+                                                <select v-if="socios[idx]" v-model="socios[idx].tipo" class="input-base w-full sm:w-64 shrink-0">
+                                                    <option value="pf_mex">Persona física mexicana</option>
+                                                    <option value="pf_ext">Persona física extranjera</option>
+                                                    <option value="pm_mex">Persona moral mexicana</option>
+                                                    <option value="pm_ext">Persona moral extranjera</option>
+                                                </select>
+                                            </div>
                                         </td>
                                         <td class="p-2"><input v-model.number="row.valor" type="number" min="0" class="input-base"></td>
                                         <td class="p-2">
@@ -360,9 +408,9 @@
                                         <td class="p-2">
                                             <button
                                                 type="button"
-                                                class="text-rose-600 hover:underline"
-                                                @click="removeCapitalRow(idx)"
-                                                :disabled="capitalRows.length <= 2"
+                                                class="text-rose-600 hover:underline disabled:opacity-40 disabled:cursor-not-allowed disabled:no-underline"
+                                                @click="removeLinkedSocio(idx)"
+                                                :disabled="capitalRows.length <= minimumSociosCount"
                                             >
                                                 Quitar
                                             </button>
@@ -385,12 +433,29 @@
                                 </thead>
                                 <tbody>
                                     <tr v-for="(row, idx) in capitalRows" :key="idx" class="border-b border-slate-100">
-                                        <td class="p-2"><input v-model="row.nombre" type="text" class="input-base"></td>
+                                        <td class="p-2 align-top">
+                                            <div class="flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-center">
+                                                <input v-model="row.nombre" type="text" class="input-base w-full min-w-[8rem] sm:max-w-[11rem]">
+                                                <select v-if="socios[idx]" v-model="socios[idx].tipo" class="input-base w-full sm:w-64 shrink-0">
+                                                    <option value="pf_mex">Persona física mexicana</option>
+                                                    <option value="pf_ext">Persona física extranjera</option>
+                                                    <option value="pm_mex">Persona moral mexicana</option>
+                                                    <option value="pm_ext">Persona moral extranjera</option>
+                                                </select>
+                                            </div>
+                                        </td>
                                         <td class="p-2"><input v-model.number="row.partes" type="number" min="0" class="input-base"></td>
                                         <td class="p-2"><input v-model.number="row.valor" type="number" min="0" class="input-base"></td>
                                         <td class="p-2 font-medium">{{ rowPercent(row.valor) }}%</td>
                                         <td class="p-2">
-                                            <button type="button" class="text-rose-600 hover:underline" @click="removeCapitalRow(idx)" :disabled="capitalRows.length === 1">Quitar</button>
+                                            <button
+                                                type="button"
+                                                class="text-rose-600 hover:underline disabled:opacity-40 disabled:cursor-not-allowed disabled:no-underline"
+                                                @click="removeLinkedSocio(idx)"
+                                                :disabled="capitalRows.length <= minimumSociosCount"
+                                            >
+                                                Quitar
+                                            </button>
                                         </td>
                                     </tr>
                                 </tbody>
@@ -406,18 +471,10 @@
                         <div class="space-y-6 mt-4">
                             <div v-for="(socio, idx) in socios" :key="idx" class="rounded-xl border border-slate-200 p-4">
                                 <div class="flex flex-wrap items-center justify-between gap-4">
-                                    <div class="flex flex-wrap items-center gap-3">
-                                        <h4 class="font-semibold text-slate-800">{{ partnerLabel }} {{ idx + 1 }}</h4>
-                                        <select v-model="socio.tipo" class="input-base w-full sm:w-64">
-                                            <option value="pf_mex">Persona física mexicana</option>
-                                            <option value="pf_ext">Persona física extranjera</option>
-                                            <option value="pm_mex">Persona moral mexicana</option>
-                                            <option value="pm_ext">Persona moral extranjera</option>
-                                        </select>
-                                    </div>
+                                    <h4 class="font-semibold text-slate-800">{{ partnerLabel }} {{ idx + 1 }}</h4>
                                     <button
                                         type="button"
-                                        class="text-rose-600 text-sm hover:underline"
+                                        class="text-rose-600 text-sm hover:underline disabled:opacity-40 disabled:cursor-not-allowed disabled:no-underline"
                                         @click="removeLinkedSocio(idx)"
                                         :disabled="socios.length <= minimumSociosCount"
                                     >
@@ -659,7 +716,7 @@
 </template>
 
 <script setup>
-import { computed, ref, watch } from 'vue';
+import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import { useIntakeForm } from '../composables/useIntakeForm';
 
 defineProps({
@@ -697,6 +754,56 @@ const {
     getRfcPlaceholder,
     getCurpPlaceholder,
 } = useIntakeForm();
+
+const showUserMenu = ref(false);
+
+function toggleUserMenu() {
+    showUserMenu.value = !showUserMenu.value;
+}
+
+async function handleLogout() {
+    showUserMenu.value = false;
+
+    try {
+        const csrfToken = document.querySelector('meta[name="csrf-token"]')?.content;
+
+        const response = await fetch('/auth/admin/logout', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                Accept: 'application/json',
+                'X-Requested-With': 'XMLHttpRequest',
+                ...(csrfToken ? { 'X-CSRF-TOKEN': csrfToken } : {}),
+            },
+            body: JSON.stringify({}),
+        });
+
+        if (!response.ok && response.status !== 401) {
+            throw new Error('No se pudo cerrar la sesion');
+        }
+
+        window.location.href = '/';
+    } catch {
+        window.location.href = '/';
+    }
+}
+
+function handleDocumentClick(event) {
+    const target = event.target;
+    if (!(target instanceof Element)) return;
+
+    if (!target.closest('[data-user-menu]')) {
+        showUserMenu.value = false;
+    }
+}
+
+onMounted(() => {
+    document.addEventListener('click', handleDocumentClick);
+});
+
+onBeforeUnmount(() => {
+    document.removeEventListener('click', handleDocumentClick);
+});
 
 const selectedSector = ref('');
 const customSector = ref('');

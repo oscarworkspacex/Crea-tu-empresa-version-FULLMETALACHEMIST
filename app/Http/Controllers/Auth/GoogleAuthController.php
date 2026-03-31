@@ -2,72 +2,68 @@
 
 namespace App\Http\Controllers\Auth;
 
-use App\Models\User;
 use App\Http\Controllers\Controller;
+use App\Models\User;
+use App\Services\GoogleOAuthStateCodec;
 use Illuminate\Http\RedirectResponse;
-use Illuminate\Support\Facades\Config;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Config;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Str;
-use Laravel\Socialite\Two\InvalidStateException;
 use Laravel\Socialite\Facades\Socialite;
 use Throwable;
 
 class GoogleAuthController extends Controller
 {
-    public function redirect(): RedirectResponse
+    public function __construct(
+        private readonly GoogleOAuthStateCodec $googleOAuthStateCodec
+    ) {}
+
+    public function redirect(Request $request): RedirectResponse
     {
         if (! $this->isGoogleOAuthConfigured()) {
-            return redirect()->route('iniciar-sesion', [
-                'google_error' => 'config_missing',
-            ]);
+            return redirect('/?google_error=config_missing');
         }
 
-        $mode = request()->string('mode')->toString();
+        $mode = $request->string('mode')->toString();
         $mode = in_array($mode, ['login', 'register'], true) ? $mode : 'login';
-        request()->session()->put('google_auth_mode', $mode);
+        $oauthState = $this->googleOAuthStateCodec->encodeAuthMode($mode);
+        $callbackUrl = $this->googleOAuthCallbackUrl($request);
 
-        return Socialite::driver('google')->redirect();
+        return Socialite::driver('google')
+            ->stateless()
+            ->redirectUrl($callbackUrl)
+            ->with(['state' => $oauthState])
+            ->redirect();
     }
 
-    public function callback(): RedirectResponse
+    public function callback(Request $request): RedirectResponse
     {
-        if (request()->filled('error')) {
-            return redirect()->route('iniciar-sesion', [
-                'google_error' => 'cancelado',
-            ]);
+        if ($request->filled('error')) {
+            return redirect('/?google_error=cancelado');
         }
 
-        $authMode = request()->session()->pull('google_auth_mode', 'login');
+        $authMode = $this->googleOAuthStateCodec->decodeAuthMode(
+            $request->string('state')->toString()
+        );
+        $callbackUrl = $this->googleOAuthCallbackUrl($request);
 
         try {
-            $googleUser = Socialite::driver('google')->user();
-        } catch (InvalidStateException $exception) {
-            report($exception);
-
-            // In local/dev environments, browser host mismatches can invalidate OAuth state.
-            // Fallback to stateless only for local to keep development flow stable.
-            if (app()->isLocal()) {
-                try {
-                    $googleUser = Socialite::driver('google')->stateless()->user();
-                } catch (Throwable $fallbackException) {
-                    report($fallbackException);
-
-                    return redirect()->route('iniciar-sesion', [
-                        'google_error' => 'denegado',
-                    ]);
-                }
-            } else {
-                return redirect()->route('iniciar-sesion', [
-                    'google_error' => 'denegado',
-                ]);
-            }
+            $googleUser = Socialite::driver('google')
+                ->stateless()
+                ->redirectUrl($callbackUrl)
+                ->user();
         } catch (Throwable $exception) {
             report($exception);
 
-            return redirect()->route('iniciar-sesion', [
-                'google_error' => 'denegado',
-            ]);
+            $message = $exception->getMessage();
+            if (str_contains($message, 'cURL error 60')
+                || str_contains($message, 'SSL certificate problem')) {
+                return redirect('/?google_error=ssl_local');
+            }
+
+            return redirect('/?google_error=denegado');
         }
 
         $user = User::query()
@@ -76,9 +72,7 @@ class GoogleAuthController extends Controller
             ->first();
 
         if ($authMode === 'login' && ! $user) {
-            return redirect()->route('iniciar-sesion', [
-                'google_error' => 'no_account',
-            ]);
+            return redirect('/?google_error=no_account');
         }
 
         if (! $user) {
@@ -98,7 +92,7 @@ class GoogleAuthController extends Controller
         }
 
         Auth::login($user, true);
-        request()->session()->regenerate();
+        $request->session()->regenerate();
 
         $query = [];
         if ($authMode === 'register' && $user->wasRecentlyCreated === false) {
@@ -113,7 +107,11 @@ class GoogleAuthController extends Controller
     private function isGoogleOAuthConfigured(): bool
     {
         return filled(Config::get('services.google.client_id'))
-            && filled(Config::get('services.google.client_secret'))
-            && filled(Config::get('services.google.redirect'));
+            && filled(Config::get('services.google.client_secret'));
+    }
+
+    private function googleOAuthCallbackUrl(Request $request): string
+    {
+        return rtrim($request->getSchemeAndHttpHost(), '/').'/auth/google/callback';
     }
 }
