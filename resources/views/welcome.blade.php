@@ -4,9 +4,11 @@
         <meta charset="utf-8">
         <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="csrf-token" content="{{ csrf_token() }}">
-    <meta name="description" content="Legal Flow — Abogados online 24/7. Soluciones legales digitales con tecnología de punta.">
+    <meta name="description" content="Legal Flow — Constituye tu empresa con éxito. Herramientas y acompañamiento para crear tu marca y formalizar tu negocio.">
 
-    <title>Legal Flow | Abogados online — Justicia digital sin complicaciones</title>
+    <title>Legal flow - Constituye tu empresa con éxito</title>
+    <link rel="icon" href="{{ asset('favicon.png') }}" type="image/png" sizes="32x32">
+    <link rel="apple-touch-icon" href="{{ asset('favicon.png') }}">
 
         <!-- Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
