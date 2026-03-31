@@ -898,7 +898,7 @@ const businessSectors = [
 ];
 
 const shareSocietyTypes = ['sacv', 'sapi', 'sapicv', 'sa'];
-const socialPartsTypes = ['srl', 'srlcv'];
+const socialPartsTypes = ['srl', 'srlcv', 'sc'];
 const acTypes = ['ac'];
 const usesShareDistributionTable = computed(() => shareSocietyTypes.includes(form.tipoSociedad));
 const usesSocialPartsTable = computed(() => socialPartsTypes.includes(form.tipoSociedad));
