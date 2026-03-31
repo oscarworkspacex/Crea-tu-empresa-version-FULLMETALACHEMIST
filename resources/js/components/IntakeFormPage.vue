@@ -918,9 +918,9 @@ function normalizeCapitalRowsForType() {
 
     const roleLabel = usesShareDistributionTable.value
         ? 'Accionista'
-        : usesSocialPartsTable.value
-            ? 'Socio'
-            : 'Asociado';
+        : usesAcContributionsTable.value
+            ? 'Asociado'
+            : 'Socio';
     const autoNamePattern = /^(Accionista|Socio|Asociado)\s+\d+$/i;
 
     capitalRows.value.forEach((row, idx) => {

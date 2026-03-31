@@ -48,7 +48,7 @@ export function useIntakeForm() {
 
     const partnerLabel = computed(() => {
         if (['sa', 'sacv', 'sapi', 'sapicv'].includes(form.tipoSociedad)) return 'Accionista';
-        if (['sc', 'ac'].includes(form.tipoSociedad)) return 'Asociado';
+        if (form.tipoSociedad === 'ac') return 'Asociado';
         return 'Socio';
     });
 
