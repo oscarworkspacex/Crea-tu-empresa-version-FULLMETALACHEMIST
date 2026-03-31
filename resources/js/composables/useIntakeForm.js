@@ -1,5 +1,5 @@
 import { computed, reactive, ref } from 'vue';
-import { docsByType, powers, societyOptions } from '../constants/intakeOptions';
+import { powers, societyOptions, socioDocUploads, socioTextFieldConfig } from '../constants/intakeOptions';
 
 function createSocio() {
     return {
@@ -13,12 +13,7 @@ function createSocio() {
         telefono: '',
         rfc: '',
         curp: '',
-        documentos: {
-            nombre: null,
-            direccion: null,
-            rfc: null,
-            curp: null,
-        },
+        documentos: {},
     };
 }
 
@@ -92,29 +87,13 @@ export function useIntakeForm() {
         representantes.value.splice(idx, 1);
     }
 
-    function getRfcPlaceholder(tipo) {
-        if (tipo === 'pf_ext') {
-            return 'RFC (documento equivalente emitido por el gobierno de su residencia fiscal en el que conste su número de identificación fiscal)';
-        }
-        if (tipo === 'pm_ext') {
-            return 'RFC empresa/representante (documento equivalente de residencia fiscal)';
-        }
-        return 'RFC (CSF vigente)';
-    }
-
-    function getCurpPlaceholder(tipo) {
-        if (tipo === 'pf_ext' || tipo === 'pm_ext') {
-            return 'CURP (documento equivalente de seguridad social de su país)';
-        }
-        return 'CURP';
-    }
-
     return {
         form,
         capitalRows,
         socios,
         representantes,
-        docsByType,
+        socioDocUploads,
+        socioTextFieldConfig,
         powers,
         societyOptions,
         partnerLabel,
@@ -126,7 +105,5 @@ export function useIntakeForm() {
         removeSocio,
         addRepresentante,
         removeRepresentante,
-        getRfcPlaceholder,
-        getCurpPlaceholder,
     };
 }

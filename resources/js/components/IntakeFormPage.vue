@@ -502,7 +502,26 @@
                     </div>
 
                     <div class="rounded-2xl bg-white border border-slate-200 p-6 shadow-sm">
-                        <h3 class="font-bold text-slate-900">7. {{ partnerLabel }}s de la empresa</h3>
+                        <div class="flex items-center justify-between gap-3">
+                            <h3 class="font-bold text-slate-900">7. {{ partnerLabel }}s de la empresa</h3>
+                            <button
+                                type="button"
+                                @click="showIntegrantesHelp = !showIntegrantesHelp"
+                                class="inline-flex h-6 w-6 items-center justify-center rounded-full border border-slate-300 bg-white text-slate-600 text-xs font-bold hover:bg-slate-100"
+                                aria-label="Mostrar explicación sobre {{ partnerLabel }}s de la empresa"
+                                title="Información sobre los integrantes"
+                            >
+                                ?
+                            </button>
+                        </div>
+                        <div
+                            v-if="showIntegrantesHelp"
+                            class="mt-3 rounded-lg border border-blue-100 bg-blue-50 px-3 py-2 text-xs text-slate-700 leading-relaxed"
+                        >
+                            <p>
+                                Se necesita de al menos dos personas para conformar una empresa. Por favor, a continuación introduzca los datos de las personas que la conformarán.
+                            </p>
+                        </div>
                         <div class="space-y-6 mt-4">
                             <div v-for="(socio, idx) in socios" :key="idx" class="rounded-xl border border-slate-200 p-4">
                                 <div class="flex flex-wrap items-center justify-between gap-4">
@@ -518,133 +537,64 @@
                                 </div>
 
                                 <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-3 mt-4">
-                                    <div class="relative">
-                                        <input v-model="socio.nombre" type="text" class="input-base pr-10" :placeholder="'Nombre de ' + partnerLabel.toLowerCase()">
-                                        <button type="button" class="absolute right-2 top-1/2 -translate-y-1/2 text-slate-500 hover:text-slate-700" title="Adjuntar documento" @click="openSocioFilePicker(idx, 'nombre')">
-                                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21.44 11.05l-8.49 8.49a5.5 5.5 0 01-7.78-7.78l9.19-9.19a3.5 3.5 0 014.95 4.95l-9.2 9.19a1.5 1.5 0 11-2.12-2.12l8.49-8.49"></path>
-                                            </svg>
-                                        </button>
-                                        <input :id="`socio-doc-nombre-${idx}`" type="file" class="hidden" accept=".pdf,.jpg,.jpeg,.png,.webp,.doc,.docx" @change="handleSocioDocumentChange(socio, 'nombre', $event)">
-                                        <p v-if="getSocioDocumentName(socio, 'nombre')" class="mt-1 text-[11px] text-emerald-700 truncate">
-                                            {{ getSocioDocumentName(socio, 'nombre') }}
-                                        </p>
-                                    </div>
-                                    <input v-model="socio.estadoCivil" type="text" class="input-base" placeholder="Estado civil">
-                                    <input v-model="socio.ocupacion" type="text" class="input-base" placeholder="Ocupación">
-                                    <input v-model="socio.lugarNacimiento" type="text" class="input-base" placeholder="Lugar de nacimiento">
-                                    <div class="relative">
-                                        <input v-model="socio.direccion" type="text" class="input-base pr-10" placeholder="Dirección">
-                                        <button type="button" class="absolute right-2 top-1/2 -translate-y-1/2 text-slate-500 hover:text-slate-700" title="Adjuntar documento" @click="openSocioFilePicker(idx, 'direccion')">
-                                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21.44 11.05l-8.49 8.49a5.5 5.5 0 01-7.78-7.78l9.19-9.19a3.5 3.5 0 014.95 4.95l-9.2 9.19a1.5 1.5 0 11-2.12-2.12l8.49-8.49"></path>
-                                            </svg>
-                                        </button>
-                                        <input :id="`socio-doc-direccion-${idx}`" type="file" class="hidden" accept=".pdf,.jpg,.jpeg,.png,.webp,.doc,.docx" @change="handleSocioDocumentChange(socio, 'direccion', $event)">
-                                        <p v-if="getSocioDocumentName(socio, 'direccion')" class="mt-1 text-[11px] text-emerald-700 truncate">
-                                            {{ getSocioDocumentName(socio, 'direccion') }}
-                                        </p>
-                                    </div>
-                                    <input v-model="socio.email" type="email" class="input-base" placeholder="Correo electrónico">
-                                    <input v-model="socio.telefono" type="tel" class="input-base" placeholder="Teléfono">
-                                    <div class="relative">
-                                        <input v-model="socio.rfc" type="text" class="input-base pr-10" :placeholder="getRfcPlaceholder(socio.tipo)">
-                                        <button type="button" class="absolute right-2 top-1/2 -translate-y-1/2 text-slate-500 hover:text-slate-700" title="Adjuntar documento" @click="openSocioFilePicker(idx, 'rfc')">
-                                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21.44 11.05l-8.49 8.49a5.5 5.5 0 01-7.78-7.78l9.19-9.19a3.5 3.5 0 014.95 4.95l-9.2 9.19a1.5 1.5 0 11-2.12-2.12l8.49-8.49"></path>
-                                            </svg>
-                                        </button>
-                                        <input :id="`socio-doc-rfc-${idx}`" type="file" class="hidden" accept=".pdf,.jpg,.jpeg,.png,.webp,.doc,.docx" @change="handleSocioDocumentChange(socio, 'rfc', $event)">
-                                        <p v-if="getSocioDocumentName(socio, 'rfc')" class="mt-1 text-[11px] text-emerald-700 truncate">
-                                            {{ getSocioDocumentName(socio, 'rfc') }}
-                                        </p>
-                                    </div>
-                                    <div class="relative">
-                                        <input v-model="socio.curp" type="text" class="input-base pr-10" :placeholder="getCurpPlaceholder(socio.tipo)">
-                                        <button type="button" class="absolute right-2 top-1/2 -translate-y-1/2 text-slate-500 hover:text-slate-700" title="Adjuntar documento" @click="openSocioFilePicker(idx, 'curp')">
-                                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21.44 11.05l-8.49 8.49a5.5 5.5 0 01-7.78-7.78l9.19-9.19a3.5 3.5 0 014.95 4.95l-9.2 9.19a1.5 1.5 0 11-2.12-2.12l8.49-8.49"></path>
-                                            </svg>
-                                        </button>
-                                        <input :id="`socio-doc-curp-${idx}`" type="file" class="hidden" accept=".pdf,.jpg,.jpeg,.png,.webp,.doc,.docx" @change="handleSocioDocumentChange(socio, 'curp', $event)">
-                                        <p v-if="getSocioDocumentName(socio, 'curp')" class="mt-1 text-[11px] text-emerald-700 truncate">
-                                            {{ getSocioDocumentName(socio, 'curp') }}
-                                        </p>
-                                    </div>
+                                    <input v-model="socio.nombre" type="text" class="input-base" :placeholder="'Nombre de ' + partnerLabel.toLowerCase()">
+                                    <template v-for="field in socioTextFieldConfig" :key="field.key">
+                                        <input
+                                            v-if="field.types.includes(socio.tipo)"
+                                            v-model="socio[field.key]"
+                                            :type="field.inputType || 'text'"
+                                            :placeholder="field.placeholder"
+                                            class="input-base"
+                                        >
+                                    </template>
                                 </div>
 
-                                <div class="mt-4">
-                                    <p class="text-sm font-medium text-slate-700 mb-2">Documentación requerida:</p>
-                                    <ul class="text-sm text-slate-600 list-disc pl-5 space-y-1">
-                                        <li
-                                            v-for="doc in getVisibleDocsByType(socio.tipo)"
-                                            :key="`${socio.tipo}-${doc.baseLabel}-${doc.details}`"
+                                <div class="mt-5">
+                                    <p class="text-sm font-medium text-slate-700 mb-3">Documentación requerida:</p>
+                                    <div class="grid md:grid-cols-2 gap-3">
+                                        <div
+                                            v-for="doc in getDocUploadsForType(socio.tipo)"
+                                            :key="doc.key"
+                                            class="rounded-lg border border-slate-200 bg-slate-50 p-3"
                                         >
-                                            <span class="relative inline-flex items-start gap-2">
-                                                <span>{{ doc.baseLabel }}</span>
+                                            <div class="flex items-start gap-2">
+                                                <p class="text-xs font-semibold text-slate-700">{{ doc.label }}</p>
                                                 <button
-                                                    v-if="doc.details"
+                                                    v-if="doc.tooltip"
                                                     type="button"
-                                                    class="mt-0.5 inline-flex h-4 w-4 items-center justify-center rounded-full border border-slate-300 bg-white text-[10px] font-bold text-slate-600 hover:bg-slate-100"
-                                                    @click.stop="toggleDocTooltip(`${idx}-${socio.tipo}-${normalizeDocLabel(doc.baseLabel)}`)"
+                                                    class="mt-0.5 inline-flex h-4 w-4 shrink-0 items-center justify-center rounded-full border border-slate-300 bg-white text-[10px] font-bold text-slate-600 hover:bg-slate-100"
+                                                    @click.stop="toggleDocTooltip(`${idx}-${doc.key}`)"
                                                     aria-label="Ver detalle del requisito"
                                                 >
                                                     ?
                                                 </button>
-                                                <div
-                                                    v-if="isDocTooltipOpen(`${idx}-${socio.tipo}-${normalizeDocLabel(doc.baseLabel)}`)"
-                                                    class="absolute left-0 top-full z-20 mt-1 w-72 rounded-md border border-slate-200 bg-white p-2 text-xs leading-relaxed text-slate-700 shadow-lg"
-                                                >
-                                                    {{ getDocTooltipText(doc) }}
-                                                </div>
-                                            </span>
-                                        </li>
-                                    </ul>
-                                    <div class="mt-4 grid md:grid-cols-2 gap-3">
-                                        <div class="rounded-lg border border-slate-200 bg-slate-50 p-3">
-                                            <p class="text-xs font-semibold text-slate-700">Identificación</p>
+                                            </div>
+                                            <div
+                                                v-if="doc.tooltip && isDocTooltipOpen(`${idx}-${doc.key}`)"
+                                                class="mt-1 rounded-md border border-slate-200 bg-white p-2 text-xs leading-relaxed text-slate-600"
+                                            >
+                                                {{ doc.tooltip }}
+                                            </div>
                                             <button
                                                 type="button"
                                                 class="mt-2 inline-flex items-center justify-center rounded-md border border-slate-300 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-100"
-                                                @click="openSocioFilePicker(idx, 'identificacion')"
+                                                @click="openSocioFilePicker(idx, doc.key)"
                                             >
-                                                + Agregar identificación
+                                                + Agregar documento
                                             </button>
                                             <input
-                                                :id="`socio-doc-identificacion-${idx}`"
+                                                :id="`socio-doc-${doc.key}-${idx}`"
                                                 type="file"
                                                 class="hidden"
                                                 accept=".pdf,.jpg,.jpeg,.png,.webp,.doc,.docx"
-                                                @change="handleSocioDocumentChange(socio, 'identificacion', $event)"
+                                                @change="handleSocioDocumentChange(socio, doc.key, $event)"
                                             >
-                                            <p v-if="getSocioDocumentName(socio, 'identificacion')" class="mt-2 text-[11px] text-emerald-700 truncate">
-                                                {{ getSocioDocumentName(socio, 'identificacion') }}
-                                            </p>
-                                        </div>
-
-                                        <div class="rounded-lg border border-slate-200 bg-slate-50 p-3">
-                                            <p class="text-xs font-semibold text-slate-700">Constancia de situación fiscal</p>
-                                            <button
-                                                type="button"
-                                                class="mt-2 inline-flex items-center justify-center rounded-md border border-slate-300 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-100"
-                                                @click="openSocioFilePicker(idx, 'constanciaFiscal')"
-                                            >
-                                                + Agregar constancia
-                                            </button>
-                                            <input
-                                                :id="`socio-doc-constanciaFiscal-${idx}`"
-                                                type="file"
-                                                class="hidden"
-                                                accept=".pdf,.jpg,.jpeg,.png,.webp,.doc,.docx"
-                                                @change="handleSocioDocumentChange(socio, 'constanciaFiscal', $event)"
-                                            >
-                                            <p v-if="getSocioDocumentName(socio, 'constanciaFiscal')" class="mt-2 text-[11px] text-emerald-700 truncate">
-                                                {{ getSocioDocumentName(socio, 'constanciaFiscal') }}
+                                            <p v-if="getSocioDocumentName(socio, doc.key)" class="mt-2 text-[11px] text-emerald-700 truncate">
+                                                {{ getSocioDocumentName(socio, doc.key) }}
                                             </p>
                                         </div>
                                     </div>
                                 </div>
-
                             </div>
                         </div>
                         <button type="button" @click="addLinkedSocio" class="mt-4 px-4 py-2 rounded-lg border border-slate-300 hover:bg-slate-50 text-sm">+ Agregar otro {{ partnerLabel.toLowerCase() }}</button>
@@ -774,7 +724,8 @@ const {
     capitalRows,
     socios,
     representantes,
-    docsByType,
+    socioDocUploads,
+    socioTextFieldConfig,
     powers,
     societyOptions,
     partnerLabel,
@@ -786,8 +737,6 @@ const {
     removeSocio,
     addRepresentante,
     removeRepresentante,
-    getRfcPlaceholder,
-    getCurpPlaceholder,
 } = useIntakeForm();
 
 const showUserMenu = ref(false);
@@ -848,6 +797,7 @@ const generationSuccess = ref('');
 const showNameGeneratorHelp = ref(false);
 const showDomicilioHelp = ref(false);
 const showCapitalHelp = ref(false);
+const showIntegrantesHelp = ref(false);
 const showActivityHelp = ref(false);
 const societyHelpByType = ref({});
 const activeDocTooltipKey = ref('');
@@ -1018,14 +968,7 @@ function removeLinkedSocio(idx) {
 
 function ensureSocioDocumentStore(socio) {
     if (!socio.documentos) {
-        socio.documentos = {
-            nombre: null,
-            direccion: null,
-            rfc: null,
-            curp: null,
-            identificacion: null,
-            constanciaFiscal: null,
-        };
+        socio.documentos = {};
     }
 }
 
@@ -1048,63 +991,8 @@ function getSocioDocumentName(socio, field) {
     return file && file.name ? file.name : '';
 }
 
-function parseDocItem(doc) {
-    const value = String(doc || '').trim();
-    const match = value.match(/^(.+?)\s*\((.+)\)\s*$/);
-
-    if (!match) {
-        return {
-            baseLabel: value,
-            details: '',
-        };
-    }
-
-    return {
-        baseLabel: match[1].trim(),
-        details: match[2].trim(),
-    };
-}
-
-function normalizeDocLabel(value) {
-    return String(value || '')
-        .normalize('NFD')
-        .replace(/[\u0300-\u036f]/g, '')
-        .toLowerCase()
-        .trim();
-}
-
-function isCoveredByExistingInput(baseLabel) {
-    const normalized = normalizeDocLabel(baseLabel);
-    const coveredLabels = new Set([
-        'estado civil',
-        'ocupacion',
-        'lugar de nacimiento',
-        'direccion',
-        'correo electronico',
-        'telefono',
-        'rfc',
-        'curp',
-    ]);
-
-    return coveredLabels.has(normalized);
-}
-
-function getVisibleDocsByType(type) {
-    const docs = docsByType[type] || [];
-
-    return docs
-        .map(parseDocItem)
-        .filter((doc) => !isCoveredByExistingInput(doc.baseLabel));
-}
-
-function getDocTooltipText(doc) {
-    const normalizedLabel = normalizeDocLabel(doc?.baseLabel || '');
-
-    if (normalizedLabel === 'identificacion oficial') {
-        return 'Tarjeta de residente permanente o temporal y/o pasaporte.';
-    }
-
-    return doc?.details || '';
+function getDocUploadsForType(tipo) {
+    return socioDocUploads[tipo] || [];
 }
 
 function toggleDocTooltip(key) {
