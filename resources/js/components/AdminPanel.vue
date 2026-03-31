@@ -30,6 +30,10 @@
                     :user-role="userRole"
                     @data-changed="refreshDashboard"
                 />
+
+                <AdminPayments
+                    v-if="currentView === 'payments'"
+                />
             </div>
         </main>
 
@@ -46,6 +50,7 @@
 import { computed, onMounted, ref } from 'vue';
 import { apiHeaders, performLogout } from '../composables/useAuth';
 import AdminDashboard from './admin/AdminDashboard.vue';
+import AdminPayments from './admin/AdminPayments.vue';
 import AdminSidebar from './admin/AdminSidebar.vue';
 import AdminSubmissionDetailModal from './admin/AdminSubmissionDetailModal.vue';
 import AdminSubmissions from './admin/AdminSubmissions.vue';

@@ -18,6 +18,7 @@ class DatabaseSeeder extends Seeder
         $this->call([
             RoleSeeder::class,
             AdminUserSeeder::class,
+            PaymentSettingsSeeder::class,
         ]);
 
         $testUser = User::factory()->create([

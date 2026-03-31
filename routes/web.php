@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Admin\DashboardController;
+use App\Http\Controllers\Admin\PaymentSettingController;
 use App\Http\Controllers\Admin\SubmissionController;
 use App\Http\Controllers\Admin\SubmissionTrackingController;
 use App\Http\Controllers\Admin\UserController;
@@ -10,6 +11,7 @@ use App\Http\Controllers\CompanyNameSuggestionController;
 use App\Http\Controllers\CompanySocialPurposeController;
 use App\Http\Controllers\IntakeSubmissionController;
 use App\Http\Controllers\MySubmissionController;
+use App\Http\Controllers\PaymentController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', function () {
@@ -23,6 +25,10 @@ Route::get('/iniciar-sesion', function () {
 Route::get('/mi-solicitud', function () {
     return view('welcome');
 })->middleware(['web', 'auth'])->name('mi-solicitud');
+
+Route::get('/pago', function () {
+    return view('welcome');
+})->middleware(['web', 'auth'])->name('pago');
 
 Route::get('/admin', function () {
     return view('welcome');
@@ -52,6 +58,14 @@ Route::get('/api/my-submission', [MySubmissionController::class, 'index'])
     ->middleware(['web', 'auth'])
     ->name('api.my-submission');
 
+Route::get('/api/payment-status', [PaymentController::class, 'status'])
+    ->middleware(['web'])
+    ->name('api.payment.status');
+
+Route::get('/api/payment/{submission}', [PaymentController::class, 'show'])
+    ->middleware(['web', 'auth'])
+    ->name('api.payment.show');
+
 Route::middleware(['web', 'auth'])->prefix('admin/api')->group(function () {
     Route::get('/dashboard', [DashboardController::class, 'index'])->name('admin.api.dashboard');
     Route::get('/users', [UserController::class, 'index'])->name('admin.api.users');
@@ -63,6 +77,8 @@ Route::middleware(['web', 'auth'])->prefix('admin/api')->group(function () {
     Route::delete('/submissions/{submission}', [SubmissionController::class, 'destroy'])->name('admin.api.submissions.destroy');
     Route::get('/submissions/{submission}/tracking', [SubmissionTrackingController::class, 'show'])->name('admin.api.submissions.tracking');
     Route::patch('/submissions/{submission}/tracking', [SubmissionTrackingController::class, 'update'])->name('admin.api.submissions.tracking.update');
+    Route::get('/payment-settings', [PaymentSettingController::class, 'index'])->name('admin.api.payment-settings');
+    Route::patch('/payment-settings', [PaymentSettingController::class, 'update'])->name('admin.api.payment-settings.update');
 });
 
 Route::post('/api/company-name-suggestions', [CompanyNameSuggestionController::class, 'suggest'])

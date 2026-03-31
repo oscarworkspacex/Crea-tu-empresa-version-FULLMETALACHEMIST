@@ -97,7 +97,7 @@
 </template>
 
 <script setup>
-import { computed, ref, watch } from 'vue';
+import { computed, onMounted, ref, watch } from 'vue';
 import { apiHeaders } from '../composables/useAuth';
 import { useIntakeForm } from '../composables/useIntakeForm';
 import { useIntakeGenerators } from '../composables/useIntakeGenerators';
@@ -126,6 +126,19 @@ const generators = useIntakeGenerators(form);
 const activeTab = ref(1);
 const comisarios = ref([{ nombre: '' }]);
 const submittingIntake = ref(false);
+const paymentsEnabled = ref(false);
+
+async function checkPaymentStatus() {
+    try {
+        const res = await fetch('/api/payment-status', { headers: apiHeaders() });
+        if (res.ok) {
+            const data = await res.json();
+            paymentsEnabled.value = data.payments_enabled;
+        }
+    } catch { /* default to false */ }
+}
+
+onMounted(checkPaymentStatus);
 
 function serializeSocioDocumentos(documentos) {
     const out = {};
@@ -182,6 +195,15 @@ async function submitIntakeDocuments() {
             alert(msg);
             return;
         }
+
+        if (paymentsEnabled.value && data.id) {
+            try {
+                sessionStorage.setItem('pending_payment_submission_id', String(data.id));
+            } catch { /* proceed anyway */ }
+            window.location.href = '/pago';
+            return;
+        }
+
         alert(data.message || 'Formulario enviado correctamente. El equipo podrá revisarlo en el panel de administración.');
     } catch {
         alert('Error de red al enviar. Inténtalo de nuevo.');

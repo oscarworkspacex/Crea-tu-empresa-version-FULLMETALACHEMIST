@@ -6,6 +6,10 @@
         :user-role="currentUserRole"
     />
 
+    <PaymentPage
+        v-else-if="isPaymentPage"
+    />
+
     <MySubmissionPage
         v-else-if="isMySubmissionPage"
         :current-user-name="currentUserName"
@@ -31,8 +35,10 @@ import AdminPanel from './components/AdminPanel.vue';
 import IntakeFormPage from './components/IntakeFormPage.vue';
 import LandingPage from './components/LandingPage.vue';
 import MySubmissionPage from './components/MySubmissionPage.vue';
+import PaymentPage from './components/PaymentPage.vue';
 
 const isAdminPage = window.location.pathname === '/admin';
+const isPaymentPage = window.location.pathname === '/pago';
 const isMySubmissionPage = window.location.pathname === '/mi-solicitud';
 const isIntakePage = window.location.pathname === '/iniciar-sesion';
 const googleAuthError = getGoogleAuthErrorMessage();
