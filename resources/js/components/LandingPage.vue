@@ -71,7 +71,7 @@
                         </h1>
 
                         <p class="text-lg text-slate-400 max-w-xl leading-relaxed font-light">
-                            No es solo constituir. Es empezar con ventaja.
+                            Menos trámites, más crecimiento. Así debería empezar tu negocio.
                         </p>
 
                         <div class="flex flex-col sm:flex-row gap-5 pt-4">
@@ -80,7 +80,7 @@
                                 @click="toggleAuthMenu"
                                 class="px-8 py-4 rounded-xl font-bold text-white bg-gradient-to-r from-indigo-600 via-blue-600 to-cyan-500 shadow-xl shadow-blue-900/30 hover:from-indigo-500 hover:via-blue-500 hover:to-cyan-400 transition-all duration-300 hover:-translate-y-1"
                             >
-                                Registrar usuario
+                                Empezar
                             </button>
                         </div>
 
