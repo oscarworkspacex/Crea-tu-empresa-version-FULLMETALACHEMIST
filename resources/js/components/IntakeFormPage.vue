@@ -86,6 +86,9 @@
                         v-show="activeTab === 5"
                         :form="form"
                         :socios="socios"
+                        :can-submit="!!currentUserName"
+                        :submitting="submittingIntake"
+                        @submit="submitIntakeDocuments"
                     />
                 </form>
             </div>
@@ -95,6 +98,7 @@
 
 <script setup>
 import { computed, ref, watch } from 'vue';
+import { apiHeaders } from '../composables/useAuth';
 import { useIntakeForm } from '../composables/useIntakeForm';
 import { useIntakeGenerators } from '../composables/useIntakeGenerators';
 import IntakeCapitalSection from './intake/IntakeCapitalSection.vue';
@@ -105,7 +109,7 @@ import IntakeTabAdministration from './intake/IntakeTabAdministration.vue';
 import IntakeTabCompanyInfo from './intake/IntakeTabCompanyInfo.vue';
 import IntakeTabSummary from './intake/IntakeTabSummary.vue';
 
-defineProps({
+const props = defineProps({
     googleAuthError: { type: String, default: '' },
     googleAuthNotice: { type: String, default: '' },
     currentUserName: { type: String, default: '' },
@@ -121,6 +125,70 @@ const generators = useIntakeGenerators(form);
 
 const activeTab = ref(1);
 const comisarios = ref([{ nombre: '' }]);
+const submittingIntake = ref(false);
+
+function serializeSocioDocumentos(documentos) {
+    const out = {};
+    Object.entries(documentos || {}).forEach(([key, val]) => {
+        if (val instanceof File) {
+            out[key] = {
+                fileName: val.name,
+                size: val.size,
+                mimeType: val.type || null,
+            };
+        } else if (val != null) {
+            out[key] = val;
+        }
+    });
+    return out;
+}
+
+function buildIntakeFormDataPayload() {
+    const base = JSON.parse(JSON.stringify(form));
+    return {
+        ...base,
+        capitalRows: JSON.parse(JSON.stringify(capitalRows.value)),
+        socios: socios.value.map((s) => ({
+            tipo: s.tipo,
+            nombre: s.nombre,
+            estadoCivil: s.estadoCivil,
+            ocupacion: s.ocupacion,
+            lugarNacimiento: s.lugarNacimiento,
+            direccion: s.direccion,
+            email: s.email,
+            telefono: s.telefono,
+            rfc: s.rfc,
+            curp: s.curp,
+            documentos: serializeSocioDocumentos(s.documentos),
+        })),
+        representantes: JSON.parse(JSON.stringify(representantes.value)),
+        comisarios: JSON.parse(JSON.stringify(comisarios.value)),
+    };
+}
+
+async function submitIntakeDocuments() {
+    if (!props.currentUserName || submittingIntake.value) return;
+
+    submittingIntake.value = true;
+    try {
+        const res = await fetch('/api/intake/submissions', {
+            method: 'POST',
+            headers: apiHeaders(),
+            body: JSON.stringify({ form_data: buildIntakeFormDataPayload() }),
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) {
+            const msg = data.message || (data.errors && Object.values(data.errors).flat().join(' ')) || 'No se pudo enviar el formulario.';
+            alert(msg);
+            return;
+        }
+        alert(data.message || 'Formulario enviado correctamente. El equipo podrá revisarlo en el panel de administración.');
+    } catch {
+        alert('Error de red al enviar. Inténtalo de nuevo.');
+    } finally {
+        submittingIntake.value = false;
+    }
+}
 
 const tabs = [
     { id: 1, title: 'Nombre, tipo, domicilio y duración', subtitle: 'Secciones 1, 2, 3 y 4' },

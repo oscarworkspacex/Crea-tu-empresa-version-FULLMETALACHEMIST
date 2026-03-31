@@ -30,16 +30,26 @@
                 <p>No hay formularios enviados todavía.</p>
             </div>
             <div v-else class="divide-y divide-slate-100">
-                <div v-for="sub in data.recent_submissions" :key="sub.id" class="px-6 py-4 flex items-center justify-between hover:bg-slate-50 transition-colors">
+                <div
+                    v-for="sub in data.recent_submissions"
+                    :key="sub.id"
+                    role="button"
+                    tabindex="0"
+                    class="px-6 py-4 w-full flex items-center justify-between hover:bg-slate-50 transition-colors cursor-pointer text-left border-0 bg-transparent font-inherit focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-500 focus-visible:ring-inset rounded-none"
+                    @click="$emit('open-submission', sub.id)"
+                    @keydown.enter="$emit('open-submission', sub.id)"
+                    @keydown.space.prevent="$emit('open-submission', sub.id)"
+                >
                     <div>
                         <p class="font-medium text-slate-900">{{ sub.client_name }}</p>
                         <p class="text-sm text-slate-500">{{ sub.client_email }}</p>
                     </div>
-                    <div class="flex items-center gap-3">
+                    <div class="flex items-center gap-3 shrink-0">
                         <span class="text-xs font-medium px-2.5 py-1 rounded-full" :class="sub.payment_status === 'paid' ? 'bg-emerald-100 text-emerald-700' : 'bg-amber-100 text-amber-700'">
                             {{ sub.payment_status === 'paid' ? 'Pagado' : 'Pendiente' }}
                         </span>
                         <span class="text-xs text-slate-400">{{ sub.submitted_at }}</span>
+                        <span class="text-xs font-medium text-blue-600 hidden sm:inline">Ver detalle →</span>
                     </div>
                 </div>
             </div>
@@ -50,6 +60,8 @@
 <script setup>
 import { computed } from 'vue';
 import { ClockIcon, DocumentIcon, MoneyIcon, UsersIcon } from '../../constants/adminIcons';
+
+defineEmits(['open-submission']);
 
 const props = defineProps({
     loading: { type: Boolean, default: true },

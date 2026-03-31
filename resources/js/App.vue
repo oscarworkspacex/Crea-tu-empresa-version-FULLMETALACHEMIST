@@ -6,6 +6,11 @@
         :user-role="currentUserRole"
     />
 
+    <MySubmissionPage
+        v-else-if="isMySubmissionPage"
+        :current-user-name="currentUserName"
+    />
+
     <LandingPage
         v-else-if="!isIntakePage"
         :current-user-name="currentUserName"
@@ -25,8 +30,10 @@
 import AdminPanel from './components/AdminPanel.vue';
 import IntakeFormPage from './components/IntakeFormPage.vue';
 import LandingPage from './components/LandingPage.vue';
+import MySubmissionPage from './components/MySubmissionPage.vue';
 
 const isAdminPage = window.location.pathname === '/admin';
+const isMySubmissionPage = window.location.pathname === '/mi-solicitud';
 const isIntakePage = window.location.pathname === '/iniciar-sesion';
 const googleAuthError = getGoogleAuthErrorMessage();
 const googleAuthNotice = getGoogleAuthNoticeMessage();

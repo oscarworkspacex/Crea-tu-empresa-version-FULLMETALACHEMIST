@@ -13,7 +13,7 @@ class SubmissionController extends Controller
     {
         $user = $request->user();
 
-        if (!$user || !$user->hasAnyRole(['admin', 'reviewer'])) {
+        if (! $user || ! $user->hasAnyRole(['admin', 'reviewer'])) {
             abort(403);
         }
 
@@ -45,6 +45,7 @@ class SubmissionController extends Controller
                 'society_type' => $s->form_data['tipoSociedad'] ?? 'N/A',
                 'payment_status' => $s->payment_status,
                 'review_status' => $s->review_status,
+                'tracking_step' => $s->tracking_step,
                 'reviewer_name' => $s->reviewer?->name,
                 'admin_notes' => $s->admin_notes,
                 'submitted_at' => $s->submitted_at?->format('d/m/Y H:i'),
@@ -58,7 +59,7 @@ class SubmissionController extends Controller
     {
         $user = $request->user();
 
-        if (!$user || !$user->hasAnyRole(['admin', 'reviewer'])) {
+        if (! $user || ! $user->hasAnyRole(['admin', 'reviewer'])) {
             abort(403);
         }
 
@@ -75,6 +76,7 @@ class SubmissionController extends Controller
             'form_data' => $submission->form_data,
             'payment_status' => $submission->payment_status,
             'review_status' => $submission->review_status,
+            'tracking_step' => $submission->tracking_step,
             'reviewer_name' => $submission->reviewer?->name,
             'admin_notes' => $submission->admin_notes,
             'submitted_at' => $submission->submitted_at?->format('d/m/Y H:i'),
@@ -87,7 +89,7 @@ class SubmissionController extends Controller
     {
         $user = $request->user();
 
-        if (!$user || !$user->hasAnyRole(['admin', 'reviewer'])) {
+        if (! $user || ! $user->hasAnyRole(['admin', 'reviewer'])) {
             abort(403);
         }
 
@@ -97,7 +99,7 @@ class SubmissionController extends Controller
             'admin_notes' => ['sometimes', 'nullable', 'string', 'max:2000'],
         ]);
 
-        if (isset($validated['review_status']) && $validated['review_status'] === 'in_review' && !$submission->reviewer_id) {
+        if (isset($validated['review_status']) && $validated['review_status'] === 'in_review' && ! $submission->reviewer_id) {
             $validated['reviewer_id'] = $user->id;
         }
 
@@ -109,9 +111,25 @@ class SubmissionController extends Controller
         ]);
     }
 
+    public function destroy(Request $request, IntakeSubmission $submission): JsonResponse
+    {
+        $user = $request->user();
+
+        if (! $user || ! $user->hasRole('admin')) {
+            abort(403);
+        }
+
+        $submission->delete();
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Formulario eliminado correctamente.',
+        ]);
+    }
+
     private function extractCompanyNames(?array $formData): array
     {
-        if (!$formData) {
+        if (! $formData) {
             return [];
         }
 

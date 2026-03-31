@@ -16,6 +16,7 @@
                     v-if="currentView === 'dashboard'"
                     :loading="dashboardLoading"
                     :data="dashboardData"
+                    @open-submission="adminDetailSubmissionId = $event"
                 />
 
                 <AdminUsers
@@ -26,10 +27,18 @@
 
                 <AdminSubmissions
                     v-if="currentView === 'submissions'"
+                    :user-role="userRole"
                     @data-changed="refreshDashboard"
                 />
             </div>
         </main>
+
+        <AdminSubmissionDetailModal
+            :submission-id="adminDetailSubmissionId"
+            :is-admin="userRole === 'admin'"
+            @close="adminDetailSubmissionId = null"
+            @data-changed="refreshDashboard"
+        />
     </div>
 </template>
 
@@ -38,6 +47,7 @@ import { computed, onMounted, ref } from 'vue';
 import { apiHeaders, performLogout } from '../composables/useAuth';
 import AdminDashboard from './admin/AdminDashboard.vue';
 import AdminSidebar from './admin/AdminSidebar.vue';
+import AdminSubmissionDetailModal from './admin/AdminSubmissionDetailModal.vue';
 import AdminSubmissions from './admin/AdminSubmissions.vue';
 import AdminUsers from './admin/AdminUsers.vue';
 
@@ -50,6 +60,7 @@ defineProps({
 const currentView = ref('dashboard');
 const dashboardLoading = ref(true);
 const dashboardData = ref({ stats: {}, recent_submissions: [] });
+const adminDetailSubmissionId = ref(null);
 
 const pendingReviewCount = computed(() => dashboardData.value.stats?.pending_review || 0);
 

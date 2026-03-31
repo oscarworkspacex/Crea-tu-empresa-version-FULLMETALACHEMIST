@@ -2,11 +2,14 @@
 
 use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\SubmissionController;
+use App\Http\Controllers\Admin\SubmissionTrackingController;
 use App\Http\Controllers\Admin\UserController;
 use App\Http\Controllers\Auth\AdminAuthController;
 use App\Http\Controllers\Auth\GoogleAuthController;
 use App\Http\Controllers\CompanyNameSuggestionController;
 use App\Http\Controllers\CompanySocialPurposeController;
+use App\Http\Controllers\IntakeSubmissionController;
+use App\Http\Controllers\MySubmissionController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', function () {
@@ -16,6 +19,10 @@ Route::get('/', function () {
 Route::get('/iniciar-sesion', function () {
     return view('welcome');
 })->name('iniciar-sesion');
+
+Route::get('/mi-solicitud', function () {
+    return view('welcome');
+})->middleware(['web', 'auth'])->name('mi-solicitud');
 
 Route::get('/admin', function () {
     return view('welcome');
@@ -37,6 +44,14 @@ Route::post('/auth/admin/logout', [AdminAuthController::class, 'logout'])
     ->middleware(['web', 'auth'])
     ->name('auth.admin.logout');
 
+Route::post('/api/intake/submissions', [IntakeSubmissionController::class, 'store'])
+    ->middleware(['web', 'auth', 'throttle:30,1'])
+    ->name('api.intake.submissions.store');
+
+Route::get('/api/my-submission', [MySubmissionController::class, 'index'])
+    ->middleware(['web', 'auth'])
+    ->name('api.my-submission');
+
 Route::middleware(['web', 'auth'])->prefix('admin/api')->group(function () {
     Route::get('/dashboard', [DashboardController::class, 'index'])->name('admin.api.dashboard');
     Route::get('/users', [UserController::class, 'index'])->name('admin.api.users');
@@ -45,6 +60,9 @@ Route::middleware(['web', 'auth'])->prefix('admin/api')->group(function () {
     Route::get('/submissions', [SubmissionController::class, 'index'])->name('admin.api.submissions');
     Route::get('/submissions/{submission}', [SubmissionController::class, 'show'])->name('admin.api.submissions.show');
     Route::patch('/submissions/{submission}', [SubmissionController::class, 'update'])->name('admin.api.submissions.update');
+    Route::delete('/submissions/{submission}', [SubmissionController::class, 'destroy'])->name('admin.api.submissions.destroy');
+    Route::get('/submissions/{submission}/tracking', [SubmissionTrackingController::class, 'show'])->name('admin.api.submissions.tracking');
+    Route::patch('/submissions/{submission}/tracking', [SubmissionTrackingController::class, 'update'])->name('admin.api.submissions.tracking.update');
 });
 
 Route::post('/api/company-name-suggestions', [CompanyNameSuggestionController::class, 'suggest'])

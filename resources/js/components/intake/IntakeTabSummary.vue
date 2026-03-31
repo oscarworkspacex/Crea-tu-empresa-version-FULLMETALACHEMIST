@@ -10,8 +10,16 @@
                 <p>✔ Administración: {{ form.adminTipo === 'unico' ? singleAdminRoleLabel : boardRoleLabel }}</p>
                 <p class="md:col-span-2">✔ Actividad: {{ form.actividadPrincipal || 'Pendiente' }}</p>
             </div>
-            <button type="button" class="mt-5 px-6 py-3 rounded-xl bg-amber-500 text-slate-900 font-bold hover:bg-amber-400 transition-colors">
-                Enviar documentos
+            <p v-if="!canSubmit" class="mt-4 text-amber-200/90 text-sm">
+                Debes iniciar sesión (por ejemplo con Google desde el inicio) para enviar el expediente.
+            </p>
+            <button
+                type="button"
+                class="mt-5 px-6 py-3 rounded-xl bg-amber-500 text-slate-900 font-bold hover:bg-amber-400 transition-colors disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:bg-amber-500"
+                :disabled="!canSubmit || submitting"
+                @click="$emit('submit')"
+            >
+                {{ submitting ? 'Enviando…' : 'Enviar documentos' }}
             </button>
         </div>
     </div>
@@ -20,9 +28,13 @@
 <script setup>
 import { computed } from 'vue';
 
+defineEmits(['submit']);
+
 const props = defineProps({
     form: { type: Object, required: true },
     socios: { type: Array, required: true },
+    canSubmit: { type: Boolean, default: false },
+    submitting: { type: Boolean, default: false },
 });
 
 const partnerLabel = computed(() => {
