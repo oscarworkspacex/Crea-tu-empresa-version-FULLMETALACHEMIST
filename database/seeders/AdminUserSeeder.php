@@ -12,17 +12,16 @@ class AdminUserSeeder extends Seeder
     {
         $adminEmail = 'admin@legalflow.com';
 
-        if (User::where('email', $adminEmail)->exists()) {
-            return;
-        }
+        // updateOrCreate: si el correo ya existía (factory, Google, migración), sincroniza contraseña y rol.
+        $admin = User::updateOrCreate(
+            ['email' => $adminEmail],
+            [
+                'name' => 'Administrador',
+                'password' => Hash::make('admin123'),
+                'email_verified_at' => now(),
+            ],
+        );
 
-        $admin = User::create([
-            'name' => 'Administrador',
-            'email' => $adminEmail,
-            'password' => Hash::make('admin123'),
-            'email_verified_at' => now(),
-        ]);
-
-        $admin->assignRole('admin');
+        $admin->syncRoles(['admin']);
     }
 }

@@ -402,8 +402,8 @@ async function handleAdminLogin() {
         const data = isJsonResponse ? await response.json() : null;
 
         if (response.ok) {
-            emit('go-to-intake');
             closeAdminLoginModal();
+            window.location.href = '/admin';
         } else {
             if (response.status === 419) {
                 adminLoginError.value = 'La sesión expiró. Recarga la página e intenta nuevamente.';

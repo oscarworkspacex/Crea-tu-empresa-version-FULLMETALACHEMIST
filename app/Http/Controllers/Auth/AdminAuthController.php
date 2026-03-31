@@ -35,7 +35,7 @@ class AdminAuthController extends Controller
 
         $user = Auth::user();
 
-        if (!$user->hasRole('admin')) {
+        if (!$user->hasAnyRole(['admin', 'reviewer'])) {
             Auth::logout();
             $request->session()->invalidate();
             $request->session()->regenerateToken();
@@ -54,6 +54,7 @@ class AdminAuthController extends Controller
             'user' => [
                 'name' => $user->name,
                 'email' => $user->email,
+                'role' => $user->roles->pluck('name')->first(),
             ],
         ]);
     }

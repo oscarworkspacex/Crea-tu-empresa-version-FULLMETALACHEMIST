@@ -19,11 +19,15 @@
     </head>
 <body class="font-sans antialiased bg-slate-50">
     <div id="app"></div>
-    <script>
-        window.__APP_USER__ = @json(auth()->check() ? [
+    @php
+        $appUser = auth()->check() ? [
             'name' => auth()->user()->name,
             'email' => auth()->user()->email,
-        ] : null);
+            'role' => auth()->user()->roles->pluck('name')->first() ?? 'user',
+        ] : null;
+    @endphp
+    <script>
+        window.__APP_USER__ = @json($appUser);
     </script>
     </body>
 </html>

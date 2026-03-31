@@ -91,6 +91,8 @@ class GoogleAuthController extends Controller
             ])->save();
         }
 
+        $this->ensureClientRole($user);
+
         Auth::login($user, true);
         $request->session()->regenerate();
 
@@ -113,5 +115,20 @@ class GoogleAuthController extends Controller
     private function googleOAuthCallbackUrl(Request $request): string
     {
         return rtrim($request->getSchemeAndHttpHost(), '/').'/auth/google/callback';
+    }
+
+    /**
+     * Las cuentas de cliente deben tener el rol Spatie "user" para el panel (stats y filtros).
+     * No modifica administradores ni revisores.
+     */
+    private function ensureClientRole(User $user): void
+    {
+        if ($user->hasAnyRole(['admin', 'reviewer'])) {
+            return;
+        }
+
+        if (! $user->hasRole('user')) {
+            $user->assignRole('user');
+        }
     }
 }

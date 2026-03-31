@@ -13,6 +13,7 @@ class RoleSeeder extends Seeder
         app()[\Spatie\Permission\PermissionRegistrar::class]->forgetCachedPermissions();
 
         Role::firstOrCreate(['name' => 'admin']);
+        Role::firstOrCreate(['name' => 'reviewer']);
         Role::firstOrCreate(['name' => 'user']);
     }
 }

@@ -1,6 +1,13 @@
 <template>
+    <AdminPanel
+        v-if="isAdminPage"
+        :user-name="currentUserName"
+        :user-email="currentUserEmail"
+        :user-role="currentUserRole"
+    />
+
     <LandingPage
-        v-if="!isIntakePage"
+        v-else-if="!isIntakePage"
         :current-user-name="currentUserName"
         :google-auth-error="googleAuthError"
         @go-to-intake="goToIntake"
@@ -15,13 +22,17 @@
 </template>
 
 <script setup>
+import AdminPanel from './components/AdminPanel.vue';
 import IntakeFormPage from './components/IntakeFormPage.vue';
 import LandingPage from './components/LandingPage.vue';
 
+const isAdminPage = window.location.pathname === '/admin';
 const isIntakePage = window.location.pathname === '/iniciar-sesion';
 const googleAuthError = getGoogleAuthErrorMessage();
 const googleAuthNotice = getGoogleAuthNoticeMessage();
 const currentUserName = getCurrentUserName();
+const currentUserEmail = getCurrentUserEmail();
+const currentUserRole = getCurrentUserRole();
 
 function goToIntake() {
     window.location.href = '/iniciar-sesion';
@@ -71,5 +82,17 @@ function getCurrentUserName() {
     const user = window.__APP_USER__;
     if (!user || typeof user !== 'object') return '';
     return user.name || '';
+}
+
+function getCurrentUserEmail() {
+    const user = window.__APP_USER__;
+    if (!user || typeof user !== 'object') return '';
+    return user.email || '';
+}
+
+function getCurrentUserRole() {
+    const user = window.__APP_USER__;
+    if (!user || typeof user !== 'object') return '';
+    return user.role || 'user';
 }
 </script>

@@ -1,5 +1,8 @@
 <?php
 
+use App\Http\Controllers\Admin\DashboardController;
+use App\Http\Controllers\Admin\SubmissionController;
+use App\Http\Controllers\Admin\UserController;
 use App\Http\Controllers\Auth\AdminAuthController;
 use App\Http\Controllers\Auth\GoogleAuthController;
 use App\Http\Controllers\CompanyNameSuggestionController;
@@ -13,6 +16,10 @@ Route::get('/', function () {
 Route::get('/iniciar-sesion', function () {
     return view('welcome');
 })->name('iniciar-sesion');
+
+Route::get('/admin', function () {
+    return view('welcome');
+})->middleware(['web', 'auth'])->name('admin.panel');
 
 Route::get('/auth/google/redirect', [GoogleAuthController::class, 'redirect'])
     ->middleware('web')
@@ -29,6 +36,16 @@ Route::post('/auth/admin/login', [AdminAuthController::class, 'login'])
 Route::post('/auth/admin/logout', [AdminAuthController::class, 'logout'])
     ->middleware(['web', 'auth'])
     ->name('auth.admin.logout');
+
+Route::middleware(['web', 'auth'])->prefix('admin/api')->group(function () {
+    Route::get('/dashboard', [DashboardController::class, 'index'])->name('admin.api.dashboard');
+    Route::get('/users', [UserController::class, 'index'])->name('admin.api.users');
+    Route::post('/users', [UserController::class, 'store'])->name('admin.api.users.store');
+    Route::delete('/users/{user}', [UserController::class, 'destroy'])->name('admin.api.users.destroy');
+    Route::get('/submissions', [SubmissionController::class, 'index'])->name('admin.api.submissions');
+    Route::get('/submissions/{submission}', [SubmissionController::class, 'show'])->name('admin.api.submissions.show');
+    Route::patch('/submissions/{submission}', [SubmissionController::class, 'update'])->name('admin.api.submissions.update');
+});
 
 Route::post('/api/company-name-suggestions', [CompanyNameSuggestionController::class, 'suggest'])
     ->middleware(['web', 'throttle:10,1'])
