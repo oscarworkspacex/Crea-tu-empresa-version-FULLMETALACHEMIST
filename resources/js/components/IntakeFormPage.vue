@@ -240,8 +240,43 @@
 
                     <div v-show="activeTab === 2" class="space-y-10">
                     <div class="rounded-2xl bg-white border border-slate-200 p-6 shadow-sm">
-                        <h3 class="font-bold text-slate-900">5. Actividad de la empresa</h3>
+                        <div class="flex items-center gap-2">
+                            <h3 class="font-bold text-slate-900">5. Actividad de la empresa</h3>
+                            <button
+                                type="button"
+                                @click="showActivityHelp = !showActivityHelp"
+                                class="inline-flex h-6 w-6 items-center justify-center rounded-full border border-slate-300 bg-white text-slate-600 text-xs font-bold hover:bg-slate-100"
+                                aria-label="Mostrar ayuda para describir la actividad"
+                                title="Ayuda para describir la actividad"
+                            >
+                                ?
+                            </button>
+                        </div>
+                        <div
+                            v-if="showActivityHelp"
+                            class="mt-3 max-w-3xl rounded-lg border border-blue-100 bg-blue-50 px-3 py-2 text-xs text-slate-700 leading-relaxed"
+                        >
+                            Describe tu negocio en pocas palabras.
+                            Nosotros lo convertimos en una descripción legal automáticamente.
+                        </div>
                         <textarea v-model="form.actividadPrincipal" class="input-base mt-3 min-h-28" placeholder="Describe brevemente la actividad principal"></textarea>
+                        <button
+                            type="button"
+                            @click="generateSocialPurpose"
+                            :disabled="isGeneratingSocialPurpose"
+                            class="mt-3 rounded-lg bg-blue-900 text-white px-4 py-2.5 text-sm font-semibold hover:bg-blue-800 disabled:opacity-60 disabled:cursor-not-allowed"
+                        >
+                            {{ isGeneratingSocialPurpose ? 'Generando objeto social...' : 'Generar objeto social' }}
+                        </button>
+                        <p v-if="socialPurposeError" class="mt-2 text-xs text-rose-600">{{ socialPurposeError }}</p>
+                        <p v-if="socialPurposeSuccess" class="mt-2 text-xs text-emerald-700">{{ socialPurposeSuccess }}</p>
+
+                        <label class="mt-4 block text-sm font-semibold text-slate-800">Objeto social sugerido</label>
+                        <textarea
+                            v-model="form.objetoSocial"
+                            class="input-base mt-2 min-h-32"
+                            placeholder="Aquí aparecerá una redacción legal sugerida del objeto social."
+                        ></textarea>
                     </div>
                     </div>
 
@@ -813,10 +848,14 @@ const generationSuccess = ref('');
 const showNameGeneratorHelp = ref(false);
 const showDomicilioHelp = ref(false);
 const showCapitalHelp = ref(false);
+const showActivityHelp = ref(false);
 const societyHelpByType = ref({});
 const activeDocTooltipKey = ref('');
 const comisarios = ref([{ nombre: '' }]);
 const activeTab = ref(1);
+const isGeneratingSocialPurpose = ref(false);
+const socialPurposeError = ref('');
+const socialPurposeSuccess = ref('');
 const tabs = [
     {
         id: 1,
@@ -1184,6 +1223,56 @@ async function generateCompanyNames() {
         generationError.value = 'Error de conexión al generar nombres.';
     } finally {
         isGenerating.value = false;
+    }
+}
+
+async function generateSocialPurpose() {
+    socialPurposeError.value = '';
+    socialPurposeSuccess.value = '';
+
+    const actividad = String(form.actividadPrincipal || '').trim();
+    if (!actividad) {
+        socialPurposeError.value = 'Escribe primero la actividad principal para generar el objeto social.';
+        return;
+    }
+
+    const token = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content');
+    if (!token) {
+        socialPurposeError.value = 'No se encontró token de seguridad para generar el objeto social.';
+        return;
+    }
+
+    isGeneratingSocialPurpose.value = true;
+
+    try {
+        const response = await fetch('/api/company-social-purpose', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'Accept': 'application/json',
+                'X-CSRF-TOKEN': token,
+            },
+            body: JSON.stringify({ actividad }),
+        });
+
+        const data = await response.json();
+        if (!response.ok) {
+            socialPurposeError.value = data.message || 'No fue posible generar el objeto social.';
+            return;
+        }
+
+        const generatedText = String(data.socialPurpose || '').trim();
+        if (!generatedText) {
+            socialPurposeError.value = 'No se obtuvo una sugerencia válida. Intenta nuevamente.';
+            return;
+        }
+
+        form.objetoSocial = generatedText;
+        socialPurposeSuccess.value = 'Objeto social generado correctamente. Puedes editarlo si lo necesitas.';
+    } catch {
+        socialPurposeError.value = 'Error de conexión al generar el objeto social.';
+    } finally {
+        isGeneratingSocialPurpose.value = false;
     }
 }
 </script>

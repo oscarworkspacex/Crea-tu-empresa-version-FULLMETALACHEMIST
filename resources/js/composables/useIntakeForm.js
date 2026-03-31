@@ -40,6 +40,7 @@ export function useIntakeForm() {
         tieneApoderados: false,
         comisarioNombre: '',
         actividadPrincipal: '',
+        objetoSocial: '',
     });
 
     const capitalRows = ref([{ nombre: 'Socio 1', partes: 0, valor: 0 }]);
