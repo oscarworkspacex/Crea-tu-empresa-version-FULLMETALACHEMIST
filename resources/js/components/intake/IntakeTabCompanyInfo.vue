@@ -1,58 +1,68 @@
 <template>
     <div class="space-y-10">
         <div class="rounded-2xl bg-white border border-slate-200 p-6 shadow-sm">
-            <div class="flex items-center gap-2">
-                <h3 class="font-bold text-slate-900">1. Nombre de la empresa</h3>
-                <button
-                    type="button"
-                    @click="showNameHelp = !showNameHelp"
-                    class="inline-flex h-6 w-6 items-center justify-center rounded-full border border-slate-300 bg-white text-slate-600 text-xs font-bold hover:bg-slate-100"
-                    aria-label="Mostrar información sobre denominación social"
-                    title="¿Por qué se piden varias opciones?"
-                >?</button>
-            </div>
-            <p class="text-sm text-slate-500 mt-1">Ingresa hasta 3 opciones, en orden de preferencia. También puedes generarlas por giro.</p>
-            <div
-                v-if="showNameHelp"
-                class="mt-3 max-w-3xl rounded-lg border border-blue-100 bg-blue-50 px-3 py-2 text-xs text-slate-700 leading-relaxed"
-            >
-                <p>Para solicitar la autorización de la denominación social ante la Secretaría de Economía, es necesario contar con varias opciones de nombre, ya que alguna puede encontrarse en uso o no ser autorizada.</p>
-                <p class="mt-2">El tiempo de respuesta para la autorización puede variar de una semana a un mes.</p>
-            </div>
-            <div class="mt-4 grid lg:grid-cols-3 gap-4">
-                <div class="lg:col-span-2 space-y-4">
-                    <div class="grid md:grid-cols-2 gap-4">
-                        <input v-model="form.nombre1" type="text" placeholder="Nombre opción 1" class="input-base">
-                        <input v-model="form.nombre2" type="text" placeholder="Nombre opción 2" class="input-base">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-start">
+                <div class="lg:col-span-8 space-y-3">
+                    <div class="flex items-center gap-2">
+                        <h3 class="font-bold text-slate-900">1. Nombre de la empresa</h3>
+                        <button
+                            type="button"
+                            @click="showNameHelp = !showNameHelp"
+                            class="inline-flex h-6 w-6 items-center justify-center shrink-0 rounded-full border border-slate-300 bg-white text-slate-600 text-xs font-bold hover:bg-slate-100"
+                            aria-label="Mostrar información sobre denominación social"
+                            title="¿Por qué se piden varias opciones?"
+                        >?</button>
                     </div>
-                    <input v-model="form.nombre3" type="text" placeholder="Nombre opción 3" class="input-base">
+                    <div class="text-sm text-slate-500 space-y-1">
+                        <p>Escribe hasta 3 opciones en orden de preferencia.</p>
+                        <p>Si lo prefieres, puedes generar nombres automáticamente según tu giro.</p>
+                    </div>
+                    <div
+                        v-if="showNameHelp"
+                        class="rounded-lg border border-blue-100 bg-blue-50 px-3 py-2 text-xs text-slate-700 leading-relaxed"
+                    >
+                        <p>Para solicitar la autorización de la denominación social ante la Secretaría de Economía, es necesario contar con varias opciones de nombre, ya que alguna puede encontrarse en uso o no ser autorizada.</p>
+                        <p class="mt-2">El tiempo de respuesta para la autorización puede variar de una semana a un mes.</p>
+                    </div>
+                    <div class="space-y-3 pt-1">
+                        <input v-model="form.nombre1" type="text" placeholder="Nombre opción 1" class="input-base w-full">
+                        <input v-model="form.nombre2" type="text" placeholder="Nombre opción 2" class="input-base w-full">
+                        <input v-model="form.nombre3" type="text" placeholder="Nombre opción 3" class="input-base w-full">
+                    </div>
                 </div>
 
-                <div class="rounded-xl border border-slate-200 bg-slate-50 p-4">
-                    <p class="text-sm font-semibold text-slate-800">Generador de nombres</p>
-                    <p class="text-xs text-slate-500 mt-1">Primero selecciona el giro de la empresa.</p>
-                    <select v-model="generators.selectedSector.value" class="input-base mt-3">
-                        <option disabled value="">Selecciona un giro</option>
-                        <option v-for="sector in businessSectors" :key="sector" :value="sector">{{ sector }}</option>
-                        <option value="Otro">Otro</option>
-                    </select>
-                    <input
-                        v-if="generators.selectedSector.value === 'Otro'"
-                        v-model="generators.customSector.value"
-                        type="text"
-                        class="input-base mt-3"
-                        placeholder="Escribe el giro"
-                    >
-                    <button
-                        type="button"
-                        @click="generators.generateCompanyNames"
-                        :disabled="generators.isGenerating.value"
-                        class="mt-3 w-full rounded-lg bg-blue-900 text-white px-4 py-2.5 text-sm font-semibold hover:bg-blue-800 disabled:opacity-60 disabled:cursor-not-allowed"
-                    >
-                        {{ generators.isGenerating.value ? 'Generando...' : 'Generar' }}
-                    </button>
-                    <p v-if="generators.generationError.value" class="mt-2 text-xs text-rose-600">{{ generators.generationError.value }}</p>
-                    <p v-if="generators.generationSuccess.value" class="mt-2 text-xs text-emerald-700">{{ generators.generationSuccess.value }}</p>
+                <div class="lg:col-span-4">
+                    <div class="rounded-xl border border-slate-200 bg-slate-50 p-4">
+                        <p class="text-sm font-semibold text-slate-900">¿No tienes nombre aún?</p>
+                        <p class="text-xs text-slate-500 mt-1.5 leading-relaxed">Selecciona el giro de tu empresa y te sugerimos opciones disponibles.</p>
+                        <label for="intake-sector-select" class="mt-3 block text-xs font-medium text-slate-700">Seleccionar giro</label>
+                        <select
+                            id="intake-sector-select"
+                            v-model="generators.selectedSector.value"
+                            class="input-base mt-1.5 w-full"
+                        >
+                            <option disabled value="">Selecciona un giro</option>
+                            <option v-for="sector in businessSectors" :key="sector" :value="sector">{{ sector }}</option>
+                            <option value="Otro">Otro</option>
+                        </select>
+                        <input
+                            v-if="generators.selectedSector.value === 'Otro'"
+                            v-model="generators.customSector.value"
+                            type="text"
+                            class="input-base mt-3 w-full"
+                            placeholder="Escribe el giro"
+                        >
+                        <button
+                            type="button"
+                            @click="generators.generateCompanyNames"
+                            :disabled="generators.isGenerating.value"
+                            class="mt-3 w-full rounded-lg bg-blue-900 text-white px-4 py-2.5 text-sm font-semibold hover:bg-blue-800 disabled:opacity-60 disabled:cursor-not-allowed"
+                        >
+                            {{ generators.isGenerating.value ? 'Generando...' : 'Generar opciones' }}
+                        </button>
+                        <p v-if="generators.generationError.value" class="mt-2 text-xs text-rose-600">{{ generators.generationError.value }}</p>
+                        <p v-if="generators.generationSuccess.value" class="mt-2 text-xs text-emerald-700">{{ generators.generationSuccess.value }}</p>
+                    </div>
                 </div>
             </div>
         </div>
