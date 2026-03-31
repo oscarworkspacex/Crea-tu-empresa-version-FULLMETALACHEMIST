@@ -93,7 +93,7 @@ export function useIntakeForm() {
 
     function getRfcPlaceholder(tipo) {
         if (tipo === 'pf_ext') {
-            return 'RFC (Documento equivalente emitido por gobierno de su residencia fiscal en el que conste su numero de identificacion fiscal)';
+            return 'RFC (documento equivalente emitido por el gobierno de su residencia fiscal en el que conste su número de identificación fiscal)';
         }
         if (tipo === 'pm_ext') {
             return 'RFC empresa/representante (documento equivalente de residencia fiscal)';
@@ -103,7 +103,7 @@ export function useIntakeForm() {
 
     function getCurpPlaceholder(tipo) {
         if (tipo === 'pf_ext' || tipo === 'pm_ext') {
-            return 'CURP (Documento equivalente de seguridad social de su pais)';
+            return 'CURP (documento equivalente de seguridad social de su país)';
         }
         return 'CURP';
     }

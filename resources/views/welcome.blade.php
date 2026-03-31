@@ -4,9 +4,9 @@
         <meta charset="utf-8">
         <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="csrf-token" content="{{ csrf_token() }}">
-    <meta name="description" content="Legal Flow - Abogados Online 24/7. Soluciones legales digitales con tecnología de punta.">
+    <meta name="description" content="Legal Flow — Abogados online 24/7. Soluciones legales digitales con tecnología de punta.">
 
-    <title>Legal Flow | Abogados Online - Justicia Digital Sin Complicaciones</title>
+    <title>Legal Flow | Abogados online — Justicia digital sin complicaciones</title>
 
         <!-- Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com">

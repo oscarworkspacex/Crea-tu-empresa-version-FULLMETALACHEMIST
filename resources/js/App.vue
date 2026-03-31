@@ -31,19 +31,19 @@ function getGoogleAuthErrorMessage() {
     const status = new URLSearchParams(window.location.search).get('google_error');
 
     if (status === 'cancelado') {
-        return 'Inicio de sesion con Google cancelado por el usuario.';
+        return 'Inicio de sesión con Google cancelado por el usuario.';
     }
 
     if (status === 'ssl_local') {
-        return 'PHP no pudo validar el certificado SSL con Google (frecuente en Windows). En .env local: borra GOOGLE_HTTP_VERIFY si lo tienes en true, o apunta GOOGLE_CACERT_PATH a cacert.pem (descarga en curl.se/ca/cacert.pem). En produccion usa verificacion SSL o cacert.pem.';
+        return 'PHP no pudo validar el certificado SSL con Google (frecuente en Windows). En .env local: borra GOOGLE_HTTP_VERIFY si lo tienes en true, o apunta GOOGLE_CACERT_PATH a cacert.pem (descarga en curl.se/ca/cacert.pem). En producción usa verificación SSL o cacert.pem.';
     }
 
     if (status === 'denegado') {
-        return 'No pudimos completar la conexion con Google en este intento. Vuelve a intentarlo; si el problema continua, revisa que la URI de redireccion en Google coincida con la direccion que usas en el navegador.';
+        return 'No pudimos completar la conexión con Google en este intento. Vuelve a intentarlo; si el problema continúa, revisa que la URI de redirección en Google coincida con la dirección que usas en el navegador.';
     }
 
     if (status === 'no_account') {
-        return 'No encontramos una cuenta con ese Google. Usa "Registrar usuario" para crear una cuenta nueva, o inicia sesion si ya te registraste.';
+        return 'No encontramos una cuenta con ese Google. Usa "Registrar usuario" para crear una cuenta nueva, o inicia sesión si ya te registraste.';
     }
 
     if (status === 'config_missing') {
@@ -61,7 +61,7 @@ function getGoogleAuthNoticeMessage() {
     }
 
     if (status === 'already_registered') {
-        return 'Esta cuenta ya estaba registrada. Iniciaste sesion correctamente.';
+        return 'Esta cuenta ya estaba registrada. Iniciaste sesión correctamente.';
     }
 
     return '';

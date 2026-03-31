@@ -20,7 +20,7 @@ class CompanyNameSuggestionController extends Controller
 
         if ($apiKey === '') {
             return response()->json([
-                'message' => 'No hay API key de OpenAI configurada.',
+                'message' => 'No hay clave de API de OpenAI configurada.',
             ], 500);
         }
 

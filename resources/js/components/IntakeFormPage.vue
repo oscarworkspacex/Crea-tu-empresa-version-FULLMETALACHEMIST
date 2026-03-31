@@ -65,7 +65,7 @@
                     >
                         {{ googleAuthError }}
                     </div>
-                    <p class="text-xs font-semibold uppercase tracking-[0.2em] text-amber-600">Constitución de una Sociedad (México)</p>
+                    <p class="text-xs font-semibold uppercase tracking-[0.2em] text-amber-600">Constitución de una sociedad (México)</p>
                     <h2 class="mt-2 text-3xl lg:text-4xl font-serif font-bold text-slate-900">Información de tu sociedad</h2>
                     <p class="mt-3 text-slate-600 max-w-3xl">
                         Completa esta información para preparar tu expediente legal. Al final podrás revisar y enviar documentos.
@@ -266,7 +266,7 @@
                                 Se recomienda que este monto se determine considerando las necesidades operativas que la empresa podría requerir durante al menos el primer año de operaciones.
                             </p>
                             <p class="mt-2">
-                                Lo anterior se sugiere en virtud de que, en caso de que con posterioridad se determine la necesidad de incrementar el capital social, será necesario celebrar la asamblea correspondiente y protocolizar el acta ante fedatario público, lo cual genera costos adicionales. Asimismo, es importante que los socios cuenten con el capital que se declare.
+                                Lo anterior se sugiere en virtud de que, en caso de que con posterioridad se determine la necesidad de incrementar el capital social, será necesario celebrar la asamblea correspondiente y protocolizar el acta ante un fedatario público, lo cual genera costos adicionales. Asimismo, es importante que los socios cuenten con el capital que se declare.
                             </p>
                         </div>
                         <div class="mt-4 grid md:grid-cols-2 gap-4">
@@ -283,7 +283,7 @@
                                     : usesSocialPartsTable
                                         ? 'Distribución de partes sociales'
                                         : usesAcContributionsTable
-                                            ? 'Distribución aportaciones (A.C.)'
+                                            ? 'Distribución de aportaciones (A.C.)'
                                         : `Distribución por ${partnerLabel.toLowerCase()}`
                             }}
                         </h4>
@@ -779,7 +779,7 @@ async function handleLogout() {
         });
 
         if (!response.ok && response.status !== 401) {
-            throw new Error('No se pudo cerrar la sesion');
+            throw new Error('No se pudo cerrar la sesión');
         }
 
         window.location.href = '/';
@@ -830,7 +830,7 @@ const tabs = [
     },
     {
         id: 3,
-        title: 'Capital social y accionistas',
+        title: 'Capital social e integrantes',
         subtitle: 'Secciones 6 y 7',
     },
     {
@@ -1062,7 +1062,7 @@ function getDocTooltipText(doc) {
     const normalizedLabel = normalizeDocLabel(doc?.baseLabel || '');
 
     if (normalizedLabel === 'identificacion oficial') {
-        return 'Tarjeta de residente permanente o temporal y/o pasaporte)';
+        return 'Tarjeta de residente permanente o temporal y/o pasaporte.';
     }
 
     return doc?.details || '';

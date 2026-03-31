@@ -6,7 +6,7 @@
                     <div class="flex items-center gap-3 group cursor-pointer">
                         <img 
                             :src="logoImage" 
-                            alt="Legal Flow Logo" 
+                            alt="Logotipo de Legal Flow" 
                             class="w-auto h-16 object-contain transform group-hover:scale-105 transition-transform duration-300"
                         />
                     </div>
@@ -19,7 +19,7 @@
                     </div>
 
                     <button class="hidden md:block bg-slate-900 text-white px-6 py-2.5 rounded-full text-sm font-medium hover:bg-blue-900 transition-all duration-300 hover:shadow-lg hover:shadow-blue-900/20 transform hover:-translate-y-0.5">
-                        Consulta Gratis
+                        Consulta gratis
                     </button>
 
                     <div v-if="currentUserName" class="hidden md:block relative ml-3" data-user-menu>
@@ -88,7 +88,7 @@
                             <div class="flex items-start justify-between gap-4">
                                 <div>
                                     <h3 class="text-white font-semibold">Continuar con Google</h3>
-                                    <p class="text-slate-300 text-sm mt-1">Elige la accion para continuar con tu cuenta de Gmail.</p>
+                                    <p class="text-slate-300 text-sm mt-1">Elige la acción para continuar con tu cuenta de Gmail.</p>
                                 </div>
                                 <button type="button" class="text-slate-400 hover:text-white" @click="showAuthMenu = false">✕</button>
                             </div>
@@ -99,7 +99,7 @@
                                     @click="continueWithGoogle('login')"
                                     class="w-full rounded-xl border border-slate-600 bg-slate-800/70 px-4 py-3 text-left text-white hover:border-blue-400 hover:bg-slate-800 transition"
                                 >
-                                    <span class="block font-semibold">Iniciar sesion</span>
+                                    <span class="block font-semibold">Iniciar sesión</span>
                                     <span class="block text-xs text-slate-300 mt-1">Entrar con una cuenta ya registrada.</span>
                                 </button>
 
@@ -121,7 +121,7 @@
                             <div class="bg-gradient-to-br from-slate-900 via-slate-800 to-slate-900 rounded-xl overflow-hidden border border-white/5 p-12 flex items-center justify-center">
                                 <img 
                                     :src="heroImage" 
-                                    alt="Legal Flow - Servicios Profesionales" 
+                                    alt="Legal Flow — servicios profesionales" 
                                     class="w-full h-auto max-w-md object-contain drop-shadow-2xl rounded-lg"
                                 />
                             </div>
@@ -144,10 +144,10 @@
                 </p>
                 <div class="flex flex-col sm:flex-row justify-center gap-4">
                     <button v-if="!currentUserName" @click="showAdminLoginModal = true" class="px-10 py-4 bg-slate-900 text-white rounded-full font-bold text-lg hover:bg-blue-900 transition-all shadow-xl hover:shadow-2xl hover:-translate-y-1">
-                        Comenzar Ahora
+                        Comenzar ahora
                     </button>
                     <button class="px-10 py-4 bg-white text-slate-900 border border-slate-200 rounded-full font-bold text-lg hover:bg-slate-50 transition-all hover:border-slate-300">
-                        Contactar Soporte
+                        Contactar soporte
                     </button>
                 </div>
             </div>
@@ -179,7 +179,7 @@
                     </div>
                 </div>
                 <div class="pt-8 border-t border-slate-100 flex flex-col md:flex-row justify-between items-center gap-4 text-sm text-slate-400">
-                    <p>© 2025 Legal Flow Inc.</p>
+                    <p>© 2026 Legal Flow Inc.</p>
                     <div class="flex gap-6">
                         <a href="#" class="hover:text-slate-600 transition-colors">Twitter</a>
                         <a href="#" class="hover:text-slate-600 transition-colors">LinkedIn</a>
@@ -197,8 +197,8 @@
                 </button>
 
                 <div class="mb-8">
-                    <h3 class="text-2xl font-bold text-white mb-2">Acceso Administrativo</h3>
-                    <p class="text-slate-400 text-sm">Ingrese sus credenciales de administrador</p>
+                    <h3 class="text-2xl font-bold text-white mb-2">Acceso administrativo</h3>
+                    <p class="text-slate-400 text-sm">Ingresa tus credenciales de administrador</p>
                 </div>
 
                 <form @submit.prevent="handleAdminLogin" class="space-y-6">
@@ -207,7 +207,7 @@
                     </div>
 
                     <div>
-                        <label for="admin-email" class="block text-sm font-medium text-slate-300 mb-2">Correo Electrónico</label>
+                        <label for="admin-email" class="block text-sm font-medium text-slate-300 mb-2">Correo electrónico</label>
                         <input
                             id="admin-email"
                             v-model="adminLoginForm.email"
@@ -235,7 +235,7 @@
                         :disabled="adminLoginLoading"
                         class="w-full px-6 py-3 bg-amber-500 text-slate-900 font-bold rounded-xl hover:bg-amber-400 transition-all disabled:opacity-50 disabled:cursor-not-allowed"
                     >
-                        <span v-if="!adminLoginLoading">Iniciar Sesión</span>
+                        <span v-if="!adminLoginLoading">Iniciar sesión</span>
                         <span v-else>Validando...</span>
                     </button>
                 </form>
@@ -298,12 +298,12 @@ async function handleAdminLogout() {
         });
 
         if (!response.ok && response.status !== 401) {
-            throw new Error('No se pudo cerrar la sesion');
+            throw new Error('No se pudo cerrar la sesión');
         }
 
         window.location.href = '/';
     } catch (error) {
-        adminLoginError.value = 'No se pudo cerrar la sesión. Intente nuevamente.';
+        adminLoginError.value = 'No se pudo cerrar la sesión. Intenta nuevamente.';
     }
 }
 
@@ -365,7 +365,7 @@ async function handleAdminLogin() {
             closeAdminLoginModal();
         } else {
             if (response.status === 419) {
-                adminLoginError.value = 'La sesión expiró. Recargue la página e intente nuevamente.';
+                adminLoginError.value = 'La sesión expiró. Recarga la página e intenta nuevamente.';
             } else if (data?.errors?.email) {
                 adminLoginError.value = data.errors.email[0];
             } else {
@@ -373,7 +373,7 @@ async function handleAdminLogin() {
             }
         }
     } catch (error) {
-        adminLoginError.value = 'Error de conexión. Intente nuevamente.';
+        adminLoginError.value = 'Error de conexión. Intenta nuevamente.';
     } finally {
         adminLoginLoading.value = false;
     }

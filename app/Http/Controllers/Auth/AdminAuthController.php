@@ -19,7 +19,7 @@ class AdminAuthController extends Controller
         if (RateLimiter::tooManyAttempts($throttleKey, 5)) {
             $seconds = RateLimiter::availableIn($throttleKey);
             throw ValidationException::withMessages([
-                'email' => ["Demasiados intentos. Intente de nuevo en {$seconds} segundos."],
+                'email' => ["Demasiados intentos. Intenta de nuevo en {$seconds} segundos."],
             ]);
         }
 
@@ -41,7 +41,7 @@ class AdminAuthController extends Controller
             $request->session()->regenerateToken();
 
             throw ValidationException::withMessages([
-                'email' => ['No tiene permisos de administrador.'],
+                'email' => ['No tienes permisos de administrador.'],
             ]);
         }
 
