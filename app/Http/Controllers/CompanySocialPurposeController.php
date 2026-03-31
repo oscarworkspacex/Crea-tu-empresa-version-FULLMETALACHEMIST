@@ -2,54 +2,34 @@
 
 namespace App\Http\Controllers;
 
+use App\Services\OpenAiService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Http;
 
 class CompanySocialPurposeController extends Controller
 {
+    public function __construct(
+        private readonly OpenAiService $openAi
+    ) {}
+
     public function generate(Request $request): JsonResponse
     {
         $validated = $request->validate([
             'actividad' => ['required', 'string', 'max:400'],
         ]);
 
-        $apiKey = (string) config('services.openai.key');
-        $model = (string) config('services.openai.model', 'gpt-4o-mini');
+        $systemPrompt = 'Eres abogado corporativo en México. Redactas objetos sociales claros, amplios y legalmente adecuados para actas constitutivas, en español neutro y formal.';
 
-        if ($apiKey === '') {
-            return response()->json([
-                'message' => 'No hay clave de API de OpenAI configurada.',
-            ], 500);
-        }
+        $userPrompt = $this->buildPrompt($validated['actividad']);
 
-        $response = Http::withOptions([
-            'verify' => config('services.outbound_ssl.verify', true),
-        ])
-            ->withToken($apiKey)
-            ->timeout(25)
-            ->post('https://api.openai.com/v1/chat/completions', [
-                'model' => $model,
-                'temperature' => 0.3,
-                'messages' => [
-                    [
-                        'role' => 'system',
-                        'content' => 'Eres abogado corporativo en México. Redactas objetos sociales claros, amplios y legalmente adecuados para actas constitutivas, en español neutro y formal.',
-                    ],
-                    [
-                        'role' => 'user',
-                        'content' => $this->buildPrompt($validated['actividad']),
-                    ],
-                ],
-            ]);
+        $content = $this->openAi->chatCompletion($systemPrompt, $userPrompt, 0.3);
 
-        if ($response->failed()) {
+        if ($content === null) {
             return response()->json([
                 'message' => 'No fue posible generar el objeto social en este momento.',
             ], 502);
         }
 
-        $content = (string) data_get($response->json(), 'choices.0.message.content', '');
         $socialPurpose = $this->sanitizeResult($content);
 
         if ($socialPurpose === '') {

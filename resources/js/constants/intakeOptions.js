@@ -1,3 +1,16 @@
+export const businessSectors = [
+    'Tecnología',
+    'Comercio electrónico',
+    'Servicios legales',
+    'Construcción',
+    'Alimentos y bebidas',
+    'Salud',
+    'Educación',
+    'Logística y transporte',
+    'Bienes raíces',
+    'Marketing y publicidad',
+];
+
 export const societyOptions = [
     {
         value: 'sa',

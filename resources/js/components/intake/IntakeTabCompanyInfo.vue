@@ -1,0 +1,151 @@
+<template>
+    <div class="space-y-10">
+        <div class="rounded-2xl bg-white border border-slate-200 p-6 shadow-sm">
+            <div class="flex items-center gap-2">
+                <h3 class="font-bold text-slate-900">1. Nombre de la empresa</h3>
+                <button
+                    type="button"
+                    @click="showNameHelp = !showNameHelp"
+                    class="inline-flex h-6 w-6 items-center justify-center rounded-full border border-slate-300 bg-white text-slate-600 text-xs font-bold hover:bg-slate-100"
+                    aria-label="Mostrar información sobre denominación social"
+                    title="¿Por qué se piden varias opciones?"
+                >?</button>
+            </div>
+            <p class="text-sm text-slate-500 mt-1">Ingresa hasta 3 opciones, en orden de preferencia. También puedes generarlas por giro.</p>
+            <div
+                v-if="showNameHelp"
+                class="mt-3 max-w-3xl rounded-lg border border-blue-100 bg-blue-50 px-3 py-2 text-xs text-slate-700 leading-relaxed"
+            >
+                <p>Para solicitar la autorización de la denominación social ante la Secretaría de Economía, es necesario contar con varias opciones de nombre, ya que alguna puede encontrarse en uso o no ser autorizada.</p>
+                <p class="mt-2">El tiempo de respuesta para la autorización puede variar de una semana a un mes.</p>
+            </div>
+            <div class="mt-4 grid lg:grid-cols-3 gap-4">
+                <div class="lg:col-span-2 space-y-4">
+                    <div class="grid md:grid-cols-2 gap-4">
+                        <input v-model="form.nombre1" type="text" placeholder="Nombre opción 1" class="input-base">
+                        <input v-model="form.nombre2" type="text" placeholder="Nombre opción 2" class="input-base">
+                    </div>
+                    <input v-model="form.nombre3" type="text" placeholder="Nombre opción 3" class="input-base">
+                </div>
+
+                <div class="rounded-xl border border-slate-200 bg-slate-50 p-4">
+                    <p class="text-sm font-semibold text-slate-800">Generador de nombres</p>
+                    <p class="text-xs text-slate-500 mt-1">Primero selecciona el giro de la empresa.</p>
+                    <select v-model="generators.selectedSector.value" class="input-base mt-3">
+                        <option disabled value="">Selecciona un giro</option>
+                        <option v-for="sector in businessSectors" :key="sector" :value="sector">{{ sector }}</option>
+                        <option value="Otro">Otro</option>
+                    </select>
+                    <input
+                        v-if="generators.selectedSector.value === 'Otro'"
+                        v-model="generators.customSector.value"
+                        type="text"
+                        class="input-base mt-3"
+                        placeholder="Escribe el giro"
+                    >
+                    <button
+                        type="button"
+                        @click="generators.generateCompanyNames"
+                        :disabled="generators.isGenerating.value"
+                        class="mt-3 w-full rounded-lg bg-blue-900 text-white px-4 py-2.5 text-sm font-semibold hover:bg-blue-800 disabled:opacity-60 disabled:cursor-not-allowed"
+                    >
+                        {{ generators.isGenerating.value ? 'Generando...' : 'Generar' }}
+                    </button>
+                    <p v-if="generators.generationError.value" class="mt-2 text-xs text-rose-600">{{ generators.generationError.value }}</p>
+                    <p v-if="generators.generationSuccess.value" class="mt-2 text-xs text-emerald-700">{{ generators.generationSuccess.value }}</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="rounded-2xl bg-white border border-slate-200 p-6 shadow-sm">
+            <h3 class="font-bold text-slate-900">2. Tipo de sociedad</h3>
+            <p class="text-sm text-slate-500 mt-1">Selecciona el tipo de empresa. El término legal se ajusta automáticamente.</p>
+            <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-3 mt-4">
+                <label v-for="op in societyOptions" :key="op.value" class="rounded-xl border p-3 cursor-pointer transition"
+                    :class="form.tipoSociedad === op.value ? 'border-blue-900 bg-blue-50' : 'border-slate-200 hover:border-slate-300'">
+                    <div class="flex items-start justify-between gap-2">
+                        <div class="flex items-start gap-2">
+                            <input v-model="form.tipoSociedad" :value="op.value" type="radio" class="mt-1">
+                            <span class="font-medium text-slate-800">{{ op.label }}</span>
+                        </div>
+                        <button
+                            type="button"
+                            @click.stop.prevent="toggleSocietyHelp(op.value)"
+                            class="inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full border border-slate-300 bg-white text-slate-600 text-[11px] font-bold hover:bg-slate-100"
+                            :aria-label="`Mostrar explicación de ${op.label}`"
+                        >?</button>
+                    </div>
+                    <span class="block text-xs text-slate-500 mt-1">{{ op.help }}</span>
+                    <div
+                        v-if="societyHelpByType[op.value]"
+                        class="mt-2 rounded-lg border border-blue-100 bg-blue-50 p-2 text-xs leading-relaxed text-slate-700"
+                    >{{ op.description }}</div>
+                </label>
+            </div>
+            <p class="mt-4 text-sm text-blue-900 font-medium">En este tipo de sociedad se usará el término: {{ partnerLabel }}</p>
+        </div>
+
+        <div class="rounded-2xl bg-white border border-slate-200 p-6 shadow-sm">
+            <div class="flex items-center gap-2">
+                <h3 class="font-bold text-slate-900">3. Domicilio de la empresa</h3>
+                <button
+                    type="button"
+                    @click="showDomicilioHelp = !showDomicilioHelp"
+                    class="inline-flex h-6 w-6 items-center justify-center rounded-full border border-slate-300 bg-white text-slate-600 text-xs font-bold hover:bg-slate-100"
+                    aria-label="Mostrar ayuda sobre domicilio"
+                    title="¿Qué domicilio debo seleccionar?"
+                >?</button>
+            </div>
+            <div
+                v-if="showDomicilioHelp"
+                class="mt-3 max-w-3xl rounded-lg border border-blue-100 bg-blue-50 px-3 py-2 text-xs text-slate-700 leading-relaxed"
+            >
+                <p>Selecciona la ubicación oficial de la empresa.</p>
+                <p class="mt-2">Se usará en la constitución y documentación legal.</p>
+            </div>
+            <div class="mt-4">
+                <select v-model="form.domicilio" class="input-base">
+                    <option disabled value="">Selecciona una ubicación</option>
+                    <option>Ciudad de México</option>
+                    <option>Naucalpan de Juárez, Estado de México</option>
+                    <option>Tlalnepantla de Baz, Estado de México</option>
+                </select>
+            </div>
+        </div>
+
+        <div class="rounded-2xl bg-white border border-slate-200 p-6 shadow-sm">
+            <h3 class="font-bold text-slate-900">4. Duración de la empresa</h3>
+            <div class="mt-4 flex flex-wrap gap-6">
+                <label class="inline-flex items-center gap-2"><input v-model="form.duracion" value="indefinida" type="radio"> Duración indefinida (recomendado)</label>
+                <label class="inline-flex items-center gap-2"><input v-model="form.duracion" value="determinada" type="radio"> Duración determinada</label>
+            </div>
+            <div v-if="form.duracion === 'determinada'" class="mt-4 max-w-xs">
+                <input v-model.number="form.aniosDuracion" type="number" min="1" placeholder="Número de años" class="input-base">
+            </div>
+        </div>
+    </div>
+</template>
+
+<script setup>
+import { computed, reactive, ref } from 'vue';
+import { businessSectors, societyOptions } from '../../constants/intakeOptions';
+
+const props = defineProps({
+    form: { type: Object, required: true },
+    generators: { type: Object, required: true },
+});
+
+const showNameHelp = ref(false);
+const showDomicilioHelp = ref(false);
+const societyHelpByType = reactive({});
+
+const partnerLabel = computed(() => {
+    if (['sa', 'sacv', 'sapi', 'sapicv'].includes(props.form.tipoSociedad)) return 'Accionista';
+    if (props.form.tipoSociedad === 'ac') return 'Asociado';
+    return 'Socio';
+});
+
+function toggleSocietyHelp(type) {
+    societyHelpByType[type] = !societyHelpByType[type];
+}
+</script>
