@@ -1,20 +1,21 @@
 <template>
     <div class="rounded-2xl bg-white border border-slate-200 p-6 shadow-sm">
-        <div class="flex items-center justify-between gap-3">
+        <div class="flex items-center gap-2">
             <h3 class="font-bold text-slate-900">6. Capital social</h3>
             <button
                 type="button"
                 @click="showCapitalHelp = !showCapitalHelp"
-                class="inline-flex h-6 w-6 items-center justify-center rounded-full border border-slate-300 bg-white text-slate-600 text-xs font-bold hover:bg-slate-100"
-                aria-label="Mostrar explicación sobre capital social"
+                class="inline-flex h-6 w-6 items-center justify-center shrink-0 rounded-full border border-slate-300 bg-white text-slate-600 text-xs font-bold hover:bg-slate-100"
+                aria-label="Mostrar información sobre capital social"
+                title="Define el monto del capital social considerando lo que la empresa necesitará para operar durante el primer año."
             >?</button>
         </div>
         <div
             v-if="showCapitalHelp"
-            class="mt-3 rounded-lg border border-blue-100 bg-blue-50 px-3 py-2 text-xs text-slate-700 leading-relaxed"
+            class="mt-3 max-w-3xl rounded-lg border border-blue-100 bg-blue-50 px-3 py-2 text-xs text-slate-700 leading-relaxed"
         >
-            <p>Se recomienda que este monto se determine considerando las necesidades operativas que la empresa podría requerir durante al menos el primer año de operaciones.</p>
-            <p class="mt-2">Lo anterior se sugiere en virtud de que, en caso de que con posterioridad se determine la necesidad de incrementar el capital social, será necesario celebrar la asamblea correspondiente y protocolizar el acta ante un fedatario público, lo cual genera costos adicionales. Asimismo, es importante que los socios cuenten con el capital que se declare.</p>
+            <p>Define el monto del capital social considerando lo que la empresa necesitará para operar durante el primer año.</p>
+            <p class="mt-2">Es importante que dicho monto corresponda a las aportaciones reales de los socios. Aumentarlo posteriormente implica trámites y costos adicionales.</p>
         </div>
         <div class="mt-4 grid md:grid-cols-2 gap-4">
             <div>

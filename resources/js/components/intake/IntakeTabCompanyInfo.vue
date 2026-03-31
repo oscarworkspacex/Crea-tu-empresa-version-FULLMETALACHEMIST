@@ -13,16 +13,13 @@
                             title="¿Por qué se piden varias opciones?"
                         >?</button>
                     </div>
-                    <div class="text-sm text-slate-500 space-y-1">
-                        <p>Escribe hasta 3 opciones en orden de preferencia.</p>
-                        <p>Si lo prefieres, puedes generar nombres automáticamente según tu giro.</p>
-                    </div>
+                    <p class="text-sm text-slate-500">Escribe hasta 3 opciones en orden de preferencia.</p>
                     <div
                         v-if="showNameHelp"
                         class="rounded-lg border border-blue-100 bg-blue-50 px-3 py-2 text-xs text-slate-700 leading-relaxed"
                     >
-                        <p>Para solicitar la autorización de la denominación social ante la Secretaría de Economía, es necesario contar con varias opciones de nombre, ya que alguna puede encontrarse en uso o no ser autorizada.</p>
-                        <p class="mt-2">El tiempo de respuesta para la autorización puede variar de una semana a un mes.</p>
+                        <p>Para solicitar la autorización del nombre de tu empresa ante la Secretaría de Economía, es necesario contar con varias opciones, ya que algunas pueden no estar disponibles o no ser aprobadas.</p>
+                        <p class="mt-2">El tiempo de respuesta puede variar de una semana a un mes.</p>
                     </div>
                     <div class="space-y-3 pt-1">
                         <input v-model="form.nombre1" type="text" placeholder="Nombre opción 1" class="input-base w-full">
@@ -34,7 +31,7 @@
                 <div class="lg:col-span-4">
                     <div class="rounded-xl border border-slate-200 bg-slate-50 p-4">
                         <p class="text-sm font-semibold text-slate-900">¿No tienes nombre aún?</p>
-                        <p class="text-xs text-slate-500 mt-1.5 leading-relaxed">Selecciona el giro de tu empresa y te sugerimos opciones disponibles.</p>
+                        <p class="text-xs text-slate-500 mt-1.5 leading-relaxed">Selecciona el giro de tu empresa y te brindamos algunas sugerencias.</p>
                         <label for="intake-sector-select" class="mt-3 block text-xs font-medium text-slate-700">Seleccionar giro</label>
                         <select
                             id="intake-sector-select"
@@ -102,16 +99,15 @@
                     type="button"
                     @click="showDomicilioHelp = !showDomicilioHelp"
                     class="inline-flex h-6 w-6 items-center justify-center rounded-full border border-slate-300 bg-white text-slate-600 text-xs font-bold hover:bg-slate-100"
-                    aria-label="Mostrar ayuda sobre domicilio"
-                    title="¿Qué domicilio debo seleccionar?"
+                    aria-label="Información sobre domicilio de la empresa"
+                    title="Ciudad o entidad federativa donde se establece legalmente la empresa."
                 >?</button>
             </div>
             <div
                 v-if="showDomicilioHelp"
                 class="mt-3 max-w-3xl rounded-lg border border-blue-100 bg-blue-50 px-3 py-2 text-xs text-slate-700 leading-relaxed"
             >
-                <p>Selecciona la ubicación oficial de la empresa.</p>
-                <p class="mt-2">Se usará en la constitución y documentación legal.</p>
+                <p>Ciudad o entidad federativa donde se establece legalmente la empresa.</p>
             </div>
             <div class="mt-4">
                 <select v-model="form.domicilio" class="input-base">
@@ -124,7 +120,22 @@
         </div>
 
         <div class="rounded-2xl bg-white border border-slate-200 p-6 shadow-sm">
-            <h3 class="font-bold text-slate-900">4. Duración de la empresa</h3>
+            <div class="flex items-center gap-2">
+                <h3 class="font-bold text-slate-900">4. Duración de la empresa</h3>
+                <button
+                    type="button"
+                    @click="showDuracionHelp = !showDuracionHelp"
+                    class="inline-flex h-6 w-6 items-center justify-center rounded-full border border-slate-300 bg-white text-slate-600 text-xs font-bold hover:bg-slate-100"
+                    aria-label="Información sobre duración de la empresa"
+                    title="Se recomienda que sea indefinida, a fin de que la empresa no tenga un plazo de término y pueda operar de manera continua."
+                >?</button>
+            </div>
+            <div
+                v-if="showDuracionHelp"
+                class="mt-3 max-w-3xl rounded-lg border border-blue-100 bg-blue-50 px-3 py-2 text-xs text-slate-700 leading-relaxed"
+            >
+                <p>Se recomienda que sea indefinida, a fin de que la empresa no tenga un plazo de término y pueda operar de manera continua.</p>
+            </div>
             <div class="mt-4 flex flex-wrap gap-6">
                 <label class="inline-flex items-center gap-2"><input v-model="form.duracion" value="indefinida" type="radio"> Duración indefinida (recomendado)</label>
                 <label class="inline-flex items-center gap-2"><input v-model="form.duracion" value="determinada" type="radio"> Duración determinada</label>
@@ -147,6 +158,7 @@ const props = defineProps({
 
 const showNameHelp = ref(false);
 const showDomicilioHelp = ref(false);
+const showDuracionHelp = ref(false);
 const societyHelpByType = reactive({});
 
 const partnerLabel = computed(() => {
