@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Auth;
 use App\Models\User;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Support\Facades\Config;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Str;
@@ -16,6 +17,12 @@ class GoogleAuthController extends Controller
 {
     public function redirect(): RedirectResponse
     {
+        if (! $this->isGoogleOAuthConfigured()) {
+            return redirect()->route('iniciar-sesion', [
+                'google_error' => 'config_missing',
+            ]);
+        }
+
         $mode = request()->string('mode')->toString();
         $mode = in_array($mode, ['login', 'register'], true) ? $mode : 'login';
         request()->session()->put('google_auth_mode', $mode);
@@ -101,5 +108,12 @@ class GoogleAuthController extends Controller
         }
 
         return redirect()->route('iniciar-sesion', $query);
+    }
+
+    private function isGoogleOAuthConfigured(): bool
+    {
+        return filled(Config::get('services.google.client_id'))
+            && filled(Config::get('services.google.client_secret'))
+            && filled(Config::get('services.google.redirect'));
     }
 }

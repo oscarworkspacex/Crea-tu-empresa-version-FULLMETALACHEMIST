@@ -22,12 +22,31 @@
                         Consulta Gratis
                     </button>
 
-                    <span
-                        v-if="currentUserName"
-                        class="hidden md:inline-flex ml-3 px-3 py-1.5 rounded-full text-xs font-medium text-slate-600 bg-slate-100 border border-slate-200"
-                    >
-                        Usuario: {{ currentUserName }}
-                    </span>
+                    <div v-if="currentUserName" class="hidden md:block relative ml-3" data-user-menu>
+                        <button
+                            type="button"
+                            @click.stop="toggleUserMenu"
+                            class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full text-xs font-medium text-slate-600 bg-slate-100 border border-slate-200 hover:bg-slate-200 transition-colors"
+                        >
+                            <span>Usuario: {{ currentUserName }}</span>
+                            <svg class="w-3 h-3 text-slate-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
+                            </svg>
+                        </button>
+
+                        <div
+                            v-if="showUserMenu"
+                            class="absolute right-0 mt-2 w-40 bg-white border border-slate-200 rounded-xl shadow-lg p-2 z-50"
+                        >
+                            <button
+                                type="button"
+                                @click="handleAdminLogout"
+                                class="w-full text-left px-3 py-2 rounded-lg text-sm text-slate-700 hover:bg-slate-100 transition-colors"
+                            >
+                                Cerrar sesión
+                            </button>
+                        </div>
+                    </div>
                 </div>
             </div>
         </nav>
@@ -111,14 +130,14 @@
 
         <section id="contacto" class="py-16 relative overflow-hidden bg-slate-50">
             <div class="max-w-4xl mx-auto px-6 lg:px-8 text-center relative z-10">
-                <h2 class="text-4xl lg:text-5xl font-serif font-bold text-slate-900 mb-6">
-                    Su caso merece la mejor defensa.
+                <h2 class="text-2xl lg:text-3xl font-serif font-bold text-slate-900 mb-6">
+                    Constituye tu empresa de forma rápida, segura y sin complicaciones.
                 </h2>
-                <p class="text-xl text-slate-600 mb-10 max-w-2xl mx-auto">
-                    Sin citas previas. Sin tarifas ocultas. Solo resultados.
+                <p class="text-base lg:text-lg text-slate-600 mb-10 max-w-2xl mx-auto">
+                    Nos encargamos del proceso legal para que tú empieces a vender y crecer.
                 </p>
                 <div class="flex flex-col sm:flex-row justify-center gap-4">
-                    <button @click="showAdminLoginModal = true" class="px-10 py-4 bg-slate-900 text-white rounded-full font-bold text-lg hover:bg-blue-900 transition-all shadow-xl hover:shadow-2xl hover:-translate-y-1">
+                    <button v-if="!currentUserName" @click="showAdminLoginModal = true" class="px-10 py-4 bg-slate-900 text-white rounded-full font-bold text-lg hover:bg-blue-900 transition-all shadow-xl hover:shadow-2xl hover:-translate-y-1">
                         Comenzar Ahora
                     </button>
                     <button class="px-10 py-4 bg-white text-slate-900 border border-slate-200 rounded-full font-bold text-lg hover:bg-slate-50 transition-all hover:border-slate-300">
@@ -220,7 +239,7 @@
 </template>
 
 <script setup>
-import { ref } from 'vue';
+import { onBeforeUnmount, onMounted, ref } from 'vue';
 import logoImage from '../../images/legal-flow-logo.jpg';
 import heroImage from '../../images/hero-image.jpg';
 
@@ -234,6 +253,7 @@ defineProps({
 const emit = defineEmits(['go-to-intake']);
 
 const showAuthMenu = ref(false);
+const showUserMenu = ref(false);
 const showAdminLoginModal = ref(false);
 const adminLoginForm = ref({
     email: '',
@@ -244,6 +264,37 @@ const adminLoginError = ref('');
 
 function toggleAuthMenu() {
     showAuthMenu.value = !showAuthMenu.value;
+}
+
+function toggleUserMenu() {
+    showUserMenu.value = !showUserMenu.value;
+}
+
+async function handleAdminLogout() {
+    showUserMenu.value = false;
+
+    try {
+        const csrfToken = document.querySelector('meta[name="csrf-token"]')?.content;
+
+        const response = await fetch('/auth/admin/logout', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'Accept': 'application/json',
+                'X-Requested-With': 'XMLHttpRequest',
+                ...(csrfToken ? { 'X-CSRF-TOKEN': csrfToken } : {}),
+            },
+            body: JSON.stringify({}),
+        });
+
+        if (!response.ok && response.status !== 401) {
+            throw new Error('No se pudo cerrar la sesion');
+        }
+
+        window.location.href = '/';
+    } catch (error) {
+        adminLoginError.value = 'No se pudo cerrar la sesión. Intente nuevamente.';
+    }
 }
 
 function continueWithGoogle(mode) {
@@ -258,16 +309,37 @@ function closeAdminLoginModal() {
     adminLoginForm.value.password = '';
 }
 
+function handleDocumentClick(event) {
+    const target = event.target;
+    if (!(target instanceof Element)) return;
+
+    if (!target.closest('[data-user-menu]')) {
+        showUserMenu.value = false;
+    }
+}
+
+onMounted(() => {
+    document.addEventListener('click', handleDocumentClick);
+});
+
+onBeforeUnmount(() => {
+    document.removeEventListener('click', handleDocumentClick);
+});
+
 async function handleAdminLogin() {
     adminLoginLoading.value = true;
     adminLoginError.value = '';
 
     try {
+        const csrfToken = document.querySelector('meta[name="csrf-token"]')?.content;
+
         const response = await fetch('/auth/admin/login', {
             method: 'POST',
             headers: {
                 'Content-Type': 'application/json',
-                'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content,
+                'Accept': 'application/json',
+                'X-Requested-With': 'XMLHttpRequest',
+                ...(csrfToken ? { 'X-CSRF-TOKEN': csrfToken } : {}),
             },
             body: JSON.stringify({
                 email: adminLoginForm.value.email,
@@ -275,16 +347,19 @@ async function handleAdminLogin() {
             }),
         });
 
-        const data = await response.json();
+        const isJsonResponse = response.headers.get('content-type')?.includes('application/json');
+        const data = isJsonResponse ? await response.json() : null;
 
         if (response.ok) {
             emit('go-to-intake');
             closeAdminLoginModal();
         } else {
-            if (data.errors && data.errors.email) {
+            if (response.status === 419) {
+                adminLoginError.value = 'La sesión expiró. Recargue la página e intente nuevamente.';
+            } else if (data?.errors?.email) {
                 adminLoginError.value = data.errors.email[0];
             } else {
-                adminLoginError.value = data.message || 'Error al iniciar sesión';
+                adminLoginError.value = data?.message || 'Error al iniciar sesión';
             }
         }
     } catch (error) {

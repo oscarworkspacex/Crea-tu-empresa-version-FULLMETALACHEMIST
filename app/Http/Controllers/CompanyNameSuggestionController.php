@@ -26,7 +26,10 @@ class CompanyNameSuggestionController extends Controller
 
         $prompt = sprintf(
             "Genera exactamente 3 opciones de nombres de empresa en español para un negocio del giro: %s. ".
-            "Deben sonar profesionales, memorables y aptas para marca. ".
+            "Deben sonar profesionales, memorables, creativas y aptas para marca, evitando propuestas obvias o genéricas. ".
+            "No uses nombres repetidos entre sí ni patrones comunes como: 'Grupo + giro', 'giro + Integral', 'Servicios [giro]', 'Soluciones [giro]' o variaciones similares. ".
+            "Propón nombres distintivos, originales y con baja probabilidad de estar ocupados por otras empresas. ".
+            "Evita copiar marcas conocidas o nombres ampliamente utilizados. ".
             "Responde únicamente con 3 líneas, una opción por línea, sin explicación adicional.",
             $validated['giro']
         );
@@ -39,7 +42,7 @@ class CompanyNameSuggestionController extends Controller
                 'messages' => [
                     [
                         'role' => 'system',
-                        'content' => 'Eres un asistente experto en naming corporativo.',
+                        'content' => 'Eres un asistente experto en naming corporativo. Tu prioridad es generar nombres originales, no obvios, sin repeticiones y evitando fórmulas genéricas.',
                     ],
                     [
                         'role' => 'user',

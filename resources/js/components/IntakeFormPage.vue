@@ -41,16 +41,16 @@
                     >
                         {{ googleAuthError }}
                     </div>
-                    <p class="text-xs font-semibold uppercase tracking-[0.2em] text-amber-600">Constitucion de una Sociedad (Mexico)</p>
-                    <h2 class="mt-2 text-3xl lg:text-4xl font-serif font-bold text-slate-900">Formulario simplificado</h2>
+                    <p class="text-xs font-semibold uppercase tracking-[0.2em] text-amber-600">Constitución de una Sociedad (México)</p>
+                    <h2 class="mt-2 text-3xl lg:text-4xl font-serif font-bold text-slate-900">Información de tu sociedad</h2>
                     <p class="mt-3 text-slate-600 max-w-3xl">
-                        Completa esta informacion para preparar tu expediente legal. Al final podras revisar y enviar documentos.
+                        Completa esta información para preparar tu expediente legal. Al final podrás revisar y enviar documentos.
                     </p>
                 </div>
 
                 <form class="space-y-10" @submit.prevent>
                     <div class="rounded-2xl bg-white border border-slate-200 p-3 shadow-sm">
-                        <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-2">
+                        <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-5 gap-2">
                             <button
                                 v-for="tab in tabs"
                                 :key="tab.id"
@@ -72,42 +72,44 @@
 
                     <div v-show="activeTab === 1" class="space-y-10">
                         <div class="rounded-2xl bg-white border border-slate-200 p-6 shadow-sm">
-                        <h3 class="font-bold text-slate-900">1. Nombre de la empresa</h3>
-                        <p class="text-sm text-slate-500 mt-1">Ingresa hasta 3 opciones, en orden de preferencia. Tambien puedes generarlas por giro.</p>
+                        <div class="flex items-center gap-2">
+                            <h3 class="font-bold text-slate-900">1. Nombre de la empresa</h3>
+                            <button
+                                type="button"
+                                @click="showNameGeneratorHelp = !showNameGeneratorHelp"
+                                class="inline-flex h-6 w-6 items-center justify-center rounded-full border border-slate-300 bg-white text-slate-600 text-xs font-bold hover:bg-slate-100"
+                                aria-label="Mostrar información sobre denominación social"
+                                title="¿Por qué se piden varias opciones?"
+                            >
+                                ?
+                            </button>
+                        </div>
+                        <p class="text-sm text-slate-500 mt-1">Ingresa hasta 3 opciones, en orden de preferencia. También puedes generarlas por giro.</p>
+                        <div
+                            v-if="showNameGeneratorHelp"
+                            class="mt-3 max-w-3xl rounded-lg border border-blue-100 bg-blue-50 px-3 py-2 text-xs text-slate-700 leading-relaxed"
+                        >
+                            <p>
+                                Para solicitar la autorización de la denominación social ante la Secretaría de Economía, es necesario contar con varias opciones de nombre, ya que alguna puede encontrarse en uso o no ser autorizada.
+                            </p>
+                            <p class="mt-2">
+                                El tiempo de respuesta para la autorización puede variar de una semana a un mes.
+                            </p>
+                        </div>
                         <div class="mt-4 grid lg:grid-cols-3 gap-4">
                             <div class="lg:col-span-2 space-y-4">
                                 <div class="grid md:grid-cols-2 gap-4">
-                                    <input v-model="form.nombre1" type="text" placeholder="Nombre opcion 1" class="input-base">
-                                    <input v-model="form.nombre2" type="text" placeholder="Nombre opcion 2" class="input-base">
+                                    <input v-model="form.nombre1" type="text" placeholder="Nombre opción 1" class="input-base">
+                                    <input v-model="form.nombre2" type="text" placeholder="Nombre opción 2" class="input-base">
                                 </div>
-                                <input v-model="form.nombre3" type="text" placeholder="Nombre opcion 3" class="input-base">
+                                <input v-model="form.nombre3" type="text" placeholder="Nombre opción 3" class="input-base">
                             </div>
 
                             <div class="rounded-xl border border-slate-200 bg-slate-50 p-4">
                                 <div class="flex items-center justify-between gap-3">
                                     <p class="text-sm font-semibold text-slate-800">Generador de nombres</p>
-                                    <button
-                                        type="button"
-                                        @click="showNameGeneratorHelp = !showNameGeneratorHelp"
-                                        class="inline-flex h-6 w-6 items-center justify-center rounded-full border border-slate-300 bg-white text-slate-600 text-xs font-bold hover:bg-slate-100"
-                                        aria-label="Mostrar información sobre denominación social"
-                                        title="¿Por qué se piden varias opciones?"
-                                    >
-                                        ?
-                                    </button>
                                 </div>
                                 <p class="text-xs text-slate-500 mt-1">Primero selecciona el giro de la empresa.</p>
-                                <div
-                                    v-if="showNameGeneratorHelp"
-                                    class="mt-3 rounded-lg border border-blue-100 bg-blue-50 px-3 py-2 text-xs text-slate-700 leading-relaxed"
-                                >
-                                    <p>
-                                        Para solicitar la autorización de la denominación social ante la Secretaría de Economía, es necesario contar con varias opciones de nombre, ya que alguna puede encontrarse en uso o no ser autorizada.
-                                    </p>
-                                    <p class="mt-2">
-                                        El tiempo de respuesta para la autorización puede variar de una semana a un mes.
-                                    </p>
-                                </div>
 
                                 <select v-model="selectedSector" class="input-base mt-3">
                                     <option disabled value="">Selecciona un giro</option>
@@ -140,7 +142,7 @@
 
                     <div class="rounded-2xl bg-white border border-slate-200 p-6 shadow-sm">
                         <h3 class="font-bold text-slate-900">2. Tipo de sociedad</h3>
-                        <p class="text-sm text-slate-500 mt-1">Selecciona el tipo de empresa. El termino legal se ajusta automaticamente.</p>
+                        <p class="text-sm text-slate-500 mt-1">Selecciona el tipo de empresa. El término legal se ajusta automáticamente.</p>
                         <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-3 mt-4">
                             <label v-for="op in societyOptions" :key="op.value" class="rounded-xl border p-3 cursor-pointer transition"
                                 :class="form.tipoSociedad === op.value ? 'border-blue-900 bg-blue-50' : 'border-slate-200 hover:border-slate-300'">
@@ -167,42 +169,62 @@
                                 </div>
                             </label>
                         </div>
-                        <p class="mt-4 text-sm text-blue-900 font-medium">En este tipo de sociedad se usara el termino: {{ partnerLabel }}</p>
+                        <p class="mt-4 text-sm text-blue-900 font-medium">En este tipo de sociedad se usará el término: {{ partnerLabel }}</p>
                     </div>
 
                     <div class="rounded-2xl bg-white border border-slate-200 p-6 shadow-sm">
-                        <h3 class="font-bold text-slate-900">3. Domicilio de la empresa</h3>
+                        <div class="flex items-center gap-2">
+                            <h3 class="font-bold text-slate-900">3. Domicilio de la empresa</h3>
+                            <button
+                                type="button"
+                                @click="showDomicilioHelp = !showDomicilioHelp"
+                                class="inline-flex h-6 w-6 items-center justify-center rounded-full border border-slate-300 bg-white text-slate-600 text-xs font-bold hover:bg-slate-100"
+                                aria-label="Mostrar ayuda sobre domicilio"
+                                title="¿Qué domicilio debo seleccionar?"
+                            >
+                                ?
+                            </button>
+                        </div>
+                        <div
+                            v-if="showDomicilioHelp"
+                            class="mt-3 max-w-3xl rounded-lg border border-blue-100 bg-blue-50 px-3 py-2 text-xs text-slate-700 leading-relaxed"
+                        >
+                            <p>Selecciona la ubicación oficial de la empresa.</p>
+                            <p class="mt-2">Se usará en la constitución y documentación legal.</p>
+                        </div>
                         <div class="mt-4">
                             <select v-model="form.domicilio" class="input-base">
-                                <option disabled value="">Selecciona una ubicacion</option>
-                                <option>Ciudad de Mexico</option>
-                                <option>Naucalpan de Juarez, Estado de Mexico</option>
-                                <option>Tlalnepantla de Baz, Estado de Mexico</option>
+                                <option disabled value="">Selecciona una ubicación</option>
+                                <option>Ciudad de México</option>
+                                <option>Naucalpan de Juárez, Estado de México</option>
+                                <option>Tlalnepantla de Baz, Estado de México</option>
                             </select>
                         </div>
                     </div>
 
                     <div class="rounded-2xl bg-white border border-slate-200 p-6 shadow-sm">
-                        <h3 class="font-bold text-slate-900">4. Duracion de la empresa</h3>
+                        <h3 class="font-bold text-slate-900">4. Duración de la empresa</h3>
                         <div class="mt-4 flex flex-wrap gap-6">
-                            <label class="inline-flex items-center gap-2"><input v-model="form.duracion" value="indefinida" type="radio"> Duracion indefinida (recomendado)</label>
-                            <label class="inline-flex items-center gap-2"><input v-model="form.duracion" value="determinada" type="radio"> Duracion determinada</label>
+                            <label class="inline-flex items-center gap-2"><input v-model="form.duracion" value="indefinida" type="radio"> Duración indefinida (recomendado)</label>
+                            <label class="inline-flex items-center gap-2"><input v-model="form.duracion" value="determinada" type="radio"> Duración determinada</label>
                         </div>
                         <div v-if="form.duracion === 'determinada'" class="mt-4 max-w-xs">
-                            <input v-model.number="form.aniosDuracion" type="number" min="1" placeholder="Numero de anios" class="input-base">
+                            <input v-model.number="form.aniosDuracion" type="number" min="1" placeholder="Número de años" class="input-base">
                         </div>
-                    </div>
-
-                    <div class="rounded-2xl bg-white border border-slate-200 p-6 shadow-sm">
-                        <h3 class="font-bold text-slate-900">10. Actividad de la empresa</h3>
-                        <textarea v-model="form.actividadPrincipal" class="input-base mt-3 min-h-28" placeholder="Describe brevemente la actividad principal"></textarea>
                     </div>
                     </div>
 
                     <div v-show="activeTab === 2" class="space-y-10">
                     <div class="rounded-2xl bg-white border border-slate-200 p-6 shadow-sm">
+                        <h3 class="font-bold text-slate-900">5. Actividad de la empresa</h3>
+                        <textarea v-model="form.actividadPrincipal" class="input-base mt-3 min-h-28" placeholder="Describe brevemente la actividad principal"></textarea>
+                    </div>
+                    </div>
+
+                    <div v-show="activeTab === 3" class="space-y-10">
+                    <div class="rounded-2xl bg-white border border-slate-200 p-6 shadow-sm">
                         <div class="flex items-center justify-between gap-3">
-                            <h3 class="font-bold text-slate-900">5. Capital social</h3>
+                            <h3 class="font-bold text-slate-900">6. Capital social</h3>
                             <button
                                 type="button"
                                 @click="showCapitalHelp = !showCapitalHelp"
@@ -238,7 +260,7 @@
                                         ? 'Distribución de partes sociales'
                                         : usesAcContributionsTable
                                             ? 'Distribución aportaciones (A.C.)'
-                                        : `Distribucion por ${partnerLabel.toLowerCase()}`
+                                        : `Distribución por ${partnerLabel.toLowerCase()}`
                             }}
                         </h4>
 
@@ -247,10 +269,10 @@
                                 <thead class="bg-slate-100">
                                     <tr>
                                         <th class="text-left p-2">Accionistas</th>
-                                        <th class="text-left p-2">Numero de acciones</th>
-                                        <th class="text-left p-2">Valor por accion (MXN)</th>
+                                        <th class="text-left p-2">Número de acciones</th>
+                                        <th class="text-left p-2">Valor por acción (MXN)</th>
                                         <th class="text-left p-2">Valor total (MXN)</th>
-                                        <th class="text-left p-2">Porcentaje de participacion</th>
+                                        <th class="text-left p-2">Porcentaje de participación</th>
                                         <th class="text-left p-2"></th>
                                     </tr>
                                 </thead>
@@ -355,7 +377,7 @@
                                 <thead class="bg-slate-100">
                                     <tr>
                                         <th class="text-left p-2">Nombre</th>
-                                        <th class="text-left p-2">Numero de partes sociales</th>
+                                        <th class="text-left p-2">Número de partes sociales</th>
                                         <th class="text-left p-2">Valor (MXN)</th>
                                         <th class="text-left p-2">Porcentaje</th>
                                         <th class="text-left p-2"></th>
@@ -380,11 +402,19 @@
                     </div>
 
                     <div class="rounded-2xl bg-white border border-slate-200 p-6 shadow-sm">
-                        <h3 class="font-bold text-slate-900">6. {{ partnerLabel }}s de la empresa</h3>
+                        <h3 class="font-bold text-slate-900">7. {{ partnerLabel }}s de la empresa</h3>
                         <div class="space-y-6 mt-4">
                             <div v-for="(socio, idx) in socios" :key="idx" class="rounded-xl border border-slate-200 p-4">
-                                <div class="flex items-center justify-between gap-4">
-                                    <h4 class="font-semibold text-slate-800">{{ partnerLabel }} {{ idx + 1 }}</h4>
+                                <div class="flex flex-wrap items-center justify-between gap-4">
+                                    <div class="flex flex-wrap items-center gap-3">
+                                        <h4 class="font-semibold text-slate-800">{{ partnerLabel }} {{ idx + 1 }}</h4>
+                                        <select v-model="socio.tipo" class="input-base w-full sm:w-64">
+                                            <option value="pf_mex">Persona física mexicana</option>
+                                            <option value="pf_ext">Persona física extranjera</option>
+                                            <option value="pm_mex">Persona moral mexicana</option>
+                                            <option value="pm_ext">Persona moral extranjera</option>
+                                        </select>
+                                    </div>
                                     <button
                                         type="button"
                                         class="text-rose-600 text-sm hover:underline"
@@ -393,16 +423,6 @@
                                     >
                                         Quitar
                                     </button>
-                                </div>
-
-                                <div class="mt-3">
-                                    <label class="text-sm text-slate-600">Tipo de persona</label>
-                                    <select v-model="socio.tipo" class="input-base mt-1">
-                                        <option value="pf_mex">Persona fisica mexicana</option>
-                                        <option value="pf_ext">Persona fisica extranjera</option>
-                                        <option value="pm_mex">Persona moral mexicana</option>
-                                        <option value="pm_ext">Persona moral extranjera</option>
-                                    </select>
                                 </div>
 
                                 <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-3 mt-4">
@@ -419,10 +439,10 @@
                                         </p>
                                     </div>
                                     <input v-model="socio.estadoCivil" type="text" class="input-base" placeholder="Estado civil">
-                                    <input v-model="socio.ocupacion" type="text" class="input-base" placeholder="Ocupacion">
+                                    <input v-model="socio.ocupacion" type="text" class="input-base" placeholder="Ocupación">
                                     <input v-model="socio.lugarNacimiento" type="text" class="input-base" placeholder="Lugar de nacimiento">
                                     <div class="relative">
-                                        <input v-model="socio.direccion" type="text" class="input-base pr-10" placeholder="Direccion">
+                                        <input v-model="socio.direccion" type="text" class="input-base pr-10" placeholder="Dirección">
                                         <button type="button" class="absolute right-2 top-1/2 -translate-y-1/2 text-slate-500 hover:text-slate-700" title="Adjuntar documento" @click="openSocioFilePicker(idx, 'direccion')">
                                             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21.44 11.05l-8.49 8.49a5.5 5.5 0 01-7.78-7.78l9.19-9.19a3.5 3.5 0 014.95 4.95l-9.2 9.19a1.5 1.5 0 11-2.12-2.12l8.49-8.49"></path>
@@ -433,8 +453,8 @@
                                             {{ getSocioDocumentName(socio, 'direccion') }}
                                         </p>
                                     </div>
-                                    <input v-model="socio.email" type="email" class="input-base" placeholder="Correo electronico">
-                                    <input v-model="socio.telefono" type="tel" class="input-base" placeholder="Telefono">
+                                    <input v-model="socio.email" type="email" class="input-base" placeholder="Correo electrónico">
+                                    <input v-model="socio.telefono" type="tel" class="input-base" placeholder="Teléfono">
                                     <div class="relative">
                                         <input v-model="socio.rfc" type="text" class="input-base pr-10" :placeholder="getRfcPlaceholder(socio.tipo)">
                                         <button type="button" class="absolute right-2 top-1/2 -translate-y-1/2 text-slate-500 hover:text-slate-700" title="Adjuntar documento" @click="openSocioFilePicker(idx, 'rfc')">
@@ -462,10 +482,75 @@
                                 </div>
 
                                 <div class="mt-4">
-                                    <p class="text-sm font-medium text-slate-700 mb-2">Documentacion requerida:</p>
+                                    <p class="text-sm font-medium text-slate-700 mb-2">Documentación requerida:</p>
                                     <ul class="text-sm text-slate-600 list-disc pl-5 space-y-1">
-                                        <li v-for="doc in docsByType[socio.tipo]" :key="doc">{{ doc }}</li>
+                                        <li
+                                            v-for="doc in getVisibleDocsByType(socio.tipo)"
+                                            :key="`${socio.tipo}-${doc.baseLabel}-${doc.details}`"
+                                        >
+                                            <span class="relative inline-flex items-start gap-2">
+                                                <span>{{ doc.baseLabel }}</span>
+                                                <button
+                                                    v-if="doc.details"
+                                                    type="button"
+                                                    class="mt-0.5 inline-flex h-4 w-4 items-center justify-center rounded-full border border-slate-300 bg-white text-[10px] font-bold text-slate-600 hover:bg-slate-100"
+                                                    @click.stop="toggleDocTooltip(`${idx}-${socio.tipo}-${normalizeDocLabel(doc.baseLabel)}`)"
+                                                    aria-label="Ver detalle del requisito"
+                                                >
+                                                    ?
+                                                </button>
+                                                <div
+                                                    v-if="isDocTooltipOpen(`${idx}-${socio.tipo}-${normalizeDocLabel(doc.baseLabel)}`)"
+                                                    class="absolute left-0 top-full z-20 mt-1 w-72 rounded-md border border-slate-200 bg-white p-2 text-xs leading-relaxed text-slate-700 shadow-lg"
+                                                >
+                                                    {{ getDocTooltipText(doc) }}
+                                                </div>
+                                            </span>
+                                        </li>
                                     </ul>
+                                    <div class="mt-4 grid md:grid-cols-2 gap-3">
+                                        <div class="rounded-lg border border-slate-200 bg-slate-50 p-3">
+                                            <p class="text-xs font-semibold text-slate-700">Identificación</p>
+                                            <button
+                                                type="button"
+                                                class="mt-2 inline-flex items-center justify-center rounded-md border border-slate-300 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-100"
+                                                @click="openSocioFilePicker(idx, 'identificacion')"
+                                            >
+                                                + Agregar identificación
+                                            </button>
+                                            <input
+                                                :id="`socio-doc-identificacion-${idx}`"
+                                                type="file"
+                                                class="hidden"
+                                                accept=".pdf,.jpg,.jpeg,.png,.webp,.doc,.docx"
+                                                @change="handleSocioDocumentChange(socio, 'identificacion', $event)"
+                                            >
+                                            <p v-if="getSocioDocumentName(socio, 'identificacion')" class="mt-2 text-[11px] text-emerald-700 truncate">
+                                                {{ getSocioDocumentName(socio, 'identificacion') }}
+                                            </p>
+                                        </div>
+
+                                        <div class="rounded-lg border border-slate-200 bg-slate-50 p-3">
+                                            <p class="text-xs font-semibold text-slate-700">Constancia de situación fiscal</p>
+                                            <button
+                                                type="button"
+                                                class="mt-2 inline-flex items-center justify-center rounded-md border border-slate-300 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-100"
+                                                @click="openSocioFilePicker(idx, 'constanciaFiscal')"
+                                            >
+                                                + Agregar constancia
+                                            </button>
+                                            <input
+                                                :id="`socio-doc-constanciaFiscal-${idx}`"
+                                                type="file"
+                                                class="hidden"
+                                                accept=".pdf,.jpg,.jpeg,.png,.webp,.doc,.docx"
+                                                @change="handleSocioDocumentChange(socio, 'constanciaFiscal', $event)"
+                                            >
+                                            <p v-if="getSocioDocumentName(socio, 'constanciaFiscal')" class="mt-2 text-[11px] text-emerald-700 truncate">
+                                                {{ getSocioDocumentName(socio, 'constanciaFiscal') }}
+                                            </p>
+                                        </div>
+                                    </div>
                                 </div>
 
                             </div>
@@ -474,9 +559,9 @@
                     </div>
                     </div>
 
-                    <div v-show="activeTab === 3" class="space-y-10">
+                    <div v-show="activeTab === 4" class="space-y-10">
                     <div class="rounded-2xl bg-white border border-slate-200 p-6 shadow-sm">
-                        <h3 class="font-bold text-slate-900">7. Administracion de la empresa</h3>
+                        <h3 class="font-bold text-slate-900">8. Administración de la empresa</h3>
                         <div class="mt-4 flex flex-wrap gap-6">
                             <label class="inline-flex items-center gap-2"><input v-model="form.adminTipo" value="unico" type="radio"> {{ singleAdminRoleLabel }}</label>
                             <label class="inline-flex items-center gap-2"><input v-model="form.adminTipo" value="consejo" type="radio"> {{ boardRoleLabel }}</label>
@@ -497,9 +582,9 @@
                     </div>
 
                     <div class="rounded-2xl bg-white border border-slate-200 p-6 shadow-sm">
-                        <h3 class="font-bold text-slate-900">8. Representantes legales adicionales</h3>
+                        <h3 class="font-bold text-slate-900">9. Representantes legales adicionales</h3>
                         <div class="mt-4 flex gap-6">
-                            <label class="inline-flex items-center gap-2"><input v-model="form.tieneApoderados" :value="true" type="radio"> Si</label>
+                            <label class="inline-flex items-center gap-2"><input v-model="form.tieneApoderados" :value="true" type="radio"> Sí</label>
                             <label class="inline-flex items-center gap-2"><input v-model="form.tieneApoderados" :value="false" type="radio"> No</label>
                         </div>
 
@@ -518,20 +603,48 @@
                     </div>
 
                     <div v-if="needsComisario" class="rounded-2xl bg-white border border-slate-200 p-6 shadow-sm">
-                        <h3 class="font-bold text-slate-900">9. Comisario</h3>
-                        <input v-model="form.comisarioNombre" type="text" class="input-base mt-3 max-w-lg" placeholder="Nombre del comisario">
+                        <h3 class="font-bold text-slate-900">10. Comisario</h3>
+                        <div class="mt-3 space-y-3">
+                            <div
+                                v-for="(comisario, idx) in comisarios"
+                                :key="`comisario-${idx}`"
+                                class="flex items-center gap-3 max-w-2xl"
+                            >
+                                <input
+                                    v-model="comisario.nombre"
+                                    type="text"
+                                    class="input-base"
+                                    :placeholder="`Nombre del comisario ${idx + 1}`"
+                                >
+                                <button
+                                    type="button"
+                                    class="text-rose-600 text-sm hover:underline"
+                                    @click="removeComisario(idx)"
+                                    :disabled="comisarios.length === 1"
+                                >
+                                    Quitar
+                                </button>
+                            </div>
+                            <button
+                                type="button"
+                                @click="addComisario"
+                                class="px-4 py-2 rounded-lg border border-slate-300 hover:bg-slate-50 text-sm"
+                            >
+                                + Agregar comisario
+                            </button>
+                        </div>
                     </div>
                     </div>
 
-                    <div v-show="activeTab === 4" class="space-y-10">
+                    <div v-show="activeTab === 5" class="space-y-10">
                     <div class="rounded-2xl bg-slate-900 text-white p-6 shadow-sm">
-                        <h3 class="font-bold">11. Confirmacion final</h3>
-                        <p class="text-slate-300 text-sm mt-1">Revisa la informacion antes de enviar documentos.</p>
+                        <h3 class="font-bold">11. Confirmación final</h3>
+                        <p class="text-slate-300 text-sm mt-1">Revisa la información antes de enviar documentos.</p>
                         <div class="grid md:grid-cols-2 gap-3 mt-4 text-sm">
                             <p>✔ Nombre: {{ form.nombre1 || 'Pendiente' }}</p>
                             <p>✔ {{ partnerLabel }}s: {{ socios.length }}</p>
                             <p>✔ Capital: ${{ (form.capitalTotal || 0).toLocaleString('es-MX') }} MXN</p>
-                            <p>✔ Administracion: {{ form.adminTipo === 'unico' ? singleAdminRoleLabel : boardRoleLabel }}</p>
+                            <p>✔ Administración: {{ form.adminTipo === 'unico' ? singleAdminRoleLabel : boardRoleLabel }}</p>
                             <p class="md:col-span-2">✔ Actividad: {{ form.actividadPrincipal || 'Pendiente' }}</p>
                         </div>
                         <button type="button" class="mt-5 px-6 py-3 rounded-xl bg-amber-500 text-slate-900 font-bold hover:bg-amber-400 transition-colors">
@@ -591,42 +704,50 @@ const isGenerating = ref(false);
 const generationError = ref('');
 const generationSuccess = ref('');
 const showNameGeneratorHelp = ref(false);
+const showDomicilioHelp = ref(false);
 const showCapitalHelp = ref(false);
 const societyHelpByType = ref({});
+const activeDocTooltipKey = ref('');
+const comisarios = ref([{ nombre: '' }]);
 const activeTab = ref(1);
 const tabs = [
     {
         id: 1,
-        title: 'Nombre, tipo, domicilio y duracion',
-        subtitle: 'Secciones 1, 2, 3, 4 y 10',
+        title: 'Nombre, tipo, domicilio y duración',
+        subtitle: 'Secciones 1, 2, 3 y 4',
     },
     {
         id: 2,
-        title: 'Capital social y accionistas',
-        subtitle: 'Secciones 5 y 6',
+        title: 'Actividad de la empresa',
+        subtitle: 'Sección 5',
     },
     {
         id: 3,
-        title: 'Administracion y representantes',
-        subtitle: 'Secciones 7, 8 y 9',
+        title: 'Capital social y accionistas',
+        subtitle: 'Secciones 6 y 7',
     },
     {
         id: 4,
+        title: 'Administración y representantes',
+        subtitle: 'Secciones 8, 9 y 10',
+    },
+    {
+        id: 5,
         title: 'Resumen final',
         subtitle: 'Sección 11',
     },
 ];
 
 const businessSectors = [
-    'Tecnologia',
-    'Comercio electronico',
+    'Tecnología',
+    'Comercio electrónico',
     'Servicios legales',
-    'Construccion',
+    'Construcción',
     'Alimentos y bebidas',
     'Salud',
-    'Educacion',
-    'Logistica y transporte',
-    'Bienes raices',
+    'Educación',
+    'Logística y transporte',
+    'Bienes raíces',
     'Marketing y publicidad',
 ];
 
@@ -643,19 +764,19 @@ const minimumSociosCount = computed(() => (
 const singleAdminRoleLabel = computed(() => {
     if (form.tipoSociedad === 'ac') return 'Director';
     if (form.tipoSociedad === 'sc') return 'Socio administrador';
-    if (['srl', 'srlcv'].includes(form.tipoSociedad)) return 'Gerente unico';
-    return 'Administrador unico';
+    if (['srl', 'srlcv'].includes(form.tipoSociedad)) return 'Gerente único';
+    return 'Administrador único';
 });
 const boardRoleLabel = computed(() => {
-    if (form.tipoSociedad === 'ac') return 'Comite directivo';
+    if (form.tipoSociedad === 'ac') return 'Comité directivo';
     if (['srl', 'srlcv'].includes(form.tipoSociedad)) return 'Consejo de gerentes';
-    return 'Consejo de administracion';
+    return 'Consejo de administración';
 });
 const singleAdminNamePlaceholder = computed(() => {
     if (singleAdminRoleLabel.value === 'Director') return 'Nombre del director';
     if (singleAdminRoleLabel.value === 'Socio administrador') return 'Nombre del socio administrador';
-    if (singleAdminRoleLabel.value === 'Gerente unico') return 'Nombre del gerente unico';
-    return 'Nombre del administrador unico';
+    if (singleAdminRoleLabel.value === 'Gerente único') return 'Nombre del gerente único';
+    return 'Nombre del administrador único';
 });
 
 function rowTotalCapital(row) {
@@ -756,6 +877,8 @@ function ensureSocioDocumentStore(socio) {
             direccion: null,
             rfc: null,
             curp: null,
+            identificacion: null,
+            constanciaFiscal: null,
         };
     }
 }
@@ -777,6 +900,82 @@ function getSocioDocumentName(socio, field) {
     ensureSocioDocumentStore(socio);
     const file = socio.documentos[field];
     return file && file.name ? file.name : '';
+}
+
+function parseDocItem(doc) {
+    const value = String(doc || '').trim();
+    const match = value.match(/^(.+?)\s*\((.+)\)\s*$/);
+
+    if (!match) {
+        return {
+            baseLabel: value,
+            details: '',
+        };
+    }
+
+    return {
+        baseLabel: match[1].trim(),
+        details: match[2].trim(),
+    };
+}
+
+function normalizeDocLabel(value) {
+    return String(value || '')
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '')
+        .toLowerCase()
+        .trim();
+}
+
+function isCoveredByExistingInput(baseLabel) {
+    const normalized = normalizeDocLabel(baseLabel);
+    const coveredLabels = new Set([
+        'estado civil',
+        'ocupacion',
+        'lugar de nacimiento',
+        'direccion',
+        'correo electronico',
+        'telefono',
+        'rfc',
+        'curp',
+    ]);
+
+    return coveredLabels.has(normalized);
+}
+
+function getVisibleDocsByType(type) {
+    const docs = docsByType[type] || [];
+
+    return docs
+        .map(parseDocItem)
+        .filter((doc) => !isCoveredByExistingInput(doc.baseLabel));
+}
+
+function getDocTooltipText(doc) {
+    const normalizedLabel = normalizeDocLabel(doc?.baseLabel || '');
+
+    if (normalizedLabel === 'identificacion oficial') {
+        return 'Tarjeta de residente permanente o temporal y/o pasaporte)';
+    }
+
+    return doc?.details || '';
+}
+
+function toggleDocTooltip(key) {
+    activeDocTooltipKey.value = activeDocTooltipKey.value === key ? '' : key;
+}
+
+function isDocTooltipOpen(key) {
+    return activeDocTooltipKey.value === key;
+}
+
+function addComisario() {
+    comisarios.value.push({ nombre: '' });
+}
+
+function removeComisario(idx) {
+    if (comisarios.value.length === 1) return;
+    comisarios.value.splice(idx, 1);
 }
 
 watch(usesShareDistributionTable, (isShareType) => {
@@ -813,6 +1012,14 @@ watch(
     { immediate: true }
 );
 
+watch(
+    comisarios,
+    (items) => {
+        form.comisarioNombre = items[0]?.nombre || '';
+    },
+    { deep: true, immediate: true }
+);
+
 function toggleSocietyHelp(type) {
     societyHelpByType.value[type] = !societyHelpByType.value[type];
 }
@@ -833,7 +1040,7 @@ async function generateCompanyNames() {
 
     const token = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content');
     if (!token) {
-        generationError.value = 'No se encontro token de seguridad para generar nombres.';
+        generationError.value = 'No se encontró token de seguridad para generar nombres.';
         return;
     }
 
@@ -867,7 +1074,7 @@ async function generateCompanyNames() {
         form.nombre3 = suggestions[2] || form.nombre3;
         generationSuccess.value = 'Se generaron 3 opciones de nombre correctamente.';
     } catch {
-        generationError.value = 'Error de conexion al generar nombres.';
+        generationError.value = 'Error de conexión al generar nombres.';
     } finally {
         isGenerating.value = false;
     }

@@ -41,6 +41,10 @@ function getGoogleAuthErrorMessage() {
         return 'No encontramos una cuenta registrada con ese Google. Elige "Crear cuenta nueva".';
     }
 
+    if (status === 'config_missing') {
+        return 'El acceso con Google no está configurado. Define GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET y GOOGLE_REDIRECT_URI en el archivo .env.';
+    }
+
     return '';
 }
 

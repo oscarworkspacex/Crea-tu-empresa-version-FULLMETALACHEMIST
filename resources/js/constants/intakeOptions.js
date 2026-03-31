@@ -1,9 +1,27 @@
 export const societyOptions = [
     {
+        value: 'sa',
+        label: 'Sociedad Anónima (S.A.)',
+        help: 'Estructura tradicional por acciones y formalidades corporativas.',
+        description: 'Sociedad mercantil integrada por accionistas cuya responsabilidad se limita al pago de sus acciones. El capital social se representa mediante acciones que pueden transmitirse, lo que facilita la incorporación de inversionistas. Su funcionamiento requiere cumplir con formalidades corporativas como asambleas y órganos de administración.',
+    },
+    {
         value: 'sacv',
         label: 'Sociedad Anónima de Capital Variable (S.A. de C.V.)',
         help: 'Mayor flexibilidad financiera en aumentos o disminuciones de capital.',
         description: 'Es una Sociedad Anónima que adopta la modalidad de capital variable, lo que permite aumentar o disminuir el capital social con mayor facilidad, sin reformar constantemente el acta constitutiva. Mantiene la misma estructura corporativa de la S.A., pero con mayor flexibilidad financiera.',
+    },
+    {
+        value: 'sapi',
+        label: 'Sociedad Anónima Promotora de Inversión (S.A.P.I.)',
+        help: 'Facilita inversión y acuerdos corporativos flexibles.',
+        description: 'Tipo de sociedad que permite mayor flexibilidad en la organización corporativa y en los acuerdos entre accionistas, facilitando la entrada de inversionistas. Es utilizada comúnmente por empresas en crecimiento o proyectos que buscan financiamiento.',
+    },
+    {
+        value: 'sapicv',
+        label: 'Sociedad Anónima Promotora de Inversión de Capital Variable (S.A.P.I. de C.V.)',
+        help: 'Atrae inversión con mayor flexibilidad en capital.',
+        description: 'Es una S.A.P.I. que adopta la modalidad de capital variable, lo que permite modificar el capital social con mayor facilidad. Combina mecanismos para atraer inversión con flexibilidad financiera.',
     },
     {
         value: 'srl',
@@ -24,28 +42,10 @@ export const societyOptions = [
         description: 'Figura jurídica utilizada principalmente para la prestación de servicios profesionales. Los socios aportan trabajo o recursos para realizar una actividad común y comparten los beneficios conforme a lo establecido en el contrato social.',
     },
     {
-        value: 'sapi',
-        label: 'Sociedad Anónima Promotora de Inversión (S.A.P.I.)',
-        help: 'Facilita inversión y acuerdos corporativos flexibles.',
-        description: 'Tipo de sociedad que permite mayor flexibilidad en la organización corporativa y en los acuerdos entre accionistas, facilitando la entrada de inversionistas. Es utilizada comúnmente por empresas en crecimiento o proyectos que buscan financiamiento.',
-    },
-    {
-        value: 'sapicv',
-        label: 'Sociedad Anónima Promotora de Inversión de Capital Variable (S.A.P.I. de C.V.)',
-        help: 'Atrae inversión con mayor flexibilidad en capital.',
-        description: 'Es una S.A.P.I. que adopta la modalidad de capital variable, lo que permite modificar el capital social con mayor facilidad. Combina mecanismos para atraer inversión con flexibilidad financiera.',
-    },
-    {
         value: 'ac',
         label: 'Asociación Civil (A.C.)',
         help: 'Orientada a fines sociales, culturales o educativos sin lucro.',
         description: 'Persona moral constituida por asociados que se reúnen para realizar actividades de carácter social, cultural, educativo o similar sin fines de lucro, por lo que las utilidades no se distribuyen entre sus miembros.',
-    },
-    {
-        value: 'sa',
-        label: 'Sociedad Anónima (S.A.)',
-        help: 'Estructura tradicional por acciones y formalidades corporativas.',
-        description: 'Sociedad mercantil integrada por accionistas cuya responsabilidad se limita al pago de sus acciones. El capital social se representa mediante acciones que pueden transmitirse, lo que facilita la incorporación de inversionistas. Su funcionamiento requiere cumplir con formalidades corporativas como asambleas y órganos de administración.',
     },
 ];
 
