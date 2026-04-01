@@ -16,49 +16,49 @@ export const societyOptions = [
         value: 'sa',
         label: 'Sociedad Anónima (S.A.)',
         help: 'Estructura tradicional por acciones y formalidades corporativas.',
-        description: 'Sociedad mercantil integrada por accionistas cuya responsabilidad se limita al pago de sus acciones. El capital social se representa mediante acciones que pueden transmitirse, lo que facilita la incorporación de inversionistas. Su funcionamiento requiere cumplir con formalidades corporativas como asambleas y órganos de administración.',
+        description: 'Es una empresa pensada para crecer y atraer inversionistas. Permite dividir la propiedad en acciones que se pueden vender fácilmente. Es formal y genera confianza, aunque requiere mayor organización.',
     },
     {
         value: 'sacv',
         label: 'Sociedad Anónima de Capital Variable (S.A. de C.V.)',
         help: 'Mayor flexibilidad financiera en aumentos o disminuciones de capital.',
-        description: 'Es una sociedad anónima que adopta la modalidad de capital variable, lo que permite aumentar o disminuir el capital social con mayor facilidad, sin reformar constantemente el acta constitutiva. Mantiene la misma estructura corporativa de la S.A., pero con mayor flexibilidad financiera.',
+        description: 'Es la forma más común de empresa. Mantiene la formalidad de una S.A., pero te permite aumentar o reducir el capital con mayor facilidad, lo que la hace más práctica para crecer.',
     },
     {
         value: 'sapi',
         label: 'Sociedad Anónima Promotora de Inversión (S.A.P.I.)',
         help: 'Facilita inversión y acuerdos corporativos flexibles.',
-        description: 'Tipo de sociedad que permite mayor flexibilidad en la organización corporativa y en los acuerdos entre accionistas, facilitando la entrada de inversionistas. Es utilizada comúnmente por empresas en crecimiento o proyectos que buscan financiamiento.',
+        description: 'Es ideal si planeas levantar inversión. Permite acuerdos más flexibles entre socios e inversionistas, facilitando la entrada de capital y el crecimiento del negocio.',
     },
     {
         value: 'sapicv',
         label: 'Sociedad Anónima Promotora de Inversión de Capital Variable (S.A.P.I. de C.V.)',
         help: 'Atrae inversión con mayor flexibilidad en capital.',
-        description: 'Es una S.A.P.I. que adopta la modalidad de capital variable, lo que permite modificar el capital social con mayor facilidad. Combina mecanismos para atraer inversión con flexibilidad financiera.',
+        description: 'Es la opción más completa para crecer rápido. Combina flexibilidad para inversionistas con facilidad para ajustar el capital. Requiere mayor control, pero te da más herramientas.',
     },
     {
         value: 'srl',
         label: 'Sociedad de Responsabilidad Limitada (S. de R.L.)',
         help: 'Responsabilidad limitada al monto de las aportaciones.',
-        description: 'Sociedad mercantil integrada por socios cuya responsabilidad se limita al monto de sus aportaciones. El capital se divide en partes sociales y la entrada de nuevos socios o la transmisión de participaciones suele requerir la aprobación de los demás socios. Es común en empresas con pocos participantes.',
+        description: 'Es ideal para negocios entre pocos socios que quieren mantener el control. Limita la entrada de terceros y es más sencilla de administrar, aunque menos atractiva para inversionistas.',
     },
     {
         value: 'srlcv',
         label: 'Sociedad de Responsabilidad Limitada de Capital Variable (S. de R.L. de C.V.)',
         help: 'Combina control entre socios con capital variable.',
-        description: 'Es una sociedad de responsabilidad limitada que permite modificar el capital social de forma más flexible al adoptar la modalidad de capital variable. Conserva la estructura de control entre socios y las restricciones en la transmisión de partes sociales.',
+        description: 'Funciona como la S. de R.L., pero con mayor flexibilidad para modificar el capital. Es una buena opción si quieres crecer poco a poco sin perder el control.',
     },
     {
         value: 'sc',
         label: 'Sociedad Civil (S.C.)',
         help: 'Figura jurídica común para servicios profesionales.',
-        description: 'Figura jurídica utilizada principalmente para la prestación de servicios profesionales. Los socios aportan trabajo o recursos para realizar una actividad común y comparten los beneficios conforme a lo establecido en el contrato social.',
+        description: 'Está pensada para profesionales que trabajan juntos (como despachos). Es simple y flexible, pero no es adecuada para actividades comerciales ni para atraer inversión.',
     },
     {
         value: 'ac',
         label: 'Asociación Civil (A.C.)',
         help: 'Orientada a fines sociales, culturales o educativos sin lucro.',
-        description: 'Persona moral constituida por asociados que se reúnen para realizar actividades de carácter social, cultural, educativo o similar sin fines de lucro, por lo que las utilidades no se distribuyen entre sus miembros.',
+        description: 'Es para proyectos sin fines de lucro. No se reparten ganancias entre los miembros, pero permite operar de forma organizada y acceder a apoyos o beneficios fiscales.',
     },
 ];
 
@@ -87,14 +87,14 @@ export const socioTextFieldConfig = [
 export const socioDocUploads = {
     pf_mex: [
         { key: 'identificacion', label: 'Identificación oficial', tooltip: 'INE o pasaporte' },
-        { key: 'comprobanteDomicilio', label: 'Comprobante de domicilio', tooltip: 'Vigencia no mayor a tres meses y debe estar a nombre del socio' },
+        { key: 'comprobanteDomicilio', label: 'Comprobante de domicilio', tooltip: 'Debe tener una vigencia no mayor a 3 meses y estar a nombre de la persona. Puede ser un estado de cuenta de internet o un recibo de luz.' },
         { key: 'constanciaFiscal', label: 'Constancia de Situación Fiscal', tooltip: 'Vigencia no mayor a tres meses' },
         { key: 'curpDoc', label: 'CURP', tooltip: '' },
     ],
     pf_ext: [
         { key: 'identificacion', label: 'Identificación oficial', tooltip: 'Tarjeta de residente permanente o temporal y/o pasaporte' },
-        { key: 'comprobanteDomicilio', label: 'Comprobante de domicilio', tooltip: 'Vigencia no mayor a tres meses, a nombre del socio; recibo de gas o luz' },
-        { key: 'rfcDoc', label: 'RFC', tooltip: 'Documento equivalente emitido por gobierno de su residencia fiscal en el que conste su número de identificación fiscal' },
+        { key: 'comprobanteDomicilio', label: 'Comprobante de domicilio', tooltip: 'Debe tener una vigencia no mayor a 3 meses y estar a nombre de la persona. Puede ser un recibo de luz o gas.' },
+        { key: 'rfcDoc', label: 'RFC', tooltip: 'Documento oficial emitido por la autoridad fiscal de tu país de residencia, donde conste tu número de identificación fiscal.' },
         { key: 'curpDoc', label: 'CURP', tooltip: 'Documento equivalente emitido por el seguro social de su país, en donde conste su número de seguridad social' },
     ],
     pm_mex: [
