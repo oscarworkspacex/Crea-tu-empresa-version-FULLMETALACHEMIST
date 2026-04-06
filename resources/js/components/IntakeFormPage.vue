@@ -2,7 +2,7 @@
     <div class="min-h-screen bg-[#F8FAFC] font-sans">
         <IntakeNav :current-user-name="currentUserName" />
 
-        <section id="iniciar-sesion" class="bg-slate-50 border-y border-slate-200/70 pt-32 pb-20">
+        <section id="iniciar-sesion" class="bg-slate-50 border-y border-slate-200/70 pt-32 pb-28">
             <div class="max-w-7xl mx-auto px-6 lg:px-8">
                 <div class="mb-10">
                     <div
@@ -21,25 +21,66 @@
                 </div>
 
                 <form class="space-y-10" @submit.prevent>
-                    <div class="rounded-2xl bg-white border border-slate-200 p-3 shadow-sm">
-                        <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-5 gap-2">
-                            <button
-                                v-for="tab in tabs"
-                                :key="tab.id"
-                                type="button"
-                                @click="activeTab = tab.id"
-                                class="text-left rounded-xl border px-4 py-3 transition"
-                                :class="activeTab === tab.id
-                                    ? 'bg-blue-900 text-white border-blue-900 shadow-sm'
-                                    : 'bg-white text-slate-700 border-slate-200 hover:border-slate-300 hover:bg-slate-50'"
-                            >
-                                <span class="block text-xs font-semibold uppercase tracking-[0.12em] opacity-80">Pestaña {{ tab.id }}</span>
-                                <span class="block mt-1 text-sm font-semibold">{{ tab.title }}</span>
-                                <span class="block mt-1 text-xs opacity-80">{{ tab.subtitle }}</span>
-                            </button>
+                    <!-- ── Stepper / Progress indicator ── -->
+                    <div ref="stepperRef" class="rounded-2xl bg-white border border-slate-200 p-6 shadow-sm">
+                        <!-- Desktop stepper -->
+                        <div class="hidden md:flex items-start">
+                            <template v-for="(tab, index) in tabs" :key="tab.id">
+                                <button
+                                    type="button"
+                                    @click="goToTab(tab.id)"
+                                    class="group flex flex-col items-center flex-shrink-0 cursor-pointer"
+                                >
+                                    <div
+                                        class="w-11 h-11 rounded-full flex items-center justify-center text-sm font-bold transition-all duration-200"
+                                        :class="stepCircleClass(tab.id)"
+                                    >
+                                        <svg v-if="tab.id < activeTab" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+                                            <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+                                        </svg>
+                                        <span v-else>{{ tab.id }}</span>
+                                    </div>
+                                    <span
+                                        class="mt-2.5 text-[11px] font-semibold text-center leading-tight max-w-[130px] transition-colors duration-200"
+                                        :class="tab.id === activeTab
+                                            ? 'text-blue-900'
+                                            : tab.id < activeTab
+                                                ? 'text-slate-600'
+                                                : 'text-slate-400'"
+                                    >{{ tab.title }}</span>
+                                </button>
+                                <div
+                                    v-if="index < tabs.length - 1"
+                                    class="flex-1 h-0.5 mx-2 mt-[21px] rounded-full transition-colors duration-300"
+                                    :class="tab.id < activeTab ? 'bg-blue-900' : 'bg-slate-200'"
+                                />
+                            </template>
+                        </div>
+
+                        <!-- Mobile stepper -->
+                        <div class="md:hidden">
+                            <div class="flex items-center justify-between mb-3">
+                                <span class="text-xs font-bold text-blue-900 uppercase tracking-wider">Paso {{ activeTab }} de {{ tabs.length }}</span>
+                                <div class="flex gap-1.5 items-center">
+                                    <div
+                                        v-for="tab in tabs"
+                                        :key="'dot-' + tab.id"
+                                        class="h-2 rounded-full transition-all duration-300 cursor-pointer"
+                                        :class="tab.id === activeTab
+                                            ? 'w-8 bg-blue-900'
+                                            : tab.id < activeTab
+                                                ? 'w-2 bg-blue-900/40'
+                                                : 'w-2 bg-slate-300'"
+                                        @click="goToTab(tab.id)"
+                                    />
+                                </div>
+                            </div>
+                            <p class="text-sm font-bold text-slate-900">{{ currentTabData.title }}</p>
+                            <p class="text-xs text-slate-500 mt-0.5">{{ currentTabData.subtitle }}</p>
                         </div>
                     </div>
 
+                    <!-- ── Tab content ── -->
                     <IntakeTabCompanyInfo
                         v-show="activeTab === 1"
                         :form="form"
@@ -93,11 +134,46 @@
                 </form>
             </div>
         </section>
+
+        <!-- ── Fixed bottom navigation bar ── -->
+        <div class="fixed bottom-0 inset-x-0 z-40 bg-white/95 backdrop-blur-sm border-t border-slate-200 shadow-[0_-2px_10px_rgba(0,0,0,0.06)]">
+            <div class="max-w-7xl mx-auto px-6 lg:px-8 py-3.5 flex items-center justify-between">
+                <div>
+                    <button
+                        v-if="activeTab > 1"
+                        type="button"
+                        @click="goToPrevTab"
+                        class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl text-sm font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 border border-slate-200 transition-colors duration-200"
+                    >
+                        <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" />
+                        </svg>
+                        Atrás
+                    </button>
+                </div>
+                <div class="flex items-center gap-4">
+                    <span class="text-sm text-slate-500 hidden sm:inline">
+                        Paso {{ activeTab }} de {{ tabs.length }}
+                    </span>
+                    <button
+                        v-if="activeTab < tabs.length"
+                        type="button"
+                        @click="goToNextTab"
+                        class="inline-flex items-center gap-2 px-6 py-2.5 rounded-xl text-sm font-semibold text-white bg-blue-900 hover:bg-blue-800 shadow-sm transition-colors duration-200"
+                    >
+                        Continuar
+                        <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
+                        </svg>
+                    </button>
+                </div>
+            </div>
+        </div>
     </div>
 </template>
 
 <script setup>
-import { computed, onMounted, ref, watch } from 'vue';
+import { computed, nextTick, onMounted, ref, watch } from 'vue';
 import { apiHeaders } from '../composables/useAuth';
 import { useIntakeForm } from '../composables/useIntakeForm';
 import { useIntakeGenerators } from '../composables/useIntakeGenerators';
@@ -127,6 +203,7 @@ const activeTab = ref(1);
 const comisarios = ref([{ nombre: '' }]);
 const submittingIntake = ref(false);
 const paymentsEnabled = ref(false);
+const stepperRef = ref(null);
 
 async function checkPaymentStatus() {
     try {
@@ -219,6 +296,44 @@ const tabs = [
     { id: 4, title: 'Administración y representantes', subtitle: 'Secciones 8, 9 y 10' },
     { id: 5, title: 'Resumen final', subtitle: 'Sección 11' },
 ];
+
+const currentTabData = computed(() => tabs.find(t => t.id === activeTab.value) || tabs[0]);
+
+function scrollToStepper() {
+    if (!stepperRef.value) return;
+    const navHeight = 100;
+    const top = stepperRef.value.getBoundingClientRect().top + window.scrollY - navHeight;
+    window.scrollTo({ top, behavior: 'smooth' });
+}
+
+function goToTab(tabId) {
+    activeTab.value = tabId;
+    nextTick(scrollToStepper);
+}
+
+function goToNextTab() {
+    if (activeTab.value < tabs.length) {
+        activeTab.value++;
+        nextTick(scrollToStepper);
+    }
+}
+
+function goToPrevTab() {
+    if (activeTab.value > 1) {
+        activeTab.value--;
+        nextTick(scrollToStepper);
+    }
+}
+
+function stepCircleClass(tabId) {
+    if (tabId === activeTab.value) {
+        return 'bg-blue-900 text-white ring-4 ring-blue-900/20';
+    }
+    if (tabId < activeTab.value) {
+        return 'bg-blue-100 text-blue-900';
+    }
+    return 'bg-white text-slate-400 border-2 border-slate-200';
+}
 
 const SHARE_TYPES = ['sacv', 'sapi', 'sapicv', 'sa'];
 const SOCIAL_PARTS_TYPES = ['srl', 'srlcv', 'sc'];
