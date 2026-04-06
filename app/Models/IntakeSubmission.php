@@ -12,11 +12,12 @@ class IntakeSubmission extends Model
     use HasFactory;
 
     public const TRACKING_STEPS = [
-        1 => 'Denominación autorizada',
-        2 => 'Revisa tu proyecto',
-        3 => 'Agenda fecha de firma',
-        4 => 'Inscrito en RFC UEFM',
-        5 => 'Estatutos inscritos y entregados al cliente',
+        1 => 'Captura de información',
+        2 => 'Denominación autorizada',
+        3 => 'Revisa tu proyecto',
+        4 => 'Agenda fecha de firma',
+        5 => 'Inscrito en RFC UEFM',
+        6 => 'Estatutos inscritos y entregados al cliente',
     ];
 
     protected $fillable = [

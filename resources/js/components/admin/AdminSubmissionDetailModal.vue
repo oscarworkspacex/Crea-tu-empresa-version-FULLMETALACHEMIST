@@ -85,11 +85,12 @@
                                 @change="pendingTrackingStep = Number($event.target.value)"
                             >
                                 <option :value="0">Sin iniciar</option>
-                                <option :value="1">1. Denominación autorizada</option>
-                                <option :value="2">2. Revisa tu proyecto</option>
-                                <option :value="3">3. Agenda fecha de firma</option>
-                                <option :value="4">4. Inscrito en RFC UEFM</option>
-                                <option :value="5">5. Estatutos inscritos y entregados</option>
+                                <option :value="1">1. Captura de información</option>
+                                <option :value="2">2. Denominación autorizada</option>
+                                <option :value="3">3. Revisa tu proyecto</option>
+                                <option :value="4">4. Agenda fecha de firma</option>
+                                <option :value="5">5. Inscrito en RFC UEFM</option>
+                                <option :value="6">6. Estatutos inscritos y entregados</option>
                             </select>
                         </div>
                         <div class="flex-1 min-w-[200px]">
@@ -119,6 +120,7 @@
                     <div class="bg-slate-50 rounded-xl p-5">
                         <h5 class="text-sm font-bold text-slate-700 mb-3">Información de la empresa</h5>
                         <div class="grid sm:grid-cols-2 gap-3 text-sm">
+                            <div v-if="detail.form_data.proyectoNombre"><span class="text-slate-500">Nombre del proyecto (cliente):</span> <span class="font-medium text-slate-900">{{ detail.form_data.proyectoNombre }}</span></div>
                             <div v-if="detail.form_data.nombre1"><span class="text-slate-500">Nombre 1:</span> <span class="font-medium text-slate-900">{{ detail.form_data.nombre1 }}</span></div>
                             <div v-if="detail.form_data.nombre2"><span class="text-slate-500">Nombre 2:</span> <span class="font-medium text-slate-900">{{ detail.form_data.nombre2 }}</span></div>
                             <div v-if="detail.form_data.nombre3"><span class="text-slate-500">Nombre 3:</span> <span class="font-medium text-slate-900">{{ detail.form_data.nombre3 }}</span></div>

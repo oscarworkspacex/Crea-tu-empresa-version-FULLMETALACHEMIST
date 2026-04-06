@@ -4,6 +4,7 @@
             <h3 class="font-bold">11. Confirmación final</h3>
             <p class="text-slate-300 text-sm mt-1">Revisa la información antes de enviar documentos.</p>
             <div class="grid md:grid-cols-2 gap-3 mt-4 text-sm">
+                <p v-if="form.proyectoNombre?.trim()" class="md:col-span-2">✔ Tu proyecto: {{ form.proyectoNombre.trim() }}</p>
                 <p>✔ Nombre: {{ form.nombre1 || 'Pendiente' }}</p>
                 <p>✔ {{ partnerLabel }}s: {{ socios.length }}</p>
                 <p>✔ Capital: ${{ (form.capitalTotal || 0).toLocaleString('es-MX') }} MXN</p>

@@ -15,6 +15,7 @@ class IntakeSubmissionController extends Controller
             'form_data' => $request->validated('form_data'),
             'payment_status' => 'pending',
             'review_status' => 'pending',
+            'tracking_step' => 1,
             'submitted_at' => now(),
         ]);
 

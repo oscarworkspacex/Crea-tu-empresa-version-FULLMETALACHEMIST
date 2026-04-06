@@ -1,6 +1,22 @@
 <template>
     <div class="space-y-10">
         <div class="rounded-2xl bg-white border border-slate-200 p-6 shadow-sm">
+            <div class="border-b border-slate-100 pb-6 mb-6">
+                <h3 class="font-bold text-slate-900">0. Nombre de tu proyecto (solo para ti)</h3>
+                <p class="text-sm text-slate-500 mt-1.5 leading-relaxed max-w-3xl">
+                    Así verás esta solicitud en «Mi solicitud». No es la denominación ante la Secretaría de Economía.
+                </p>
+                <label for="intake-proyecto-nombre" class="sr-only">Nombre de tu proyecto</label>
+                <input
+                    id="intake-proyecto-nombre"
+                    v-model="form.proyectoNombre"
+                    type="text"
+                    maxlength="120"
+                    autocomplete="off"
+                    placeholder="Ej. Mi negocio CDMX"
+                    class="input-base w-full max-w-xl mt-4"
+                >
+            </div>
             <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-start">
                 <div class="lg:col-span-8 space-y-3">
                     <div class="flex items-center gap-2">

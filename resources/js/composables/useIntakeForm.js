@@ -19,6 +19,7 @@ function createSocio() {
 
 export function useIntakeForm() {
     const form = reactive({
+        proyectoNombre: '',
         nombre1: '',
         nombre2: '',
         nombre3: '',

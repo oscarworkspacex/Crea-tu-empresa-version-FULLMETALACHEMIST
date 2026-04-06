@@ -34,7 +34,7 @@
                             @click.stop="toggleUserMenu"
                             class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full text-xs font-medium text-slate-600 bg-slate-100 border border-slate-200 hover:bg-slate-200 transition-colors"
                         >
-                            <span>Usuario: {{ currentUserName }}</span>
+                            <span>¡Hola, {{ currentUserName }}!</span>
                             <svg class="w-3 h-3 text-slate-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
                             </svg>

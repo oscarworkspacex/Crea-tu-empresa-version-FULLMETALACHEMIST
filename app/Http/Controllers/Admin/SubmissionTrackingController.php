@@ -19,7 +19,7 @@ class SubmissionTrackingController extends Controller
         }
 
         $validated = $request->validate([
-            'tracking_step' => ['required', 'integer', 'min:1', 'max:5'],
+            'tracking_step' => ['required', 'integer', 'min:1', 'max:6'],
             'note' => ['nullable', 'string', 'max:500'],
         ]);
 

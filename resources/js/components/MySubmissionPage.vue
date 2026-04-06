@@ -27,7 +27,7 @@
                                 @click.stop="toggleUserMenu"
                                 class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full text-xs font-medium text-slate-600 bg-slate-100 border border-slate-200 hover:bg-slate-200 transition-colors"
                             >
-                                <span>Usuario: {{ currentUserName }}</span>
+                                <span>¡Hola, {{ currentUserName }}!</span>
                                 <svg class="w-3 h-3 text-slate-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
                                 </svg>
@@ -87,8 +87,15 @@
                     <div class="mb-10">
                         <p class="text-xs font-semibold uppercase tracking-[0.2em] text-amber-600">Seguimiento</p>
                         <h1 class="mt-2 text-3xl lg:text-4xl font-serif font-bold text-slate-900">Mi solicitud</h1>
+                        <p
+                            v-if="submission.project_name"
+                            class="mt-2 text-lg font-semibold text-slate-800"
+                        >
+                            {{ submission.project_name }}
+                        </p>
                         <div class="mt-3 flex flex-wrap items-center gap-3 text-sm text-slate-500">
                             <span v-if="submission.company_names?.length">
+                                <span class="text-slate-500">Denominaciones: </span>
                                 <span class="font-medium text-slate-700">{{ submission.company_names.join(' / ') }}</span>
                             </span>
                             <span v-if="submission.society_type" class="px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-600 text-xs font-medium uppercase">
@@ -116,7 +123,7 @@
                                         v-for="(label, stepNum) in submission.tracking_steps"
                                         :key="stepNum"
                                         class="flex flex-col items-center text-center"
-                                        :style="{ width: '20%' }"
+                                        :style="{ width: `${100 / 6}%` }"
                                     >
                                         <div
                                             class="relative z-10 w-12 h-12 rounded-full flex items-center justify-center border-2 transition-all duration-500"
@@ -155,7 +162,7 @@
                                             <span v-else class="text-xs font-bold">{{ stepNum }}</span>
                                         </div>
                                         <div
-                                            v-if="stepNum < 5"
+                                            v-if="stepNum < 6"
                                             class="w-0.5 h-8 transition-colors duration-500"
                                             :class="stepNum < submission.tracking_step ? 'bg-amber-500' : 'bg-slate-200'"
                                         ></div>
@@ -184,11 +191,11 @@
                             </div>
                         </div>
 
-                        <div v-if="submission.tracking_step === 0" class="mt-8 rounded-xl bg-amber-50 border border-amber-200 p-4">
+                        <div v-if="submission.tracking_step <= 1" class="mt-8 rounded-xl bg-amber-50 border border-amber-200 p-4">
                             <p class="text-sm text-amber-800 font-medium">Tu solicitud ha sido recibida y está siendo revisada por nuestro equipo. Pronto verás avances aquí.</p>
                         </div>
 
-                        <div v-else-if="submission.tracking_step >= 5" class="mt-8 rounded-xl bg-emerald-50 border border-emerald-200 p-4">
+                        <div v-else-if="submission.tracking_step >= 6" class="mt-8 rounded-xl bg-emerald-50 border border-emerald-200 p-4">
                             <div class="flex items-center gap-3">
                                 <div class="w-10 h-10 rounded-full bg-emerald-100 flex items-center justify-center shrink-0">
                                     <svg class="w-5 h-5 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
@@ -247,9 +254,9 @@ const loadError = ref('');
 const submission = ref(null);
 
 const progressWidth = computed(() => {
-    if (!submission.value || submission.value.tracking_step === 0) return '0%';
-    const step = Math.min(submission.value.tracking_step, 5);
-    return `${((step - 1) / 4) * 100}%`;
+    if (!submission.value || submission.value.tracking_step <= 0) return '0%';
+    const step = Math.min(submission.value.tracking_step, 6);
+    return `${((step - 1) / 5) * 100}%`;
 });
 
 function stepCircleClass(stepNum) {

@@ -28,9 +28,18 @@ class MySubmissionController extends Controller
             $submission->form_data['nombre3'] ?? null,
         ]));
 
+        $projectName = $submission->form_data['proyectoNombre'] ?? null;
+        if (is_string($projectName)) {
+            $projectName = trim($projectName);
+            $projectName = $projectName === '' ? null : $projectName;
+        } else {
+            $projectName = null;
+        }
+
         return response()->json([
             'submission' => [
                 'id' => $submission->id,
+                'project_name' => $projectName,
                 'company_names' => $companyNames,
                 'society_type' => $submission->form_data['tipoSociedad'] ?? null,
                 'tracking_step' => $submission->tracking_step,

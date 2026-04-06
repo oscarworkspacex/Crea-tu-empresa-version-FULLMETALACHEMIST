@@ -35,6 +35,17 @@ class StoreIntakeSubmissionRequest extends FormRequest
             }
             if (strlen($encoded) > 500_000) {
                 $validator->errors()->add('form_data', 'El formulario excede el tamaño máximo permitido.');
+
+                return;
+            }
+
+            $proyecto = $data['proyectoNombre'] ?? null;
+            if ($proyecto !== null && $proyecto !== '') {
+                if (! is_string($proyecto)) {
+                    $validator->errors()->add('form_data.proyectoNombre', 'El nombre del proyecto no es válido.');
+                } elseif (mb_strlen($proyecto) > 120) {
+                    $validator->errors()->add('form_data.proyectoNombre', 'El nombre del proyecto no puede superar 120 caracteres.');
+                }
             }
         });
     }
