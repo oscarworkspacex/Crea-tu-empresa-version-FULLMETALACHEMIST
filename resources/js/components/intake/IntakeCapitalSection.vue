@@ -33,7 +33,8 @@
             <table class="min-w-full text-sm">
                 <thead class="bg-slate-100">
                     <tr>
-                        <th class="text-left p-2">Accionistas</th>
+                        <th class="text-left p-2 min-w-[14rem] md:min-w-[18rem]">Accionistas</th>
+                        <th class="text-left p-2">Nacionalidad</th>
                         <th class="text-left p-2">Número de acciones</th>
                         <th class="text-left p-2">Valor por acción (MXN)</th>
                         <th class="text-left p-2">Valor total (MXN)</th>
@@ -43,19 +44,38 @@
                 </thead>
                 <tbody>
                     <tr v-for="(row, idx) in capitalRows" :key="idx" class="border-b border-slate-100">
+                        <td class="p-2 align-top min-w-[14rem] md:min-w-[18rem]">
+                            <input v-model="row.nombre" type="text" class="input-base w-full min-w-0" placeholder="Nombre completo">
+                        </td>
                         <td class="p-2 align-top">
-                            <div class="flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-center">
-                                <input v-model="row.nombre" type="text" class="input-base w-full min-w-[8rem] sm:max-w-[11rem]" :placeholder="`Accionista ${idx + 1}`">
-                                <select v-if="socios[idx]" v-model="socios[idx].tipo" class="input-base w-full sm:w-64 shrink-0">
-                                    <option value="pf_mex">Persona física mexicana</option>
-                                    <option value="pf_ext">Persona física extranjera</option>
-                                    <option value="pm_mex">Persona moral mexicana</option>
-                                    <option value="pm_ext">Persona moral extranjera</option>
-                                </select>
-                            </div>
+                            <select v-if="socios[idx]" v-model="socios[idx].tipo" class="input-base w-full min-w-[12rem] sm:w-56">
+                                <option value="pf_mex">Persona física mexicana</option>
+                                <option value="pf_ext">Persona física extranjera</option>
+                                <option value="pm_mex">Persona moral mexicana</option>
+                                <option value="pm_ext">Persona moral extranjera</option>
+                            </select>
                         </td>
                         <td class="p-2"><input v-model.number="row.partes" type="number" min="0" class="input-base"></td>
-                        <td class="p-2"><input v-model.number="row.valor" type="number" min="0" class="input-base"></td>
+                        <td class="p-2">
+                            <input
+                                v-if="idx === 0"
+                                v-model.number="row.valor"
+                                type="number"
+                                min="0"
+                                class="input-base"
+                            >
+                            <input
+                                v-else
+                                type="number"
+                                :value="capitalRows[0]?.valor ?? ''"
+                                min="0"
+                                readonly
+                                disabled
+                                class="input-base bg-slate-50 text-slate-600 cursor-not-allowed"
+                                tabindex="-1"
+                                aria-label="Valor por acción (mismo que el primer accionista)"
+                            >
+                        </td>
                         <td class="p-2 font-medium">${{ rowTotalCapital(row).toLocaleString('es-MX') }}</td>
                         <td class="p-2 font-medium">{{ rowSharePercent(row) }}%</td>
                         <td class="p-2">
@@ -71,7 +91,8 @@
             <table class="min-w-full text-sm">
                 <thead class="bg-slate-100">
                     <tr>
-                        <th class="text-left p-2">Socios</th>
+                        <th class="text-left p-2 min-w-[14rem] md:min-w-[18rem]">Socios</th>
+                        <th class="text-left p-2">Nacionalidad</th>
                         <th class="text-left p-2">Partes sociales</th>
                         <th class="text-left p-2">Valor de las partes sociales (MXN)</th>
                         <th class="text-left p-2">Porcentaje de participación</th>
@@ -80,16 +101,16 @@
                 </thead>
                 <tbody>
                     <tr v-for="(row, idx) in capitalRows" :key="idx" class="border-b border-slate-100">
+                        <td class="p-2 align-top min-w-[14rem] md:min-w-[18rem]">
+                            <input v-model="row.nombre" type="text" class="input-base w-full min-w-0" placeholder="Nombre completo">
+                        </td>
                         <td class="p-2 align-top">
-                            <div class="flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-center">
-                                <input v-model="row.nombre" type="text" class="input-base w-full min-w-[8rem] sm:max-w-[11rem]" :placeholder="`Socio ${idx + 1}`">
-                                <select v-if="socios[idx]" v-model="socios[idx].tipo" class="input-base w-full sm:w-64 shrink-0">
-                                    <option value="pf_mex">Persona física mexicana</option>
-                                    <option value="pf_ext">Persona física extranjera</option>
-                                    <option value="pm_mex">Persona moral mexicana</option>
-                                    <option value="pm_ext">Persona moral extranjera</option>
-                                </select>
-                            </div>
+                            <select v-if="socios[idx]" v-model="socios[idx].tipo" class="input-base w-full min-w-[12rem] sm:w-56">
+                                <option value="pf_mex">Persona física mexicana</option>
+                                <option value="pf_ext">Persona física extranjera</option>
+                                <option value="pm_mex">Persona moral mexicana</option>
+                                <option value="pm_ext">Persona moral extranjera</option>
+                            </select>
                         </td>
                         <td class="p-2"><input v-model.number="row.partes" type="number" min="0" class="input-base"></td>
                         <td class="p-2"><input v-model.number="row.valor" type="number" min="0" class="input-base"></td>
@@ -107,7 +128,8 @@
             <table class="min-w-full text-sm">
                 <thead class="bg-slate-100">
                     <tr>
-                        <th class="text-left p-2">Asociados</th>
+                        <th class="text-left p-2 min-w-[14rem] md:min-w-[18rem]">Asociados</th>
+                        <th class="text-left p-2">Nacionalidad</th>
                         <th class="text-left p-2">Aportación (MXN)</th>
                         <th class="text-left p-2">Tipo de aportación</th>
                         <th class="text-left p-2"></th>
@@ -115,16 +137,16 @@
                 </thead>
                 <tbody>
                     <tr v-for="(row, idx) in capitalRows" :key="idx" class="border-b border-slate-100">
+                        <td class="p-2 align-top min-w-[14rem] md:min-w-[18rem]">
+                            <input v-model="row.nombre" type="text" class="input-base w-full min-w-0" placeholder="Nombre completo">
+                        </td>
                         <td class="p-2 align-top">
-                            <div class="flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-center">
-                                <input v-model="row.nombre" type="text" class="input-base w-full min-w-[8rem] sm:max-w-[11rem]" :placeholder="`Asociado ${idx + 1}`">
-                                <select v-if="socios[idx]" v-model="socios[idx].tipo" class="input-base w-full sm:w-64 shrink-0">
-                                    <option value="pf_mex">Persona física mexicana</option>
-                                    <option value="pf_ext">Persona física extranjera</option>
-                                    <option value="pm_mex">Persona moral mexicana</option>
-                                    <option value="pm_ext">Persona moral extranjera</option>
-                                </select>
-                            </div>
+                            <select v-if="socios[idx]" v-model="socios[idx].tipo" class="input-base w-full min-w-[12rem] sm:w-56">
+                                <option value="pf_mex">Persona física mexicana</option>
+                                <option value="pf_ext">Persona física extranjera</option>
+                                <option value="pm_mex">Persona moral mexicana</option>
+                                <option value="pm_ext">Persona moral extranjera</option>
+                            </select>
                         </td>
                         <td class="p-2"><input v-model.number="row.valor" type="number" min="0" class="input-base"></td>
                         <td class="p-2">
@@ -147,7 +169,8 @@
             <table class="min-w-full text-sm">
                 <thead class="bg-slate-100">
                     <tr>
-                        <th class="text-left p-2">Nombre</th>
+                        <th class="text-left p-2 min-w-[14rem] md:min-w-[18rem]">Nombre</th>
+                        <th class="text-left p-2">Nacionalidad</th>
                         <th class="text-left p-2">Número de partes sociales</th>
                         <th class="text-left p-2">Valor (MXN)</th>
                         <th class="text-left p-2">Porcentaje</th>
@@ -156,16 +179,16 @@
                 </thead>
                 <tbody>
                     <tr v-for="(row, idx) in capitalRows" :key="idx" class="border-b border-slate-100">
+                        <td class="p-2 align-top min-w-[14rem] md:min-w-[18rem]">
+                            <input v-model="row.nombre" type="text" class="input-base w-full min-w-0" placeholder="Nombre completo">
+                        </td>
                         <td class="p-2 align-top">
-                            <div class="flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-center">
-                                <input v-model="row.nombre" type="text" class="input-base w-full min-w-[8rem] sm:max-w-[11rem]">
-                                <select v-if="socios[idx]" v-model="socios[idx].tipo" class="input-base w-full sm:w-64 shrink-0">
-                                    <option value="pf_mex">Persona física mexicana</option>
-                                    <option value="pf_ext">Persona física extranjera</option>
-                                    <option value="pm_mex">Persona moral mexicana</option>
-                                    <option value="pm_ext">Persona moral extranjera</option>
-                                </select>
-                            </div>
+                            <select v-if="socios[idx]" v-model="socios[idx].tipo" class="input-base w-full min-w-[12rem] sm:w-56">
+                                <option value="pf_mex">Persona física mexicana</option>
+                                <option value="pf_ext">Persona física extranjera</option>
+                                <option value="pm_mex">Persona moral mexicana</option>
+                                <option value="pm_ext">Persona moral extranjera</option>
+                            </select>
                         </td>
                         <td class="p-2"><input v-model.number="row.partes" type="number" min="0" class="input-base"></td>
                         <td class="p-2"><input v-model.number="row.valor" type="number" min="0" class="input-base"></td>
@@ -185,7 +208,7 @@
 </template>
 
 <script setup>
-import { computed, ref } from 'vue';
+import { computed, ref, watch } from 'vue';
 
 const props = defineProps({
     form: { type: Object, required: true },
@@ -218,9 +241,30 @@ const totalShareCapital = computed(() =>
     props.capitalRows.reduce((sum, row) => sum + rowTotalCapital(row), 0)
 );
 
-function rowTotalCapital(row) {
-    return (Number(row.partes) || 0) * (Number(row.valor) || 0);
+function shareUnitValue() {
+    return Number(props.capitalRows[0]?.valor) || 0;
 }
+
+function rowTotalCapital(row) {
+    const unit = usesShareTable.value ? shareUnitValue() : (Number(row.valor) || 0);
+    return (Number(row.partes) || 0) * unit;
+}
+
+watch(
+    [
+        () => usesShareTable.value,
+        () => props.capitalRows.length,
+        () => props.capitalRows[0]?.valor,
+    ],
+    () => {
+        if (!usesShareTable.value || !props.capitalRows.length) return;
+        const base = props.capitalRows[0].valor;
+        props.capitalRows.forEach((row, i) => {
+            if (i > 0) row.valor = base;
+        });
+    },
+    { immediate: true },
+);
 
 function rowSharePercent(row) {
     const total = totalShareCapital.value;

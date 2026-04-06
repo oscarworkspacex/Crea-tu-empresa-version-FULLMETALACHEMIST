@@ -29,15 +29,50 @@
                 </div>
 
                 <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-3 mt-4">
-                    <input v-model="socio.nombre" type="text" class="input-base" :placeholder="'Nombre de ' + partnerLabel.toLowerCase()">
+                    <input
+                        v-model="socio.nombre"
+                        type="text"
+                        readonly
+                        tabindex="-1"
+                        :title="`Se edita en la sección «Capital social» (nombre completo del ${partnerLabel.toLowerCase()}).`"
+                        class="input-base bg-slate-50 text-slate-600 cursor-not-allowed"
+                        :placeholder="'Nombre de ' + partnerLabel.toLowerCase()"
+                    >
                     <template v-for="field in socioTextFieldConfig" :key="field.key">
-                        <input
-                            v-if="field.types.includes(socio.tipo)"
-                            v-model="socio[field.key]"
-                            :type="field.inputType || 'text'"
-                            :placeholder="field.placeholder"
-                            class="input-base"
-                        >
+                        <div v-if="field.types.includes(socio.tipo)" class="min-w-0">
+                            <span
+                                v-if="field.tooltip"
+                                :id="`socio-field-desc-${idx}-${field.key}`"
+                                class="sr-only"
+                            >{{ field.tooltip }}</span>
+                            <div v-if="field.tooltip" class="flex items-start gap-2">
+                                <input
+                                    v-model="socio[field.key]"
+                                    :type="field.inputType || 'text'"
+                                    :placeholder="field.placeholder"
+                                    class="input-base min-w-0 flex-1"
+                                    :title="field.tooltip"
+                                    :aria-describedby="`socio-field-desc-${idx}-${field.key}`"
+                                >
+                                <button
+                                    type="button"
+                                    class="mt-0.5 inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-slate-300 bg-white text-xs font-bold text-slate-600 hover:bg-slate-100"
+                                    :aria-label="`Información: ${field.placeholder}`"
+                                    @click.stop="toggleSocioFieldTooltip(`${idx}-${field.key}`)"
+                                >?</button>
+                            </div>
+                            <input
+                                v-else
+                                v-model="socio[field.key]"
+                                :type="field.inputType || 'text'"
+                                :placeholder="field.placeholder"
+                                class="input-base w-full"
+                            >
+                            <p
+                                v-if="field.tooltip && activeSocioFieldTooltipKey === `${idx}-${field.key}`"
+                                class="mt-1.5 rounded-md border border-slate-200 bg-slate-50 px-2 py-1.5 text-xs leading-relaxed text-slate-600"
+                            >{{ field.tooltip }}</p>
+                        </div>
                     </template>
                 </div>
 
@@ -103,9 +138,14 @@ defineEmits(['add-socio', 'remove-socio']);
 
 const showIntegrantesHelp = ref(false);
 const activeDocTooltipKey = ref('');
+const activeSocioFieldTooltipKey = ref('');
 
 function toggleDocTooltip(key) {
     activeDocTooltipKey.value = activeDocTooltipKey.value === key ? '' : key;
+}
+
+function toggleSocioFieldTooltip(key) {
+    activeSocioFieldTooltipKey.value = activeSocioFieldTooltipKey.value === key ? '' : key;
 }
 
 function getDocUploadsForType(tipo) {

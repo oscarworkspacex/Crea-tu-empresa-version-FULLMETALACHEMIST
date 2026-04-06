@@ -15,6 +15,10 @@
         :current-user-name="currentUserName"
     />
 
+    <PrivacyNoticePage
+        v-else-if="isPrivacyPage"
+    />
+
     <LandingPage
         v-else-if="!isIntakePage"
         :current-user-name="currentUserName"
@@ -36,10 +40,12 @@ import IntakeFormPage from './components/IntakeFormPage.vue';
 import LandingPage from './components/LandingPage.vue';
 import MySubmissionPage from './components/MySubmissionPage.vue';
 import PaymentPage from './components/PaymentPage.vue';
+import PrivacyNoticePage from './components/PrivacyNoticePage.vue';
 
 const isAdminPage = window.location.pathname === '/admin';
 const isPaymentPage = window.location.pathname === '/pago';
 const isMySubmissionPage = window.location.pathname === '/mi-solicitud';
+const isPrivacyPage = window.location.pathname === '/aviso-de-privacidad';
 const isIntakePage = window.location.pathname === '/iniciar-sesion';
 const googleAuthError = getGoogleAuthErrorMessage();
 const googleAuthNotice = getGoogleAuthNoticeMessage();

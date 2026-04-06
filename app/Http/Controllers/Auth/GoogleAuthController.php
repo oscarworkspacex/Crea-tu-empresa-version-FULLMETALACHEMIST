@@ -29,7 +29,7 @@ class GoogleAuthController extends Controller
         $mode = $request->string('mode')->toString();
         $mode = in_array($mode, ['login', 'register'], true) ? $mode : 'login';
         $oauthState = $this->googleOAuthStateCodec->encodeAuthMode($mode);
-        $callbackUrl = $this->googleOAuthCallbackUrl($request);
+        $callbackUrl = $this->resolvedCallbackUrl();
 
         return Socialite::driver('google')
             ->stateless()
@@ -47,7 +47,7 @@ class GoogleAuthController extends Controller
         $authMode = $this->googleOAuthStateCodec->decodeAuthMode(
             $request->string('state')->toString()
         );
-        $callbackUrl = $this->googleOAuthCallbackUrl($request);
+        $callbackUrl = $this->resolvedCallbackUrl();
 
         try {
             $googleUser = Socialite::driver('google')
@@ -112,9 +112,20 @@ class GoogleAuthController extends Controller
             && filled(Config::get('services.google.client_secret'));
     }
 
-    private function googleOAuthCallbackUrl(Request $request): string
+    /**
+     * Always use the explicitly configured redirect URI so it matches the
+     * Google Cloud Console entry regardless of how the user accesses the app
+     * (localhost vs 127.0.0.1, http vs https, custom domain, etc.).
+     */
+    private function resolvedCallbackUrl(): string
     {
-        return rtrim($request->getSchemeAndHttpHost(), '/').'/auth/google/callback';
+        $configured = Config::get('services.google.redirect', '');
+
+        if ($configured !== '' && str_starts_with($configured, 'http')) {
+            return $configured;
+        }
+
+        return rtrim((string) Config::get('app.url'), '/').'/auth/google/callback';
     }
 
     /**

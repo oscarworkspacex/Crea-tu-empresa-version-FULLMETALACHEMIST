@@ -18,6 +18,10 @@ Route::get('/', function () {
     return view('welcome');
 });
 
+Route::get('/aviso-de-privacidad', function () {
+    return view('welcome');
+})->name('aviso-de-privacidad');
+
 Route::get('/iniciar-sesion', function () {
     return view('welcome');
 })->name('iniciar-sesion');

@@ -82,7 +82,6 @@
                             :aria-label="`Mostrar explicación de ${op.label}`"
                         >?</button>
                     </div>
-                    <span class="block text-xs text-slate-500 mt-1">{{ op.help }}</span>
                     <div
                         v-if="societyHelpByType[op.value]"
                         class="mt-2 rounded-lg border border-blue-100 bg-blue-50 p-2 text-xs leading-relaxed text-slate-700"
@@ -137,7 +136,7 @@
                 <p>Se recomienda que sea indefinida, a fin de que la empresa no tenga un plazo de término y pueda operar de manera continua.</p>
             </div>
             <div class="mt-4 flex flex-wrap gap-6">
-                <label class="inline-flex items-center gap-2"><input v-model="form.duracion" value="indefinida" type="radio"> Duración indefinida (recomendado)</label>
+                <label class="inline-flex items-center gap-2"><input v-model="form.duracion" value="indefinida" type="radio"> Duración indefinida</label>
                 <label class="inline-flex items-center gap-2"><input v-model="form.duracion" value="determinada" type="radio"> Duración determinada</label>
             </div>
             <div v-if="form.duracion === 'determinada'" class="mt-4 max-w-xs">

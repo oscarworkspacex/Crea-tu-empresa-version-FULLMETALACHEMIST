@@ -38,7 +38,7 @@ export function useIntakeForm() {
         objetoSocial: '',
     });
 
-    const capitalRows = ref([{ nombre: 'Socio 1', partes: 0, valor: 0 }]);
+    const capitalRows = ref([{ nombre: '', partes: 0, valor: 0 }]);
     const socios = ref([createSocio()]);
     const representantes = ref([{ nombre: '', poderes: [] }]);
 
@@ -58,7 +58,7 @@ export function useIntakeForm() {
 
     function addCapitalRow() {
         capitalRows.value.push({
-            nombre: `${partnerLabel.value} ${capitalRows.value.length + 1}`,
+            nombre: '',
             partes: 0,
             valor: 0,
         });

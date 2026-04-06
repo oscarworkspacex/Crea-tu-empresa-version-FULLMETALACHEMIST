@@ -240,13 +240,11 @@ function normalizeCapitalRowsForType() {
 
     ensureMinimumCapitalRows();
 
-    const roleLabel = usesShareDistributionTable.value ? 'Accionista'
-        : usesAcContributionsTable.value ? 'Asociado' : 'Socio';
     const autoNamePattern = /^(Accionista|Socio|Asociado)\s+\d+$/i;
 
-    capitalRows.value.forEach((row, idx) => {
+    capitalRows.value.forEach((row) => {
         if (!row.nombre || autoNamePattern.test(String(row.nombre).trim())) {
-            row.nombre = `${roleLabel} ${idx + 1}`;
+            row.nombre = '';
         }
         if ((usesShareDistributionTable.value || usesSocialPartsTable.value) && (!row.partes || Number(row.partes) < 1)) {
             row.partes = 1;
@@ -316,6 +314,21 @@ watch(
     () => capitalRows.value.map((row) => row.nombre),
     () => syncSocioNamesWithCapitalRows(),
     { immediate: true },
+);
+
+watch(
+    () => socios.value.map((s) => s.tipo),
+    (tipos, prevTipos) => {
+        tipos.forEach((tipo, i) => {
+            if (tipo !== 'pf_ext') return;
+            if (prevTipos && prevTipos[i] === tipo) return;
+            const s = socios.value[i];
+            if (!s) return;
+            s.direccion = '';
+            s.rfc = '';
+            s.curp = '';
+        });
+    },
 );
 
 watch(

@@ -11,13 +11,6 @@
                         />
                     </div>
 
-                    <div class="hidden md:flex items-center space-x-10">
-                        <a href="#contacto" class="text-sm font-medium text-slate-600 hover:text-blue-900 transition-colors relative group">
-                            Contacto
-                            <span class="absolute -bottom-1 left-0 w-0 h-0.5 bg-amber-500 transition-all duration-300 group-hover:w-full"></span>
-                        </a>
-                    </div>
-
                     <button type="button" @click="requestFreeConsultationViaWhatsApp" class="hidden md:block bg-slate-900 text-white px-6 py-2.5 rounded-full text-sm font-medium hover:bg-blue-900 transition-all duration-300 hover:shadow-lg hover:shadow-blue-900/20 transform hover:-translate-y-0.5">
                         Consulta gratis
                     </button>

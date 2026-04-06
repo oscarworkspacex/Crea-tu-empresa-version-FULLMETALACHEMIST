@@ -1,5 +1,5 @@
 <template>
-    <section id="contacto" class="py-16 relative overflow-hidden bg-slate-50">
+    <section class="py-16 relative overflow-hidden bg-slate-50">
         <div class="max-w-4xl mx-auto px-6 lg:px-8 text-center relative z-10">
             <h2 class="text-2xl lg:text-3xl font-serif font-bold text-slate-900 mb-6">
                 Constituye tu empresa de forma rápida, segura y sin complicaciones.
@@ -27,7 +27,7 @@
 
     <footer class="bg-white border-t border-slate-100 pt-16 pb-8">
         <div class="max-w-7xl mx-auto px-6 lg:px-8">
-            <div class="grid md:grid-cols-4 gap-12 mb-12">
+            <div class="grid md:grid-cols-3 gap-12 mb-12">
                 <div class="col-span-1 md:col-span-2">
                     <div class="flex items-center gap-3 mb-6">
                         <span
@@ -44,29 +44,14 @@
                     </div>
                 </div>
                 <div>
-                    <h4 class="font-bold text-slate-900 mb-4">Plataforma</h4>
-                    <ul class="space-y-3 text-sm text-slate-600">
-                        <li><a href="#" class="hover:text-blue-900 transition-colors">Servicios</a></li>
-                        <li><a href="#" class="hover:text-blue-900 transition-colors">Precios</a></li>
-                        <li><a href="#" class="hover:text-blue-900 transition-colors">Empresas</a></li>
-                    </ul>
-                </div>
-                <div>
                     <h4 class="font-bold text-slate-900 mb-4">Legal</h4>
                     <ul class="space-y-3 text-sm text-slate-600">
-                        <li><a href="#" class="hover:text-blue-900 transition-colors">Privacidad</a></li>
-                        <li><a href="#" class="hover:text-blue-900 transition-colors">Términos</a></li>
-                        <li><a href="#" class="hover:text-blue-900 transition-colors">Seguridad</a></li>
+                        <li><a href="/aviso-de-privacidad" class="hover:text-blue-900 transition-colors">Aviso de privacidad</a></li>
                     </ul>
                 </div>
             </div>
-            <div class="pt-8 border-t border-slate-100 flex flex-col md:flex-row justify-between items-center gap-4 text-sm text-slate-400">
+            <div class="pt-8 border-t border-slate-100 text-sm text-slate-400 text-center md:text-left">
                 <p>&copy; 2026 Legal Flow Inc.</p>
-                <div class="flex gap-6">
-                    <a href="#" class="hover:text-slate-600 transition-colors">Twitter</a>
-                    <a href="#" class="hover:text-slate-600 transition-colors">LinkedIn</a>
-                    <a href="#" class="hover:text-slate-600 transition-colors">Instagram</a>
-                </div>
             </div>
         </div>
     </footer>
