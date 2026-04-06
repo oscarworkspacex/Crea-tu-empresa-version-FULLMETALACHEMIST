@@ -116,9 +116,12 @@
                         v-show="activeTab === 4"
                         :form="form"
                         :representantes="representantes"
+                        :consejo-integrantes="consejoIntegrantes"
                         :comisarios="comisarios"
                         @add-representante="addRepresentante"
                         @remove-representante="removeRepresentante"
+                        @add-consejo-integrante="addConsejoIntegrante"
+                        @remove-consejo-integrante="removeConsejoIntegrante"
                         @add-comisario="addComisario"
                         @remove-comisario="removeComisario"
                     />
@@ -192,15 +195,15 @@ const props = defineProps({
 });
 
 const {
-    form, capitalRows, socios, representantes,
+    form, capitalRows, socios, representantes, consejoIntegrantes, comisarios,
     partnerLabel, addCapitalRow, removeCapitalRow,
     addSocio, removeSocio, addRepresentante, removeRepresentante,
+    addConsejoIntegrante, removeConsejoIntegrante, addComisario, removeComisario,
 } = useIntakeForm();
 
 const generators = useIntakeGenerators(form);
 
 const activeTab = ref(1);
-const comisarios = ref([{ nombre: '' }]);
 const submittingIntake = ref(false);
 const paymentsEnabled = ref(false);
 const stepperRef = ref(null);
@@ -252,6 +255,7 @@ function buildIntakeFormDataPayload() {
             documentos: serializeSocioDocumentos(s.documentos),
         })),
         representantes: JSON.parse(JSON.stringify(representantes.value)),
+        consejoIntegrantes: JSON.parse(JSON.stringify(consejoIntegrantes.value)),
         comisarios: JSON.parse(JSON.stringify(comisarios.value)),
     };
 }
@@ -400,15 +404,6 @@ function removeLinkedSocio(idx) {
     syncSocioNamesWithCapitalRows();
 }
 
-function addComisario() {
-    comisarios.value.push({ nombre: '' });
-}
-
-function removeComisario(idx) {
-    if (comisarios.value.length === 1) return;
-    comisarios.value.splice(idx, 1);
-}
-
 watch(usesShareDistributionTable, (val) => {
     if (val || usesSocialPartsTable.value || usesAcContributionsTable.value) normalizeCapitalRowsForType();
 }, { immediate: true });
@@ -446,9 +441,4 @@ watch(
     },
 );
 
-watch(
-    comisarios,
-    (items) => { form.comisarioNombre = items[0]?.nombre || ''; },
-    { deep: true, immediate: true },
-);
 </script>

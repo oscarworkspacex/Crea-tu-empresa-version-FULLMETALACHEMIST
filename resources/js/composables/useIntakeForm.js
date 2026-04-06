@@ -1,4 +1,4 @@
-import { computed, reactive, ref } from 'vue';
+import { computed, reactive, ref, watch } from 'vue';
 import { powers, societyOptions, socioDocUploads, socioTextFieldConfig } from '../constants/intakeOptions';
 
 function createSocio() {
@@ -30,9 +30,8 @@ export function useIntakeForm() {
         adminTipo: 'unico',
         adminUnicoNombre: '',
         adminPoderes: [],
-        consejoPresidente: '',
-        consejoSecretario: '',
         tieneApoderados: false,
+        limitacionPoderes: 'sin_limitaciones',
         comisarioNombre: '',
         actividadPrincipal: '',
         objetoSocial: '',
@@ -42,6 +41,13 @@ export function useIntakeForm() {
     const socios = ref([createSocio()]);
     const representantes = ref([{ nombre: '', poderes: [] }]);
 
+    const consejoIntegrantes = ref([
+        { cargo: 'Presidente', nombre: '' },
+        { cargo: 'Secretario', nombre: '' },
+    ]);
+
+    const comisarios = ref([{ cargo: 'Comisario', nombre: '' }]);
+
     const partnerLabel = computed(() => {
         if (['sa', 'sacv', 'sapi', 'sapicv'].includes(form.tipoSociedad)) return 'Accionista';
         if (form.tipoSociedad === 'ac') return 'Asociado';
@@ -49,6 +55,10 @@ export function useIntakeForm() {
     });
 
     const needsComisario = computed(() => ['sa', 'sacv', 'sapi', 'sapicv'].includes(form.tipoSociedad));
+
+    watch(comisarios, (items) => {
+        form.comisarioNombre = items[0]?.nombre || '';
+    }, { deep: true, immediate: true });
 
     function rowPercent(valor) {
         const total = Number(form.capitalTotal) || 0;
@@ -87,11 +97,31 @@ export function useIntakeForm() {
         representantes.value.splice(idx, 1);
     }
 
+    function addConsejoIntegrante() {
+        consejoIntegrantes.value.push({ cargo: '', nombre: '' });
+    }
+
+    function removeConsejoIntegrante(idx) {
+        if (consejoIntegrantes.value.length <= 1) return;
+        consejoIntegrantes.value.splice(idx, 1);
+    }
+
+    function addComisario() {
+        comisarios.value.push({ cargo: 'Comisario', nombre: '' });
+    }
+
+    function removeComisario(idx) {
+        if (comisarios.value.length <= 1) return;
+        comisarios.value.splice(idx, 1);
+    }
+
     return {
         form,
         capitalRows,
         socios,
         representantes,
+        consejoIntegrantes,
+        comisarios,
         socioDocUploads,
         socioTextFieldConfig,
         powers,
@@ -105,5 +135,9 @@ export function useIntakeForm() {
         removeSocio,
         addRepresentante,
         removeRepresentante,
+        addConsejoIntegrante,
+        removeConsejoIntegrante,
+        addComisario,
+        removeComisario,
     };
 }
