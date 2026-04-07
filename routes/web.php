@@ -12,6 +12,7 @@ use App\Http\Controllers\CompanyNameSuggestionController;
 use App\Http\Controllers\CompanySocialPurposeController;
 use App\Http\Controllers\IntakeSubmissionController;
 use App\Http\Controllers\MySubmissionController;
+use App\Http\Controllers\MercadoPagoWebhookController;
 use App\Http\Controllers\PaymentController;
 use App\Http\Controllers\UserDashboardController;
 use App\Http\Controllers\UserProfileController;
@@ -44,6 +45,10 @@ Route::get('/mi-solicitud/{id?}', function () {
 Route::get('/pago', function () {
     return view('welcome');
 })->middleware(['web', 'auth'])->name('pago');
+
+Route::get('/pago/resultado', function () {
+    return view('welcome');
+})->middleware(['web', 'auth'])->name('pago.resultado');
 
 Route::get('/admin', function () {
     return view('welcome');
@@ -98,9 +103,25 @@ Route::get('/api/payment-status', [PaymentController::class, 'status'])
     ->middleware(['web'])
     ->name('api.payment.status');
 
+Route::get('/api/payment/reference/{reference}', [PaymentController::class, 'showByReference'])
+    ->middleware(['web', 'auth'])
+    ->name('api.payment.reference');
+
+Route::post('/api/payment/reference/{reference}/sync', [PaymentController::class, 'syncByReference'])
+    ->middleware(['web', 'auth', 'throttle:15,1'])
+    ->name('api.payment.sync');
+
 Route::get('/api/payment/{submission}', [PaymentController::class, 'show'])
     ->middleware(['web', 'auth'])
     ->name('api.payment.show');
+
+Route::post('/api/payment/{submission}/preference', [PaymentController::class, 'createPreference'])
+    ->middleware(['web', 'auth', 'throttle:10,1'])
+    ->name('api.payment.preference');
+
+Route::post('/api/webhooks/mercadopago', [MercadoPagoWebhookController::class, 'handle'])
+    ->middleware(['web'])
+    ->name('api.webhooks.mercadopago');
 
 Route::middleware(['web', 'auth', 'role:admin|reviewer'])->prefix('admin/api')->group(function () {
     Route::get('/dashboard', [DashboardController::class, 'index'])->name('admin.api.dashboard');
@@ -120,6 +141,7 @@ Route::middleware(['web', 'auth', 'role:admin|reviewer'])->prefix('admin/api')->
     Route::delete('/notaries/{notary}', [NotaryController::class, 'destroy'])->name('admin.api.notaries.destroy');
     Route::get('/payment-settings', [PaymentSettingController::class, 'index'])->name('admin.api.payment-settings');
     Route::patch('/payment-settings', [PaymentSettingController::class, 'update'])->name('admin.api.payment-settings.update');
+    Route::get('/payment-settings/status', [PaymentSettingController::class, 'connectionStatus'])->name('admin.api.payment-settings.status');
 });
 
 Route::post('/api/company-name-suggestions', [CompanyNameSuggestionController::class, 'suggest'])

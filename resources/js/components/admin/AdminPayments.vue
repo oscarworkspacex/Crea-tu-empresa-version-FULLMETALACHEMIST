@@ -2,7 +2,7 @@
     <div>
         <div class="mb-8">
             <h1 class="text-2xl font-serif font-bold text-slate-900">Configuración de pagos</h1>
-            <p class="mt-1 text-sm text-slate-500">Administra el modo de pago con Mercado Pago y sus parámetros.</p>
+            <p class="mt-1 text-sm text-slate-500">Administra el modo de pago con Mercado Pago Checkout Pro.</p>
         </div>
 
         <div v-if="loading" class="flex items-center justify-center py-20">
@@ -10,6 +10,61 @@
         </div>
 
         <div v-else class="space-y-6">
+            <!-- Connection status -->
+            <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+                <div class="px-6 py-5 border-b border-slate-100">
+                    <h2 class="font-bold text-slate-900">Conexión con Mercado Pago</h2>
+                    <p class="text-sm text-slate-500 mt-0.5">Estado de la integración con Checkout Pro.</p>
+                </div>
+
+                <div class="px-6 py-5 space-y-4">
+                    <div class="flex items-center gap-3">
+                        <div class="w-3 h-3 rounded-full shrink-0" :class="mpStatus.connected ? 'bg-emerald-500' : 'bg-rose-500'"></div>
+                        <div>
+                            <p class="font-semibold text-slate-900 text-sm">
+                                {{ mpStatus.connected ? 'Conectado' : 'No configurado' }}
+                            </p>
+                            <p class="text-xs text-slate-500">
+                                {{ mpStatus.connected
+                                    ? 'Las credenciales de Mercado Pago están configuradas correctamente.'
+                                    : 'Configura MERCADOPAGO_ACCESS_TOKEN en el archivo .env del servidor.'
+                                }}
+                            </p>
+                        </div>
+                    </div>
+
+                    <div v-if="mpStatus.connected" class="flex items-center gap-2 px-3 py-2 rounded-lg text-xs font-medium" :class="mpStatus.mode === 'production' ? 'bg-emerald-50 text-emerald-700' : 'bg-amber-50 text-amber-700'">
+                        <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                        </svg>
+                        <span>
+                            Modo: <strong>{{ mpStatus.mode === 'production' ? 'PRODUCCIÓN' : 'SANDBOX (Pruebas)' }}</strong>
+                        </span>
+                    </div>
+
+                    <div v-if="mpStatus.webhook_url" class="space-y-1.5">
+                        <label class="block text-xs font-semibold text-slate-500 uppercase tracking-wider">URL del Webhook</label>
+                        <div class="flex items-center gap-2">
+                            <input
+                                type="text"
+                                :value="mpStatus.webhook_url"
+                                readonly
+                                class="flex-1 rounded-xl border border-slate-200 bg-slate-50 px-4 py-2.5 text-sm text-slate-700 font-mono"
+                            />
+                            <button
+                                type="button"
+                                @click="copyWebhookUrl"
+                                class="px-3 py-2.5 rounded-xl border border-slate-200 bg-white text-sm font-medium text-slate-700 hover:bg-slate-50 transition-colors shrink-0"
+                            >
+                                {{ webhookCopied ? 'Copiado' : 'Copiar' }}
+                            </button>
+                        </div>
+                        <p class="text-xs text-slate-400">Configura esta URL en tu panel de <a href="https://www.mercadopago.com.mx/developers/panel/app" target="_blank" rel="noopener" class="text-amber-600 hover:text-amber-700 underline">Mercado Pago Developers</a> en la sección Webhooks.</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Toggle payments -->
             <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
                 <div class="px-6 py-5 border-b border-slate-100">
                     <h2 class="font-bold text-slate-900">Modo de pago</h2>
@@ -76,10 +131,11 @@
                 </div>
             </div>
 
+            <!-- Payment parameters -->
             <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
                 <div class="px-6 py-5 border-b border-slate-100">
                     <h2 class="font-bold text-slate-900">Parámetros de pago</h2>
-                    <p class="text-sm text-slate-500 mt-0.5">Configura el monto, descripción y enlace de Mercado Pago.</p>
+                    <p class="text-sm text-slate-500 mt-0.5">Configura el monto y descripción del servicio.</p>
                 </div>
 
                 <div class="px-6 py-5 space-y-5">
@@ -125,19 +181,6 @@
                             </select>
                         </div>
                     </div>
-
-                    <div>
-                        <label for="payment_link" class="block text-sm font-semibold text-slate-700">Enlace de pago de Mercado Pago</label>
-                        <input
-                            id="payment_link"
-                            v-model="settings.payment_link"
-                            type="url"
-                            maxlength="500"
-                            class="mt-1.5 w-full rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-amber-500 focus:ring-2 focus:ring-amber-500/20 transition-colors"
-                            placeholder="https://mpago.la/..."
-                        />
-                        <p class="mt-1 text-xs text-slate-400">Pega aquí el link de pago generado desde tu cuenta de Mercado Pago.</p>
-                    </div>
                 </div>
 
                 <div class="px-6 py-4 bg-slate-50 border-t border-slate-100 flex items-center justify-between">
@@ -156,18 +199,37 @@
                 </div>
             </div>
 
+            <!-- Checkout Pro info -->
             <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
                 <div class="px-6 py-5 border-b border-slate-100">
-                    <h2 class="font-bold text-slate-900">Próximamente</h2>
+                    <h2 class="font-bold text-slate-900">Checkout Pro</h2>
                 </div>
                 <div class="px-6 py-5">
                     <div class="flex items-start gap-3">
-                        <div class="w-8 h-8 rounded-lg bg-blue-100 flex items-center justify-center shrink-0 mt-0.5">
-                            <svg class="w-4 h-4 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path></svg>
+                        <div class="w-8 h-8 rounded-lg bg-[#009ee3]/10 flex items-center justify-center shrink-0 mt-0.5">
+                            <svg class="w-4 h-4 text-[#009ee3]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>
                         </div>
                         <div>
-                            <p class="font-semibold text-slate-900 text-sm">Checkout Pro de Mercado Pago</p>
-                            <p class="text-xs text-slate-500 mt-0.5">Integración directa para procesar pagos sin salir de la plataforma, con confirmación automática y webhooks.</p>
+                            <p class="font-semibold text-slate-900 text-sm">Integración activa</p>
+                            <p class="text-xs text-slate-500 mt-0.5">Los pagos se procesan a través de Mercado Pago Checkout Pro con redirección segura. Los datos de pago nunca pasan por nuestros servidores.</p>
+                            <ul class="mt-3 space-y-1.5 text-xs text-slate-500">
+                                <li class="flex items-center gap-1.5">
+                                    <svg class="w-3.5 h-3.5 text-emerald-500 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>
+                                    Confirmación automática vía webhooks
+                                </li>
+                                <li class="flex items-center gap-1.5">
+                                    <svg class="w-3.5 h-3.5 text-emerald-500 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>
+                                    Tarjetas, transferencia, OXXO y más métodos de pago
+                                </li>
+                                <li class="flex items-center gap-1.5">
+                                    <svg class="w-3.5 h-3.5 text-emerald-500 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>
+                                    Validación de firma HMAC-SHA256 en webhooks
+                                </li>
+                                <li class="flex items-center gap-1.5">
+                                    <svg class="w-3.5 h-3.5 text-emerald-500 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>
+                                    Sin datos PCI en nuestros servidores
+                                </li>
+                            </ul>
                         </div>
                     </div>
                 </div>
@@ -184,21 +246,36 @@ const loading = ref(true);
 const saving = ref(false);
 const saveMessage = ref('');
 const saveError = ref(false);
+const webhookCopied = ref(false);
 
 const settings = ref({
     payments_enabled: false,
     payment_amount: 0,
-    payment_link: '',
     payment_description: '',
     payment_currency: 'MXN',
 });
 
+const mpStatus = ref({
+    connected: false,
+    webhook_url: '',
+    mode: 'sandbox',
+});
+
 async function loadSettings() {
     try {
-        const res = await fetch('/admin/api/payment-settings', { headers: apiHeaders() });
-        if (!res.ok) throw new Error();
-        const data = await res.json();
-        settings.value = { ...settings.value, ...data };
+        const [settingsRes, statusRes] = await Promise.all([
+            fetch('/admin/api/payment-settings', { headers: apiHeaders() }),
+            fetch('/admin/api/payment-settings/status', { headers: apiHeaders() }),
+        ]);
+
+        if (settingsRes.ok) {
+            const data = await settingsRes.json();
+            settings.value = { ...settings.value, ...data };
+        }
+
+        if (statusRes.ok) {
+            mpStatus.value = await statusRes.json();
+        }
     } catch {
         settings.value.payments_enabled = false;
     } finally {
@@ -237,10 +314,19 @@ async function saveField(fields) {
 async function saveSettings() {
     await saveField({
         payment_amount: settings.value.payment_amount,
-        payment_link: settings.value.payment_link || null,
         payment_description: settings.value.payment_description,
         payment_currency: settings.value.payment_currency,
     });
+}
+
+async function copyWebhookUrl() {
+    try {
+        await navigator.clipboard.writeText(mpStatus.value.webhook_url);
+        webhookCopied.value = true;
+        setTimeout(() => { webhookCopied.value = false; }, 2000);
+    } catch {
+        // Fallback: select the input text
+    }
 }
 
 onMounted(loadSettings);

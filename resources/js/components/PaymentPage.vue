@@ -19,12 +19,51 @@
             </div>
         </nav>
 
-        <main class="max-w-2xl mx-auto px-6 py-12">
-            <div v-if="loading" class="flex flex-col items-center justify-center py-20">
-                <div class="w-10 h-10 border-4 border-slate-200 border-t-amber-500 rounded-full animate-spin"></div>
-                <p class="mt-4 text-sm text-slate-500">Cargando información de pago...</p>
+        <!-- Step indicator -->
+        <div class="max-w-2xl mx-auto px-6 pt-8">
+            <div class="flex items-center justify-center gap-0">
+                <div class="flex items-center gap-2">
+                    <div class="w-8 h-8 rounded-full bg-emerald-500 flex items-center justify-center">
+                        <svg class="w-4 h-4 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"></path></svg>
+                    </div>
+                    <span class="text-sm font-medium text-emerald-700">Formulario</span>
+                </div>
+                <div class="w-12 h-px bg-slate-300 mx-2"></div>
+                <div class="flex items-center gap-2">
+                    <div class="w-8 h-8 rounded-full bg-amber-500 flex items-center justify-center">
+                        <span class="text-white font-bold text-sm">2</span>
+                    </div>
+                    <span class="text-sm font-semibold text-amber-700">Pago</span>
+                </div>
+                <div class="w-12 h-px bg-slate-300 mx-2"></div>
+                <div class="flex items-center gap-2">
+                    <div class="w-8 h-8 rounded-full bg-slate-200 flex items-center justify-center">
+                        <span class="text-slate-500 font-bold text-sm">3</span>
+                    </div>
+                    <span class="text-sm font-medium text-slate-400">Confirmación</span>
+                </div>
+            </div>
+        </div>
+
+        <main class="max-w-2xl mx-auto px-6 py-8">
+            <!-- Loading state -->
+            <div v-if="loading" class="space-y-4">
+                <div class="text-center mb-8">
+                    <div class="w-10 h-10 mx-auto border-4 border-slate-200 border-t-amber-500 rounded-full animate-spin"></div>
+                    <p class="mt-4 text-sm text-slate-500">Cargando información de pago...</p>
+                </div>
+                <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+                    <div class="bg-slate-900 px-6 py-4"><div class="h-5 bg-slate-700 rounded w-2/3 animate-pulse"></div></div>
+                    <div class="p-6 space-y-4">
+                        <div class="grid grid-cols-2 gap-4">
+                            <div><div class="h-3 bg-slate-100 rounded w-1/2 animate-pulse mb-2"></div><div class="h-4 bg-slate-100 rounded w-3/4 animate-pulse"></div></div>
+                            <div><div class="h-3 bg-slate-100 rounded w-1/2 animate-pulse mb-2"></div><div class="h-4 bg-slate-100 rounded w-3/4 animate-pulse"></div></div>
+                        </div>
+                    </div>
+                </div>
             </div>
 
+            <!-- Error state -->
             <div v-else-if="error" class="text-center py-20">
                 <div class="w-16 h-16 mx-auto mb-4 bg-rose-100 rounded-full flex items-center justify-center">
                     <svg class="w-8 h-8 text-rose-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-2.5L13.732 4c-.77-.833-1.964-.833-2.732 0L4.082 16.5c-.77.833.192 2.5 1.732 2.5z"></path></svg>
@@ -36,6 +75,7 @@
                 </a>
             </div>
 
+            <!-- Already paid -->
             <div v-else-if="alreadyPaid" class="text-center py-20">
                 <div class="w-16 h-16 mx-auto mb-4 bg-emerald-100 rounded-full flex items-center justify-center">
                     <svg class="w-8 h-8 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>
@@ -47,6 +87,7 @@
                 </a>
             </div>
 
+            <!-- Payment summary -->
             <template v-else>
                 <div class="text-center mb-8">
                     <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-100 text-amber-700 text-xs font-semibold mb-4">
@@ -109,17 +150,25 @@
                     <div class="bg-slate-50 border-t border-slate-200 px-6 py-5">
                         <button
                             type="button"
-                            :disabled="!paymentData.payment.link"
-                            @click="redirectToPayment"
-                            class="w-full flex items-center justify-center gap-3 py-3.5 px-6 rounded-xl bg-[#009ee3] text-white font-bold text-base hover:bg-[#0087c9] transition-all duration-200 shadow-lg shadow-[#009ee3]/20 hover:shadow-xl hover:shadow-[#009ee3]/30 disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:bg-[#009ee3] disabled:hover:shadow-lg"
+                            :disabled="creatingPreference"
+                            @click="handlePayment"
+                            class="w-full flex items-center justify-center gap-3 py-3.5 px-6 rounded-xl bg-[#009ee3] text-white font-bold text-base hover:bg-[#0087c9] transition-all duration-200 shadow-lg shadow-[#009ee3]/20 hover:shadow-xl hover:shadow-[#009ee3]/30 disabled:opacity-60 disabled:cursor-not-allowed disabled:hover:bg-[#009ee3] disabled:hover:shadow-lg"
                         >
-                            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="currentColor">
-                                <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-1 14.5v-9l6 4.5-6 4.5z"/>
-                            </svg>
-                            Pagar con Mercado Pago
+                            <template v-if="creatingPreference">
+                                <div class="w-5 h-5 border-2 border-white/40 border-t-white rounded-full animate-spin"></div>
+                                Preparando pago seguro...
+                            </template>
+                            <template v-else>
+                                <svg class="w-6 h-6" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                    <rect width="48" height="48" rx="8" fill="white" fill-opacity="0.15"/>
+                                    <path d="M34.5 20.5C34.5 15.5 30.5 11.5 25.5 11.5H14.5V36.5H20V29.5H25.5C30.5 29.5 34.5 25.5 34.5 20.5ZM25.5 24.5H20V16.5H25.5C27.7 16.5 29.5 18.3 29.5 20.5C29.5 22.7 27.7 24.5 25.5 24.5Z" fill="white"/>
+                                </svg>
+                                Pagar con Mercado Pago
+                            </template>
                         </button>
-                        <p v-if="!paymentData.payment.link" class="text-center text-xs text-rose-500 mt-2">
-                            El enlace de pago no está disponible. Contacta al administrador.
+
+                        <p v-if="preferenceError" class="text-center text-xs text-rose-500 mt-3">
+                            {{ preferenceError }}
                         </p>
                     </div>
                 </div>
@@ -135,7 +184,7 @@
                     </div>
                     <div class="flex items-center gap-1.5">
                         <svg class="w-4 h-4 text-emerald-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>
-                        <span>Datos protegidos</span>
+                        <span>No almacenamos datos de pago</span>
                     </div>
                 </div>
             </template>
@@ -162,6 +211,8 @@ const loading = ref(true);
 const error = ref('');
 const alreadyPaid = ref(false);
 const paymentData = ref(null);
+const creatingPreference = ref(false);
+const preferenceError = ref('');
 
 const societyTypeLabel = computed(() => {
     if (!paymentData.value) return '';
@@ -216,9 +267,36 @@ async function loadPaymentData() {
     }
 }
 
-function redirectToPayment() {
-    if (!paymentData.value?.payment?.link) return;
-    window.location.href = paymentData.value.payment.link;
+async function handlePayment() {
+    const submissionId = getSubmissionId();
+    if (!submissionId || creatingPreference.value) return;
+
+    creatingPreference.value = true;
+    preferenceError.value = '';
+
+    try {
+        const res = await fetch(`/api/payment/${submissionId}/preference`, {
+            method: 'POST',
+            headers: apiHeaders(),
+        });
+
+        const data = await res.json();
+
+        if (!res.ok) {
+            preferenceError.value = data.error || 'Error al crear la sesión de pago. Inténtalo de nuevo.';
+            return;
+        }
+
+        if (data.init_point) {
+            window.location.href = data.init_point;
+        } else {
+            preferenceError.value = 'No se recibió el enlace de pago. Contacta al administrador.';
+        }
+    } catch {
+        preferenceError.value = 'Error de conexión al procesar el pago. Inténtalo de nuevo.';
+    } finally {
+        creatingPreference.value = false;
+    }
 }
 
 onMounted(loadPaymentData);

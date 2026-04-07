@@ -7,6 +7,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\MorphMany;
 
 class IntakeSubmission extends Model
 {
@@ -63,6 +64,23 @@ class IntakeSubmission extends Model
     public function scopeUnpaid(Builder $query): Builder
     {
         return $query->where('payment_status', 'pending');
+    }
+
+    public function payments(): MorphMany
+    {
+        return $this->morphMany(Payment::class, 'payable');
+    }
+
+    public function latestPayment()
+    {
+        return $this->morphOne(Payment::class, 'payable')->latestOfMany();
+    }
+
+    public function syncPaymentStatus(Payment $payment): void
+    {
+        if ($payment->status === 'approved' && $this->payment_status !== 'paid') {
+            $this->update(['payment_status' => 'paid']);
+        }
     }
 
     public function trackingLogs(): HasMany

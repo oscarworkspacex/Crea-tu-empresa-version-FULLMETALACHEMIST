@@ -12,7 +12,6 @@ class PaymentSettingsSeeder extends Seeder
         $defaults = [
             'payments_enabled' => '0',
             'payment_amount' => '8500',
-            'payment_link' => '',
             'payment_description' => 'Constitución de sociedad mercantil',
             'payment_currency' => 'MXN',
         ];

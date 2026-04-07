@@ -30,11 +30,6 @@ class AppSetting extends Model
         return (float) static::getValue('payment_amount', '0');
     }
 
-    public static function paymentLink(): string
-    {
-        return (string) static::getValue('payment_link', '');
-    }
-
     public static function paymentDescription(): string
     {
         return (string) static::getValue('payment_description', 'Constitución de sociedad mercantil');

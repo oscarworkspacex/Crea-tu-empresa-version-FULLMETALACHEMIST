@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\AppSetting;
+use App\Services\MercadoPagoService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
@@ -20,7 +21,6 @@ class PaymentSettingController extends Controller
         return response()->json([
             'payments_enabled' => AppSetting::paymentsEnabled(),
             'payment_amount' => AppSetting::paymentAmount(),
-            'payment_link' => AppSetting::paymentLink(),
             'payment_description' => AppSetting::paymentDescription(),
             'payment_currency' => AppSetting::paymentCurrency(),
         ]);
@@ -37,7 +37,6 @@ class PaymentSettingController extends Controller
         $validated = $request->validate([
             'payments_enabled' => ['sometimes', 'boolean'],
             'payment_amount' => ['sometimes', 'numeric', 'min:0'],
-            'payment_link' => ['sometimes', 'nullable', 'url:https', 'max:500'],
             'payment_description' => ['sometimes', 'string', 'max:255'],
             'payment_currency' => ['sometimes', 'string', 'in:MXN,USD'],
         ]);
@@ -50,6 +49,23 @@ class PaymentSettingController extends Controller
         return response()->json([
             'success' => true,
             'message' => 'Configuración de pagos actualizada.',
+        ]);
+    }
+
+    public function connectionStatus(Request $request, MercadoPagoService $mpService): JsonResponse
+    {
+        $user = $request->user();
+
+        if (! $user || ! $user->hasRole('admin')) {
+            abort(403);
+        }
+
+        $webhookUrl = rtrim(config('app.url'), '/') . '/api/webhooks/mercadopago';
+
+        return response()->json([
+            'connected' => $mpService->isConfigured(),
+            'webhook_url' => $webhookUrl,
+            'mode' => app()->environment('production') ? 'production' : 'sandbox',
         ]);
     }
 }

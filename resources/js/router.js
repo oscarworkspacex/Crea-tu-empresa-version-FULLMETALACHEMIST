@@ -6,6 +6,7 @@ import IntakeFormPage from './components/IntakeFormPage.vue';
 
 const AdminPanel = () => import('./components/AdminPanel.vue');
 const PaymentPage = () => import('./components/PaymentPage.vue');
+const PaymentResult = () => import('./components/PaymentResult.vue');
 const PrivacyNoticePage = () => import('./components/PrivacyNoticePage.vue');
 
 const DashboardLayout = () => import('./components/dashboard/DashboardLayout.vue');
@@ -22,6 +23,7 @@ const routes = [
     { path: '/aviso-de-privacidad', name: 'privacy', component: PrivacyNoticePage },
     { path: '/admin', name: 'admin', component: AdminPanel, meta: { requiresAuth: true, requiresRole: 'admin' } },
     { path: '/pago', name: 'pago', component: PaymentPage, meta: { requiresAuth: true } },
+    { path: '/pago/resultado', name: 'pago-resultado', component: PaymentResult, meta: { requiresAuth: true } },
 
     {
         path: '/mi-cuenta',
