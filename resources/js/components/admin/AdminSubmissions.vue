@@ -102,6 +102,7 @@
         :is-admin="userRole === 'admin'"
         @close="detailSubmissionId = null"
         @data-changed="onSubmissionDetailChanged"
+        @open-review="(id) => { detailSubmissionId = null; emit('open-review', id); }"
     />
 </template>
 
@@ -115,7 +116,7 @@ defineProps({
     userRole: { type: String, default: 'reviewer' },
 });
 
-const emit = defineEmits(['data-changed']);
+const emit = defineEmits(['data-changed', 'open-review']);
 
 const submissionsLoading = ref(false);
 const submissionsList = ref([]);

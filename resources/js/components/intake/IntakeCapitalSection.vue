@@ -20,7 +20,7 @@
         <div class="mt-4 grid md:grid-cols-2 gap-4">
             <div>
                 <label class="text-sm text-slate-600">Capital social total (MXN)</label>
-                <input v-model.number="form.capitalTotal" type="number" min="0" class="input-base mt-1" placeholder="$ 0.00">
+                <input v-model.number="form.capitalTotal" type="number" min="0" class="input-base mt-1" :class="{ 'bg-slate-50 text-slate-700 cursor-default': isReadonly }" :disabled="isReadonly" placeholder="$ 0.00">
             </div>
         </div>
 
@@ -39,23 +39,23 @@
                         <th class="text-left p-2">Valor por acción (MXN)</th>
                         <th class="text-left p-2">Valor total (MXN)</th>
                         <th class="text-left p-2">Porcentaje de participación</th>
-                        <th class="text-left p-2"></th>
+                        <th v-if="!isReadonly" class="text-left p-2"></th>
                     </tr>
                 </thead>
                 <tbody>
                     <tr v-for="(row, idx) in capitalRows" :key="idx" class="border-b border-slate-100">
                         <td class="p-2 align-top min-w-[14rem] md:min-w-[18rem]">
-                            <input v-model="row.nombre" type="text" class="input-base w-full min-w-0" placeholder="Nombre completo">
+                            <input v-model="row.nombre" type="text" class="input-base w-full min-w-0" :class="{ 'bg-slate-50 text-slate-700 cursor-default': isReadonly }" :disabled="isReadonly" placeholder="Nombre completo">
                         </td>
                         <td class="p-2 align-top">
-                            <select v-if="socios[idx]" v-model="socios[idx].tipo" class="input-base w-full min-w-[12rem] sm:w-56">
+                            <select v-if="socios[idx]" v-model="socios[idx].tipo" class="input-base w-full min-w-[12rem] sm:w-56" :class="{ 'bg-slate-50 text-slate-700 cursor-default': isReadonly }" :disabled="isReadonly">
                                 <option value="pf_mex">Persona física mexicana</option>
                                 <option value="pf_ext">Persona física extranjera</option>
                                 <option value="pm_mex">Persona moral mexicana</option>
                                 <option value="pm_ext">Persona moral extranjera</option>
                             </select>
                         </td>
-                        <td class="p-2"><input v-model.number="row.partes" type="number" min="0" class="input-base"></td>
+                        <td class="p-2"><input v-model.number="row.partes" type="number" min="0" class="input-base" :class="{ 'bg-slate-50 text-slate-700 cursor-default': isReadonly }" :disabled="isReadonly"></td>
                         <td class="p-2">
                             <input
                                 v-if="idx === 0"
@@ -63,6 +63,8 @@
                                 type="number"
                                 min="0"
                                 class="input-base"
+                                :class="{ 'bg-slate-50 text-slate-700 cursor-default': isReadonly }"
+                                :disabled="isReadonly"
                             >
                             <input
                                 v-else
@@ -78,7 +80,7 @@
                         </td>
                         <td class="p-2 font-medium">${{ rowTotalCapital(row).toLocaleString('es-MX') }}</td>
                         <td class="p-2 font-medium">{{ rowSharePercent(row) }}%</td>
-                        <td class="p-2">
+                        <td v-if="!isReadonly" class="p-2">
                             <button type="button" class="text-rose-600 hover:underline disabled:opacity-40 disabled:cursor-not-allowed disabled:no-underline" @click="$emit('remove-socio', idx)" :disabled="capitalRows.length <= minimumSociosCount">Quitar</button>
                         </td>
                     </tr>
@@ -96,26 +98,26 @@
                         <th class="text-left p-2">Partes sociales</th>
                         <th class="text-left p-2">Valor de las partes sociales (MXN)</th>
                         <th class="text-left p-2">Porcentaje de participación</th>
-                        <th class="text-left p-2"></th>
+                        <th v-if="!isReadonly" class="text-left p-2"></th>
                     </tr>
                 </thead>
                 <tbody>
                     <tr v-for="(row, idx) in capitalRows" :key="idx" class="border-b border-slate-100">
                         <td class="p-2 align-top min-w-[14rem] md:min-w-[18rem]">
-                            <input v-model="row.nombre" type="text" class="input-base w-full min-w-0" placeholder="Nombre completo">
+                            <input v-model="row.nombre" type="text" class="input-base w-full min-w-0" :class="{ 'bg-slate-50 text-slate-700 cursor-default': isReadonly }" :disabled="isReadonly" placeholder="Nombre completo">
                         </td>
                         <td class="p-2 align-top">
-                            <select v-if="socios[idx]" v-model="socios[idx].tipo" class="input-base w-full min-w-[12rem] sm:w-56">
+                            <select v-if="socios[idx]" v-model="socios[idx].tipo" class="input-base w-full min-w-[12rem] sm:w-56" :class="{ 'bg-slate-50 text-slate-700 cursor-default': isReadonly }" :disabled="isReadonly">
                                 <option value="pf_mex">Persona física mexicana</option>
                                 <option value="pf_ext">Persona física extranjera</option>
                                 <option value="pm_mex">Persona moral mexicana</option>
                                 <option value="pm_ext">Persona moral extranjera</option>
                             </select>
                         </td>
-                        <td class="p-2"><input v-model.number="row.partes" type="number" min="0" class="input-base"></td>
-                        <td class="p-2"><input v-model.number="row.valor" type="number" min="0" class="input-base"></td>
+                        <td class="p-2"><input v-model.number="row.partes" type="number" min="0" class="input-base" :class="{ 'bg-slate-50 text-slate-700 cursor-default': isReadonly }" :disabled="isReadonly"></td>
+                        <td class="p-2"><input v-model.number="row.valor" type="number" min="0" class="input-base" :class="{ 'bg-slate-50 text-slate-700 cursor-default': isReadonly }" :disabled="isReadonly"></td>
                         <td class="p-2 font-medium">{{ rowSocialPartsPercent(row) }}%</td>
-                        <td class="p-2">
+                        <td v-if="!isReadonly" class="p-2">
                             <button type="button" class="text-rose-600 hover:underline disabled:opacity-40 disabled:cursor-not-allowed disabled:no-underline" @click="$emit('remove-socio', idx)" :disabled="capitalRows.length <= minimumSociosCount">Quitar</button>
                         </td>
                     </tr>
@@ -132,31 +134,31 @@
                         <th class="text-left p-2">Nacionalidad</th>
                         <th class="text-left p-2">Aportación (MXN)</th>
                         <th class="text-left p-2">Tipo de aportación</th>
-                        <th class="text-left p-2"></th>
+                        <th v-if="!isReadonly" class="text-left p-2"></th>
                     </tr>
                 </thead>
                 <tbody>
                     <tr v-for="(row, idx) in capitalRows" :key="idx" class="border-b border-slate-100">
                         <td class="p-2 align-top min-w-[14rem] md:min-w-[18rem]">
-                            <input v-model="row.nombre" type="text" class="input-base w-full min-w-0" placeholder="Nombre completo">
+                            <input v-model="row.nombre" type="text" class="input-base w-full min-w-0" :class="{ 'bg-slate-50 text-slate-700 cursor-default': isReadonly }" :disabled="isReadonly" placeholder="Nombre completo">
                         </td>
                         <td class="p-2 align-top">
-                            <select v-if="socios[idx]" v-model="socios[idx].tipo" class="input-base w-full min-w-[12rem] sm:w-56">
+                            <select v-if="socios[idx]" v-model="socios[idx].tipo" class="input-base w-full min-w-[12rem] sm:w-56" :class="{ 'bg-slate-50 text-slate-700 cursor-default': isReadonly }" :disabled="isReadonly">
                                 <option value="pf_mex">Persona física mexicana</option>
                                 <option value="pf_ext">Persona física extranjera</option>
                                 <option value="pm_mex">Persona moral mexicana</option>
                                 <option value="pm_ext">Persona moral extranjera</option>
                             </select>
                         </td>
-                        <td class="p-2"><input v-model.number="row.valor" type="number" min="0" class="input-base"></td>
+                        <td class="p-2"><input v-model.number="row.valor" type="number" min="0" class="input-base" :class="{ 'bg-slate-50 text-slate-700 cursor-default': isReadonly }" :disabled="isReadonly"></td>
                         <td class="p-2">
-                            <select v-model="row.tipoAportacion" class="input-base">
+                            <select v-model="row.tipoAportacion" class="input-base" :class="{ 'bg-slate-50 text-slate-700 cursor-default': isReadonly }" :disabled="isReadonly">
                                 <option value="efectivo">Efectivo</option>
                                 <option value="bienes">Bienes</option>
                                 <option value="servicios">Servicios</option>
                             </select>
                         </td>
-                        <td class="p-2">
+                        <td v-if="!isReadonly" class="p-2">
                             <button type="button" class="text-rose-600 hover:underline disabled:opacity-40 disabled:cursor-not-allowed disabled:no-underline" @click="$emit('remove-socio', idx)" :disabled="capitalRows.length <= minimumSociosCount">Quitar</button>
                         </td>
                     </tr>
@@ -174,26 +176,26 @@
                         <th class="text-left p-2">Número de partes sociales</th>
                         <th class="text-left p-2">Valor (MXN)</th>
                         <th class="text-left p-2">Porcentaje</th>
-                        <th class="text-left p-2"></th>
+                        <th v-if="!isReadonly" class="text-left p-2"></th>
                     </tr>
                 </thead>
                 <tbody>
                     <tr v-for="(row, idx) in capitalRows" :key="idx" class="border-b border-slate-100">
                         <td class="p-2 align-top min-w-[14rem] md:min-w-[18rem]">
-                            <input v-model="row.nombre" type="text" class="input-base w-full min-w-0" placeholder="Nombre completo">
+                            <input v-model="row.nombre" type="text" class="input-base w-full min-w-0" :class="{ 'bg-slate-50 text-slate-700 cursor-default': isReadonly }" :disabled="isReadonly" placeholder="Nombre completo">
                         </td>
                         <td class="p-2 align-top">
-                            <select v-if="socios[idx]" v-model="socios[idx].tipo" class="input-base w-full min-w-[12rem] sm:w-56">
+                            <select v-if="socios[idx]" v-model="socios[idx].tipo" class="input-base w-full min-w-[12rem] sm:w-56" :class="{ 'bg-slate-50 text-slate-700 cursor-default': isReadonly }" :disabled="isReadonly">
                                 <option value="pf_mex">Persona física mexicana</option>
                                 <option value="pf_ext">Persona física extranjera</option>
                                 <option value="pm_mex">Persona moral mexicana</option>
                                 <option value="pm_ext">Persona moral extranjera</option>
                             </select>
                         </td>
-                        <td class="p-2"><input v-model.number="row.partes" type="number" min="0" class="input-base"></td>
-                        <td class="p-2"><input v-model.number="row.valor" type="number" min="0" class="input-base"></td>
+                        <td class="p-2"><input v-model.number="row.partes" type="number" min="0" class="input-base" :class="{ 'bg-slate-50 text-slate-700 cursor-default': isReadonly }" :disabled="isReadonly"></td>
+                        <td class="p-2"><input v-model.number="row.valor" type="number" min="0" class="input-base" :class="{ 'bg-slate-50 text-slate-700 cursor-default': isReadonly }" :disabled="isReadonly"></td>
                         <td class="p-2 font-medium">{{ rowPercent(row.valor) }}%</td>
-                        <td class="p-2">
+                        <td v-if="!isReadonly" class="p-2">
                             <button type="button" class="text-rose-600 hover:underline disabled:opacity-40 disabled:cursor-not-allowed disabled:no-underline" @click="$emit('remove-socio', idx)" :disabled="capitalRows.length <= minimumSociosCount">Quitar</button>
                         </td>
                     </tr>
@@ -201,14 +203,16 @@
             </table>
         </div>
 
-        <button type="button" @click="$emit('add-socio')" class="mt-4 px-4 py-2 rounded-lg border border-slate-300 hover:bg-slate-50 text-sm">
+        <button v-if="!isReadonly" type="button" @click="$emit('add-socio')" class="mt-4 px-4 py-2 rounded-lg border border-slate-300 hover:bg-slate-50 text-sm">
             + Agregar {{ usesAcTable ? 'asociado' : partnerLabel.toLowerCase() }}
         </button>
     </div>
 </template>
 
 <script setup>
-import { computed, ref, watch } from 'vue';
+import { computed, inject, ref, watch } from 'vue';
+
+const isReadonly = inject('intakeReadonly', false);
 
 const props = defineProps({
     form: { type: Object, required: true },

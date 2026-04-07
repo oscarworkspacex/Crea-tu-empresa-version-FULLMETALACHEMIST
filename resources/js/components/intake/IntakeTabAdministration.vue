@@ -3,15 +3,15 @@
         <div class="rounded-2xl bg-white border border-slate-200 p-6 shadow-sm">
             <h3 class="font-bold text-slate-900">8. Administración de la empresa</h3>
             <div class="mt-4 flex flex-wrap gap-6">
-                <label class="inline-flex items-center gap-2"><input v-model="form.adminTipo" value="unico" type="radio"> {{ singleAdminRoleLabel }}</label>
-                <label class="inline-flex items-center gap-2"><input v-model="form.adminTipo" value="consejo" type="radio"> {{ boardRoleLabel }}</label>
+                <label class="inline-flex items-center gap-2"><input v-model="form.adminTipo" value="unico" type="radio" :disabled="isReadonly"> {{ singleAdminRoleLabel }}</label>
+                <label class="inline-flex items-center gap-2"><input v-model="form.adminTipo" value="consejo" type="radio" :disabled="isReadonly"> {{ boardRoleLabel }}</label>
             </div>
 
             <div v-if="form.adminTipo === 'unico'" class="mt-4 space-y-3">
-                <input v-model="form.adminUnicoNombre" type="text" class="input-base max-w-lg" :placeholder="singleAdminNamePlaceholder">
+                <input v-model="form.adminUnicoNombre" type="text" class="input-base max-w-lg" :class="{ 'bg-slate-50 text-slate-700 cursor-default': isReadonly }" :disabled="isReadonly" :placeholder="singleAdminNamePlaceholder">
                 <p class="text-sm font-medium text-slate-700">Poderes:</p>
                 <div class="grid md:grid-cols-2 gap-2 text-sm">
-                    <label v-for="p in powers" :key="p" class="inline-flex items-center gap-2"><input type="checkbox" :value="p" v-model="form.adminPoderes"> {{ p }}</label>
+                    <label v-for="p in powers" :key="p" class="inline-flex items-center gap-2"><input type="checkbox" :value="p" v-model="form.adminPoderes" :disabled="isReadonly"> {{ p }}</label>
                 </div>
             </div>
 
@@ -31,21 +31,21 @@
         <div class="rounded-2xl bg-white border border-slate-200 p-6 shadow-sm">
             <h3 class="font-bold text-slate-900">9. Representantes legales adicionales</h3>
             <div class="mt-4 flex gap-6">
-                <label class="inline-flex items-center gap-2"><input v-model="form.tieneApoderados" :value="true" type="radio"> Sí</label>
-                <label class="inline-flex items-center gap-2"><input v-model="form.tieneApoderados" :value="false" type="radio"> No</label>
+                <label class="inline-flex items-center gap-2"><input v-model="form.tieneApoderados" :value="true" type="radio" :disabled="isReadonly"> Sí</label>
+                <label class="inline-flex items-center gap-2"><input v-model="form.tieneApoderados" :value="false" type="radio" :disabled="isReadonly"> No</label>
             </div>
 
             <div v-if="form.tieneApoderados" class="mt-4 space-y-4">
                 <div v-for="(rep, idx) in representantes" :key="idx" class="rounded-lg border border-slate-200 p-4">
                     <div class="flex justify-between items-center gap-4">
-                        <input v-model="rep.nombre" type="text" class="input-base max-w-md" placeholder="Nombre del apoderado">
-                        <button type="button" class="text-rose-600 text-sm hover:underline" @click="$emit('remove-representante', idx)" :disabled="representantes.length === 1">Quitar</button>
+                        <input v-model="rep.nombre" type="text" class="input-base max-w-md" :class="{ 'bg-slate-50 text-slate-700 cursor-default': isReadonly }" :disabled="isReadonly" placeholder="Nombre del apoderado">
+                        <button v-if="!isReadonly" type="button" class="text-rose-600 text-sm hover:underline" @click="$emit('remove-representante', idx)" :disabled="representantes.length === 1">Quitar</button>
                     </div>
                     <div class="mt-3 grid md:grid-cols-2 gap-2 text-sm">
-                        <label v-for="p in powers" :key="p + idx" class="inline-flex items-center gap-2"><input type="checkbox" :value="p" v-model="rep.poderes"> {{ p }}</label>
+                        <label v-for="p in powers" :key="p + idx" class="inline-flex items-center gap-2"><input type="checkbox" :value="p" v-model="rep.poderes" :disabled="isReadonly"> {{ p }}</label>
                     </div>
                 </div>
-                <button type="button" @click="$emit('add-representante')" class="px-4 py-2 rounded-lg border border-slate-300 hover:bg-slate-50 text-sm">+ Agregar apoderado</button>
+                <button v-if="!isReadonly" type="button" @click="$emit('add-representante')" class="px-4 py-2 rounded-lg border border-slate-300 hover:bg-slate-50 text-sm">+ Agregar apoderado</button>
 
                 <!-- Limitación de poderes (global) -->
                 <div class="mt-6 pt-6 border-t border-slate-200">
@@ -53,18 +53,18 @@
                     <p class="mt-1 text-xs text-slate-500">Esta limitación aplica a todos los apoderados registrados.</p>
 
                     <div class="mt-4 space-y-3">
-                        <label class="flex items-start gap-3 rounded-lg border border-slate-200 p-3 cursor-pointer transition-colors hover:bg-slate-50" :class="{ 'border-blue-300 bg-blue-50/40': form.limitacionPoderes === 'limite_10000' }">
-                            <input v-model="form.limitacionPoderes" value="limite_10000" type="radio" class="mt-0.5">
+                        <label class="flex items-start gap-3 rounded-lg border border-slate-200 p-3 transition-colors" :class="[form.limitacionPoderes === 'limite_10000' ? 'border-blue-300 bg-blue-50/40' : '', isReadonly ? 'cursor-default' : 'cursor-pointer hover:bg-slate-50']">
+                            <input v-model="form.limitacionPoderes" value="limite_10000" type="radio" class="mt-0.5" :disabled="isReadonly">
                             <span class="text-sm text-slate-700">Los apoderados no podrán celebrar contratos o convenios en representación de la sociedad cuyo monto exceda de <strong>$10,000.00 MXN</strong>.</span>
                         </label>
 
-                        <label class="flex items-start gap-3 rounded-lg border border-slate-200 p-3 cursor-pointer transition-colors hover:bg-slate-50" :class="{ 'border-blue-300 bg-blue-50/40': form.limitacionPoderes === 'limite_20000' }">
-                            <input v-model="form.limitacionPoderes" value="limite_20000" type="radio" class="mt-0.5">
+                        <label class="flex items-start gap-3 rounded-lg border border-slate-200 p-3 transition-colors" :class="[form.limitacionPoderes === 'limite_20000' ? 'border-blue-300 bg-blue-50/40' : '', isReadonly ? 'cursor-default' : 'cursor-pointer hover:bg-slate-50']">
+                            <input v-model="form.limitacionPoderes" value="limite_20000" type="radio" class="mt-0.5" :disabled="isReadonly">
                             <span class="text-sm text-slate-700">Los apoderados no podrán celebrar contratos o convenios en representación de la sociedad cuyo monto exceda de <strong>$20,000.00 MXN</strong>.</span>
                         </label>
 
-                        <label class="flex items-start gap-3 rounded-lg border border-slate-200 p-3 cursor-pointer transition-colors hover:bg-slate-50" :class="{ 'border-blue-300 bg-blue-50/40': form.limitacionPoderes === 'sin_limitaciones' }">
-                            <input v-model="form.limitacionPoderes" value="sin_limitaciones" type="radio" class="mt-0.5">
+                        <label class="flex items-start gap-3 rounded-lg border border-slate-200 p-3 transition-colors" :class="[form.limitacionPoderes === 'sin_limitaciones' ? 'border-blue-300 bg-blue-50/40' : '', isReadonly ? 'cursor-default' : 'cursor-pointer hover:bg-slate-50']">
+                            <input v-model="form.limitacionPoderes" value="sin_limitaciones" type="radio" class="mt-0.5" :disabled="isReadonly">
                             <span class="text-sm text-slate-700">Sin limitaciones</span>
                         </label>
                     </div>
@@ -90,9 +90,11 @@
 </template>
 
 <script setup>
-import { computed } from 'vue';
+import { computed, inject } from 'vue';
 import { powers } from '../../constants/intakeOptions';
 import DynamicMemberList from './DynamicMemberList.vue';
+
+const isReadonly = inject('intakeReadonly', false);
 
 const props = defineProps({
     form: { type: Object, required: true },

@@ -15,6 +15,8 @@
                     autocomplete="off"
                     placeholder="Ej. Mi negocio CDMX"
                     class="input-base w-full max-w-xl mt-4"
+                    :class="{ 'bg-slate-50 text-slate-700 cursor-default': isReadonly }"
+                    :disabled="isReadonly"
                 >
             </div>
             <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-start">
@@ -38,13 +40,13 @@
                         <p class="mt-2">El tiempo de respuesta puede variar de una semana a un mes.</p>
                     </div>
                     <div class="space-y-3 pt-1">
-                        <input v-model="form.nombre1" type="text" placeholder="Nombre opción 1" class="input-base w-full">
-                        <input v-model="form.nombre2" type="text" placeholder="Nombre opción 2" class="input-base w-full">
-                        <input v-model="form.nombre3" type="text" placeholder="Nombre opción 3" class="input-base w-full">
+                        <input v-model="form.nombre1" type="text" placeholder="Nombre opción 1" class="input-base w-full" :class="{ 'bg-slate-50 text-slate-700 cursor-default': isReadonly }" :disabled="isReadonly">
+                        <input v-model="form.nombre2" type="text" placeholder="Nombre opción 2" class="input-base w-full" :class="{ 'bg-slate-50 text-slate-700 cursor-default': isReadonly }" :disabled="isReadonly">
+                        <input v-model="form.nombre3" type="text" placeholder="Nombre opción 3" class="input-base w-full" :class="{ 'bg-slate-50 text-slate-700 cursor-default': isReadonly }" :disabled="isReadonly">
                     </div>
                 </div>
 
-                <div class="lg:col-span-4">
+                <div v-if="!isReadonly" class="lg:col-span-4">
                     <div class="rounded-xl border border-slate-200 bg-slate-50 p-4">
                         <p class="text-sm font-semibold text-slate-900">¿No tienes nombre aún?</p>
                         <p class="text-xs text-slate-500 mt-1.5 leading-relaxed">Selecciona el giro de tu empresa y te brindamos algunas sugerencias.</p>
@@ -84,11 +86,14 @@
             <h3 class="font-bold text-slate-900">2. Tipo de sociedad</h3>
             <p class="text-sm text-slate-500 mt-1">Selecciona el tipo de empresa. El término legal se ajusta automáticamente.</p>
             <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-3 mt-4">
-                <label v-for="op in societyOptions" :key="op.value" class="rounded-xl border p-3 cursor-pointer transition"
-                    :class="form.tipoSociedad === op.value ? 'border-blue-900 bg-blue-50' : 'border-slate-200 hover:border-slate-300'">
+                <label v-for="op in societyOptions" :key="op.value" class="rounded-xl border p-3 transition"
+                    :class="[
+                        form.tipoSociedad === op.value ? 'border-blue-900 bg-blue-50' : 'border-slate-200 hover:border-slate-300',
+                        isReadonly ? 'cursor-default' : 'cursor-pointer',
+                    ]">
                     <div class="flex items-start justify-between gap-2">
                         <div class="flex items-start gap-2">
-                            <input v-model="form.tipoSociedad" :value="op.value" type="radio" class="mt-1">
+                            <input v-model="form.tipoSociedad" :value="op.value" type="radio" class="mt-1" :disabled="isReadonly">
                             <span class="font-medium text-slate-800">{{ op.label }}</span>
                         </div>
                         <button
@@ -125,7 +130,7 @@
                 <p>Ciudad o entidad federativa donde se establece legalmente la empresa.</p>
             </div>
             <div class="mt-4">
-                <select v-model="form.domicilio" class="input-base">
+                <select v-model="form.domicilio" class="input-base" :class="{ 'bg-slate-50 text-slate-700 cursor-default': isReadonly }" :disabled="isReadonly">
                     <option disabled value="">Selecciona una ubicación</option>
                     <option>Ciudad de México</option>
                     <option>Naucalpan de Juárez, Estado de México</option>
@@ -152,24 +157,26 @@
                 <p>Se recomienda que sea indefinida, a fin de que la empresa no tenga un plazo de término y pueda operar de manera continua.</p>
             </div>
             <div class="mt-4 flex flex-wrap gap-6">
-                <label class="inline-flex items-center gap-2"><input v-model="form.duracion" value="indefinida" type="radio"> Duración indefinida</label>
-                <label class="inline-flex items-center gap-2"><input v-model="form.duracion" value="determinada" type="radio"> Duración determinada</label>
+                <label class="inline-flex items-center gap-2"><input v-model="form.duracion" value="indefinida" type="radio" :disabled="isReadonly"> Duración indefinida</label>
+                <label class="inline-flex items-center gap-2"><input v-model="form.duracion" value="determinada" type="radio" :disabled="isReadonly"> Duración determinada</label>
             </div>
             <div v-if="form.duracion === 'determinada'" class="mt-4 max-w-xs">
-                <input v-model.number="form.aniosDuracion" type="number" min="1" placeholder="Número de años" class="input-base">
+                <input v-model.number="form.aniosDuracion" type="number" min="1" placeholder="Número de años" class="input-base" :class="{ 'bg-slate-50 text-slate-700 cursor-default': isReadonly }" :disabled="isReadonly">
             </div>
         </div>
     </div>
 </template>
 
 <script setup>
-import { computed, reactive, ref } from 'vue';
+import { computed, inject, reactive, ref } from 'vue';
 import { businessSectors, societyOptions } from '../../constants/intakeOptions';
 
 const props = defineProps({
     form: { type: Object, required: true },
     generators: { type: Object, required: true },
 });
+
+const isReadonly = inject('intakeReadonly', false);
 
 const showNameHelp = ref(false);
 const showDomicilioHelp = ref(false);

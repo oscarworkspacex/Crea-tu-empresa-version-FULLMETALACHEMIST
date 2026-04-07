@@ -24,6 +24,13 @@
                         <p class="text-sm text-slate-500">ID: #{{ detail.id }}</p>
                     </div>
                     <button
+                        type="button"
+                        class="shrink-0 px-4 py-2 rounded-xl text-sm font-semibold border border-blue-200 bg-blue-50 text-blue-700 hover:bg-blue-100 transition-colors"
+                        @click="openFullReview"
+                    >
+                        Ver formulario completo
+                    </button>
+                    <button
                         v-if="isAdmin"
                         type="button"
                         class="shrink-0 px-4 py-2 rounded-xl text-sm font-semibold border border-rose-200 bg-rose-50 text-rose-700 hover:bg-rose-100 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
@@ -188,7 +195,7 @@ const props = defineProps({
     isAdmin: { type: Boolean, default: false },
 });
 
-const emit = defineEmits(['close', 'data-changed']);
+const emit = defineEmits(['close', 'data-changed', 'open-review']);
 
 const detail = ref(null);
 const loading = ref(false);
@@ -233,6 +240,13 @@ watch(
 
 function close() {
     emit('close');
+}
+
+function openFullReview() {
+    if (detail.value) {
+        emit('open-review', detail.value.id);
+        close();
+    }
 }
 
 async function updateField(field, value) {

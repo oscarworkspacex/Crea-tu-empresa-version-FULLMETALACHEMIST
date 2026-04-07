@@ -116,6 +116,21 @@ export function useIntakeForm() {
         comisarios.value.splice(idx, 1);
     }
 
+    function hydrateFromData(data) {
+        if (!data) return;
+        const formKeys = Object.keys(form);
+        formKeys.forEach((key) => {
+            if (data[key] !== undefined) {
+                form[key] = data[key];
+            }
+        });
+        if (Array.isArray(data.capitalRows)) capitalRows.value = data.capitalRows;
+        if (Array.isArray(data.socios)) socios.value = data.socios;
+        if (Array.isArray(data.representantes)) representantes.value = data.representantes;
+        if (Array.isArray(data.consejoIntegrantes)) consejoIntegrantes.value = data.consejoIntegrantes;
+        if (Array.isArray(data.comisarios)) comisarios.value = data.comisarios;
+    }
+
     return {
         form,
         capitalRows,
@@ -140,5 +155,6 @@ export function useIntakeForm() {
         removeConsejoIntegrante,
         addComisario,
         removeComisario,
+        hydrateFromData,
     };
 }

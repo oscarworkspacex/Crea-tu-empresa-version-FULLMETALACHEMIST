@@ -19,7 +19,9 @@
                         v-model="member.cargo"
                         type="text"
                         class="input-base w-full"
+                        :class="{ 'bg-slate-50 text-slate-700 cursor-default': isReadonly }"
                         :placeholder="cargoPlaceholder"
+                        :disabled="isReadonly"
                     >
                 </div>
                 <div>
@@ -28,11 +30,14 @@
                         v-model="member.nombre"
                         type="text"
                         class="input-base w-full"
+                        :class="{ 'bg-slate-50 text-slate-700 cursor-default': isReadonly }"
                         :placeholder="nombrePlaceholder"
+                        :disabled="isReadonly"
                     >
                 </div>
             </div>
             <button
+                v-if="!isReadonly"
                 type="button"
                 class="text-rose-600 text-sm hover:underline mt-7 flex-shrink-0"
                 :disabled="members.length <= minItems"
@@ -42,6 +47,7 @@
         </div>
 
         <button
+            v-if="!isReadonly"
             type="button"
             class="px-4 py-2 rounded-lg border border-slate-300 hover:bg-slate-50 text-sm"
             @click="$emit('add')"
@@ -50,6 +56,8 @@
 </template>
 
 <script setup>
+import { inject } from 'vue';
+
 defineProps({
     members: { type: Array, required: true },
     addLabel: { type: String, default: '+ Agregar integrante' },
@@ -60,4 +68,6 @@ defineProps({
 });
 
 defineEmits(['add', 'remove']);
+
+const isReadonly = inject('intakeReadonly', false);
 </script>
