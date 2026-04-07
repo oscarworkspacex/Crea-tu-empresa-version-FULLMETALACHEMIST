@@ -91,6 +91,7 @@ async function attemptLogin() {
     const response = await fetch('/auth/admin/login', {
         method: 'POST',
         headers: apiHeaders(),
+        credentials: 'include',
         body: JSON.stringify(form.value),
     });
 
@@ -98,6 +99,10 @@ async function attemptLogin() {
     const data = isJson ? await response.json() : null;
 
     return { response, data };
+}
+
+function isRateLimitError(data) {
+    return data?.errors?.email?.[0]?.toLowerCase().includes('demasiados intentos');
 }
 
 async function handleLogin() {
@@ -109,7 +114,8 @@ async function handleLogin() {
 
         let { response, data } = await attemptLogin();
 
-        if (response.status === 419) {
+        if (!response.ok && !isRateLimitError(data)) {
+            await new Promise(r => setTimeout(r, 150));
             await refreshCsrfToken();
             ({ response, data } = await attemptLogin());
         }

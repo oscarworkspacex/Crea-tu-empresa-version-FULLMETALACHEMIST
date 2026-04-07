@@ -107,6 +107,22 @@ class PaymentController extends Controller
             $result = $mpService->createPreference($payment);
 
             return response()->json($result);
+        } catch (\MercadoPago\Exceptions\MPApiException $e) {
+            $apiResponse = $e->getApiResponse();
+            $content = json_decode($apiResponse->getContent(), true);
+
+            Log::error('MercadoPago: API error creating preference', [
+                'submission_id' => $submission->id,
+                'user_id' => $user->id,
+                'status_code' => $e->getStatusCode(),
+                'api_message' => $content['message'] ?? $e->getMessage(),
+                'api_error' => $content['error'] ?? null,
+                'api_cause' => $content['cause'] ?? null,
+            ]);
+
+            return response()->json([
+                'error' => 'No se pudo crear la sesión de pago. Inténtalo de nuevo.',
+            ], 500);
         } catch (\Throwable $e) {
             Log::error('MercadoPago: error creating preference', [
                 'submission_id' => $submission->id,

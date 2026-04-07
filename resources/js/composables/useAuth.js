@@ -8,6 +8,7 @@ export async function refreshCsrfToken() {
     try {
         const res = await fetch('/api/csrf-token', {
             headers: { Accept: 'application/json' },
+            credentials: 'include',
         });
         if (res.ok) {
             const { token } = await res.json();
@@ -33,6 +34,7 @@ export async function performLogout() {
         await fetch('/auth/admin/logout', {
             method: 'POST',
             headers: apiHeaders(),
+            credentials: 'include',
             body: JSON.stringify({}),
         });
     } catch { /* redirect regardless */ }

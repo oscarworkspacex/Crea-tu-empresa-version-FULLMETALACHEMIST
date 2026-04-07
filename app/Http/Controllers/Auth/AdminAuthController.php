@@ -16,7 +16,7 @@ class AdminAuthController extends Controller
     {
         $throttleKey = 'admin-login:' . $request->ip();
 
-        if (RateLimiter::tooManyAttempts($throttleKey, 5)) {
+        if (RateLimiter::tooManyAttempts($throttleKey, 10)) {
             $seconds = RateLimiter::availableIn($throttleKey);
             throw ValidationException::withMessages([
                 'email' => ["Demasiados intentos. Intenta de nuevo en {$seconds} segundos."],

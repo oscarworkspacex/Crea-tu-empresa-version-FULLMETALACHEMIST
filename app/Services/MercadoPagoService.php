@@ -22,7 +22,10 @@ class MercadoPagoService
 
         $appUrl = rtrim(config('app.url'), '/');
 
-        $preference = $client->create([
+        $isPublic = $this->isPublicUrl($appUrl);
+        $resultUrl = $appUrl . '/pago/resultado?ref=' . $payment->external_reference;
+
+        $preferenceData = [
             'items' => [
                 [
                     'title' => $payment->description ?: 'Servicio Legal Flow',
@@ -31,17 +34,22 @@ class MercadoPagoService
                     'currency_id' => $payment->currency,
                 ],
             ],
-            'back_urls' => [
-                'success' => $appUrl . '/pago/resultado?ref=' . $payment->external_reference,
-                'failure' => $appUrl . '/pago/resultado?ref=' . $payment->external_reference,
-                'pending' => $appUrl . '/pago/resultado?ref=' . $payment->external_reference,
-            ],
-            'auto_return' => 'approved',
-            'notification_url' => $appUrl . '/api/webhooks/mercadopago',
             'external_reference' => $payment->external_reference,
             'statement_descriptor' => config('mercadopago.statement_descriptor', 'Legal Flow'),
-            'expires' => false,
-        ]);
+        ];
+
+        $preferenceData['back_urls'] = [
+            'success' => $resultUrl,
+            'failure' => $resultUrl,
+            'pending' => $resultUrl,
+        ];
+
+        if ($isPublic) {
+            $preferenceData['auto_return'] = 'approved';
+            $preferenceData['notification_url'] = $appUrl . '/api/webhooks/mercadopago';
+        }
+
+        $preference = $client->create($preferenceData);
 
         $payment->update([
             'mp_preference_id' => $preference->id,
@@ -143,5 +151,24 @@ class MercadoPagoService
     public function isConfigured(): bool
     {
         return ! empty(config('mercadopago.access_token'));
+    }
+
+    private function isPublicUrl(string $url): bool
+    {
+        $host = parse_url($url, PHP_URL_HOST);
+
+        if (! $host) {
+            return false;
+        }
+
+        $privatePatterns = ['localhost', '127.0.0.1', '0.0.0.0', '::1', '10.', '192.168.', '172.'];
+
+        foreach ($privatePatterns as $pattern) {
+            if (str_starts_with($host, $pattern)) {
+                return false;
+            }
+        }
+
+        return true;
     }
 }
