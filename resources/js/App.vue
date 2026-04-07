@@ -10,6 +10,13 @@
         v-else-if="isPaymentPage"
     />
 
+    <UserDashboardPage
+        v-else-if="isDashboardPage"
+        :current-user-name="currentUserName"
+        :current-user-email="currentUserEmail"
+        :google-auth-notice="googleAuthNotice"
+    />
+
     <MySubmissionPage
         v-else-if="isMySubmissionPage"
         :current-user-name="currentUserName"
@@ -41,9 +48,11 @@ import LandingPage from './components/LandingPage.vue';
 import MySubmissionPage from './components/MySubmissionPage.vue';
 import PaymentPage from './components/PaymentPage.vue';
 import PrivacyNoticePage from './components/PrivacyNoticePage.vue';
+import UserDashboardPage from './components/UserDashboardPage.vue';
 
 const isAdminPage = window.location.pathname === '/admin';
 const isPaymentPage = window.location.pathname === '/pago';
+const isDashboardPage = window.location.pathname === '/mi-cuenta';
 const isMySubmissionPage = window.location.pathname === '/mi-solicitud';
 const isPrivacyPage = window.location.pathname === '/aviso-de-privacidad';
 const isIntakePage = window.location.pathname === '/iniciar-sesion';

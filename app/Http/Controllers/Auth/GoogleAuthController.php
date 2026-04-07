@@ -103,7 +103,7 @@ class GoogleAuthController extends Controller
             $query['google_notice'] = 'registered';
         }
 
-        return redirect()->route('iniciar-sesion', $query);
+        return redirect()->route('mi-cuenta', $query);
     }
 
     private function isGoogleOAuthConfigured(): bool

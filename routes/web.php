@@ -12,6 +12,7 @@ use App\Http\Controllers\CompanySocialPurposeController;
 use App\Http\Controllers\IntakeSubmissionController;
 use App\Http\Controllers\MySubmissionController;
 use App\Http\Controllers\PaymentController;
+use App\Http\Controllers\UserProfileController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', function () {
@@ -25,6 +26,10 @@ Route::get('/aviso-de-privacidad', function () {
 Route::get('/iniciar-sesion', function () {
     return view('welcome');
 })->name('iniciar-sesion');
+
+Route::get('/mi-cuenta', function () {
+    return view('welcome');
+})->middleware(['web', 'auth'])->name('mi-cuenta');
 
 Route::get('/mi-solicitud', function () {
     return view('welcome');
@@ -61,6 +66,14 @@ Route::post('/api/intake/submissions', [IntakeSubmissionController::class, 'stor
 Route::get('/api/my-submission', [MySubmissionController::class, 'index'])
     ->middleware(['web', 'auth'])
     ->name('api.my-submission');
+
+Route::get('/api/user/profile', [UserProfileController::class, 'show'])
+    ->middleware(['web', 'auth'])
+    ->name('api.user.profile');
+
+Route::put('/api/user/billing', [UserProfileController::class, 'updateBilling'])
+    ->middleware(['web', 'auth', 'throttle:30,1'])
+    ->name('api.user.billing');
 
 Route::get('/api/payment-status', [PaymentController::class, 'status'])
     ->middleware(['web'])

@@ -12,10 +12,10 @@
                     </div>
                     <div class="flex items-center gap-3">
                         <a
-                            href="/"
+                            href="/mi-cuenta"
                             class="hidden md:inline-flex bg-slate-900 text-white px-6 py-2.5 rounded-full text-sm font-medium hover:bg-blue-900 transition-all duration-300 hover:shadow-lg hover:shadow-blue-900/20 transform hover:-translate-y-0.5"
                         >
-                            Volver al inicio
+                            Mi cuenta
                         </a>
                         <div
                             v-if="currentUserName"
