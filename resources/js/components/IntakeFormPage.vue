@@ -136,6 +136,14 @@
             </div>
         </section>
 
+        <SuccessModal
+            :visible="showSuccessModal"
+            title="¡Proceso completado!"
+            message="Tu solicitud ha sido enviada exitosamente. Serás redirigido a tus solicitudes."
+            button-text="Ir a mis solicitudes"
+            @close="onSuccessModalClose"
+        />
+
         <!-- ── Fixed bottom navigation bar ── -->
         <div class="fixed bottom-0 inset-x-0 z-40 bg-white/95 backdrop-blur-sm border-t border-slate-200 shadow-[0_-2px_10px_rgba(0,0,0,0.06)]">
             <div class="max-w-7xl mx-auto px-6 lg:px-8 py-3.5 flex items-center justify-between">
@@ -186,6 +194,7 @@ import IntakeTabActivity from './intake/IntakeTabActivity.vue';
 import IntakeTabAdministration from './intake/IntakeTabAdministration.vue';
 import IntakeTabCompanyInfo from './intake/IntakeTabCompanyInfo.vue';
 import IntakeTabSummary from './intake/IntakeTabSummary.vue';
+import SuccessModal from './SuccessModal.vue';
 
 const props = defineProps({
     googleAuthError: { type: String, default: '' },
@@ -206,6 +215,12 @@ const activeTab = ref(1);
 const submittingIntake = ref(false);
 const paymentsEnabled = ref(false);
 const stepperRef = ref(null);
+const showSuccessModal = ref(false);
+
+function onSuccessModalClose() {
+    showSuccessModal.value = false;
+    window.location.href = '/mi-cuenta/solicitudes';
+}
 
 async function checkPaymentStatus() {
     try {
@@ -284,7 +299,8 @@ async function submitIntakeDocuments() {
             return;
         }
 
-        alert(data.message || 'Formulario enviado correctamente. El equipo podrá revisarlo en el panel de administración.');
+        showSuccessModal.value = true;
+        setTimeout(() => { window.location.href = '/mi-cuenta/solicitudes'; }, 3000);
     } catch {
         alert('Error de red al enviar. Inténtalo de nuevo.');
     } finally {
