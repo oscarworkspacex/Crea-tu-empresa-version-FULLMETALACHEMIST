@@ -31,6 +31,13 @@
                         Ver formulario completo
                     </button>
                     <button
+                        type="button"
+                        class="shrink-0 px-4 py-2 rounded-xl text-sm font-semibold border border-amber-200 bg-amber-50 text-amber-700 hover:bg-amber-100 transition-colors"
+                        @click="showEmailModal = true"
+                    >
+                        Enviar por correo
+                    </button>
+                    <button
                         v-if="isAdmin"
                         type="button"
                         class="shrink-0 px-4 py-2 rounded-xl text-sm font-semibold border border-rose-200 bg-rose-50 text-rose-700 hover:bg-rose-100 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
@@ -180,12 +187,20 @@
                 </div>
             </div>
         </div>
+
+        <SendEmailModal
+            :visible="showEmailModal"
+            :submission-id="detail?.id ?? null"
+            @close="showEmailModal = false"
+            @sent="onEmailSent"
+        />
     </div>
 </template>
 
 <script setup>
 import { ref, watch } from 'vue';
 import { apiHeaders } from '../../composables/useAuth';
+import SendEmailModal from './SendEmailModal.vue';
 
 const props = defineProps({
     submissionId: {
@@ -201,6 +216,7 @@ const detail = ref(null);
 const loading = ref(false);
 const loadError = ref('');
 const deleting = ref(false);
+const showEmailModal = ref(false);
 const pendingTrackingStep = ref(null);
 const trackingNote = ref('');
 const updatingTracking = ref(false);
@@ -297,6 +313,10 @@ async function updateTrackingStep() {
     } finally {
         updatingTracking.value = false;
     }
+}
+
+function onEmailSent() {
+    emit('data-changed');
 }
 
 async function confirmAndDelete() {

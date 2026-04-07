@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Admin\DashboardController;
+use App\Http\Controllers\Admin\NotaryController;
 use App\Http\Controllers\Admin\PaymentSettingController;
 use App\Http\Controllers\Admin\SubmissionController;
 use App\Http\Controllers\Admin\SubmissionTrackingController;
@@ -112,6 +113,11 @@ Route::middleware(['web', 'auth', 'role:admin|reviewer'])->prefix('admin/api')->
     Route::delete('/submissions/{submission}', [SubmissionController::class, 'destroy'])->name('admin.api.submissions.destroy');
     Route::get('/submissions/{submission}/tracking', [SubmissionTrackingController::class, 'show'])->name('admin.api.submissions.tracking');
     Route::patch('/submissions/{submission}/tracking', [SubmissionTrackingController::class, 'update'])->name('admin.api.submissions.tracking.update');
+    Route::post('/submissions/{submission}/send-email', [SubmissionController::class, 'sendEmail'])->name('admin.api.submissions.send-email');
+    Route::get('/notaries', [NotaryController::class, 'index'])->name('admin.api.notaries');
+    Route::post('/notaries', [NotaryController::class, 'store'])->name('admin.api.notaries.store');
+    Route::patch('/notaries/{notary}', [NotaryController::class, 'update'])->name('admin.api.notaries.update');
+    Route::delete('/notaries/{notary}', [NotaryController::class, 'destroy'])->name('admin.api.notaries.destroy');
     Route::get('/payment-settings', [PaymentSettingController::class, 'index'])->name('admin.api.payment-settings');
     Route::patch('/payment-settings', [PaymentSettingController::class, 'update'])->name('admin.api.payment-settings.update');
 });

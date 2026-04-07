@@ -28,16 +28,28 @@
                         </p>
                     </div>
                 </div>
-                <button
-                    type="button"
-                    class="shrink-0 inline-flex items-center gap-2 px-5 py-2.5 rounded-xl text-sm font-semibold text-slate-700 bg-white border border-slate-200 hover:bg-slate-50 transition-colors"
-                    @click="$emit('back')"
-                >
-                    <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" />
-                    </svg>
-                    Volver al panel
-                </button>
+                <div class="flex items-center gap-2 shrink-0">
+                    <button
+                        type="button"
+                        class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl text-sm font-semibold border border-amber-200 bg-amber-50 text-amber-700 hover:bg-amber-100 transition-colors"
+                        @click="showEmailModal = true"
+                    >
+                        <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M21.75 6.75v10.5a2.25 2.25 0 01-2.25 2.25h-15a2.25 2.25 0 01-2.25-2.25V6.75m19.5 0A2.25 2.25 0 0019.5 4.5h-15a2.25 2.25 0 00-2.25 2.25m19.5 0v.243a2.25 2.25 0 01-1.07 1.916l-7.5 4.615a2.25 2.25 0 01-2.36 0L3.32 8.91a2.25 2.25 0 01-1.07-1.916V6.75" />
+                        </svg>
+                        Enviar por correo
+                    </button>
+                    <button
+                        type="button"
+                        class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl text-sm font-semibold text-slate-700 bg-white border border-slate-200 hover:bg-slate-50 transition-colors"
+                        @click="$emit('back')"
+                    >
+                        <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" />
+                        </svg>
+                        Volver al panel
+                    </button>
+                </div>
             </div>
 
             <!-- Stepper -->
@@ -217,6 +229,13 @@
                 </div>
             </div>
         </template>
+
+        <SendEmailModal
+            :visible="showEmailModal"
+            :submission-id="detail?.id ?? null"
+            @close="showEmailModal = false"
+            @sent="showEmailModal = false"
+        />
     </div>
 </template>
 
@@ -230,6 +249,7 @@ import IntakeSociosSection from '../intake/IntakeSociosSection.vue';
 import IntakeTabActivity from '../intake/IntakeTabActivity.vue';
 import IntakeTabAdministration from '../intake/IntakeTabAdministration.vue';
 import IntakeTabCompanyInfo from '../intake/IntakeTabCompanyInfo.vue';
+import SendEmailModal from './SendEmailModal.vue';
 
 const props = defineProps({
     submissionId: { type: Number, required: true },
@@ -250,6 +270,7 @@ const detail = ref(null);
 const loading = ref(true);
 const loadError = ref('');
 const activeTab = ref(1);
+const showEmailModal = ref(false);
 
 const tabs = [
     { id: 1, title: 'Nombre, tipo, domicilio y duración', subtitle: 'Secciones 1, 2, 3 y 4' },

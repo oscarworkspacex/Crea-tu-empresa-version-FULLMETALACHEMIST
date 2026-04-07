@@ -94,7 +94,7 @@
 
 <script setup>
 import { computed, ref } from 'vue';
-import { DashboardIcon, DocumentIcon, LogoutIcon, PaymentIcon, UsersIcon } from '../../constants/adminIcons';
+import { DashboardIcon, DocumentIcon, LogoutIcon, NotaryIcon, PaymentIcon, UsersIcon } from '../../constants/adminIcons';
 
 const props = defineProps({
     currentView: { type: String, required: true },
@@ -115,6 +115,7 @@ const navItems = computed(() => {
     ];
     if (props.userRole === 'admin') {
         items.splice(1, 0, { key: 'users', label: 'Usuarios', icon: UsersIcon, badge: null });
+        items.push({ key: 'notaries', label: 'Directorio', icon: NotaryIcon, badge: null });
         items.push({ key: 'payments', label: 'Pagos', icon: PaymentIcon, badge: null });
     }
     return items;

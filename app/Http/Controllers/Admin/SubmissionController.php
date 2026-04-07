@@ -3,9 +3,13 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Admin\SendSubmissionEmailRequest;
+use App\Mail\IntakeSubmissionMail;
 use App\Models\IntakeSubmission;
+use App\Models\SubmissionTrackingLog;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Mail;
 
 class SubmissionController extends Controller
 {
@@ -127,4 +131,27 @@ class SubmissionController extends Controller
         ]);
     }
 
+    public function sendEmail(SendSubmissionEmailRequest $request, IntakeSubmission $submission): JsonResponse
+    {
+        $submission->load('user:id,name,email');
+
+        $recipients = $request->validated('recipients');
+        $extraMessage = $request->validated('extra_message');
+
+        Mail::to($recipients)
+            ->send(new IntakeSubmissionMail($submission, $extraMessage));
+
+        SubmissionTrackingLog::create([
+            'intake_submission_id' => $submission->id,
+            'step' => $submission->tracking_step,
+            'action' => 'correo enviado',
+            'note' => 'Enviado a: '.implode(', ', $recipients),
+            'changed_by' => $request->user()->id,
+        ]);
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Correo enviado correctamente a '.count($recipients).' destinatario(s).',
+        ]);
+    }
 }
