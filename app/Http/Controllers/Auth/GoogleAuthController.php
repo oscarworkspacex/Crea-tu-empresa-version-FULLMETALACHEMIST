@@ -34,7 +34,7 @@ class GoogleAuthController extends Controller
         return Socialite::driver('google')
             ->stateless()
             ->redirectUrl($callbackUrl)
-            ->with(['state' => $oauthState])
+            ->with(['state' => $oauthState, 'prompt' => 'select_account'])
             ->redirect();
     }
 

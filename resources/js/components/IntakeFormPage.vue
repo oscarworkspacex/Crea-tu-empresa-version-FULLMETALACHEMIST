@@ -5,14 +5,12 @@
         <section id="iniciar-sesion" class="bg-slate-50 border-y border-slate-200/70 pt-32 pb-28">
             <div class="max-w-7xl mx-auto px-6 lg:px-8">
                 <div class="mb-10">
-                    <div
-                        v-if="googleAuthNotice"
-                        class="mb-4 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-700"
-                    >{{ googleAuthNotice }}</div>
-                    <div
-                        v-if="googleAuthError"
-                        class="mb-4 rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-700"
-                    >{{ googleAuthError }}</div>
+                    <div class="mb-4">
+                        <FlashMessage :message="googleAuthNotice" type="success" variant="light" />
+                    </div>
+                    <div class="mb-4">
+                        <FlashMessage :message="googleAuthError" type="error" variant="light" />
+                    </div>
                     <p class="text-xs font-semibold uppercase tracking-[0.2em] text-amber-600">Constitución de una sociedad (México)</p>
                     <h2 class="mt-2 text-3xl lg:text-4xl font-serif font-bold text-slate-900">Información de tu sociedad</h2>
                     <p class="mt-3 text-slate-600 max-w-3xl">
@@ -180,6 +178,7 @@ import { computed, nextTick, onMounted, ref, watch } from 'vue';
 import { apiHeaders } from '../composables/useAuth';
 import { useIntakeForm } from '../composables/useIntakeForm';
 import { useIntakeGenerators } from '../composables/useIntakeGenerators';
+import FlashMessage from './FlashMessage.vue';
 import IntakeCapitalSection from './intake/IntakeCapitalSection.vue';
 import IntakeNav from './intake/IntakeNav.vue';
 import IntakeSociosSection from './intake/IntakeSociosSection.vue';

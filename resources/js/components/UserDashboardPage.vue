@@ -59,11 +59,8 @@
             <div class="absolute bottom-10 right-10 w-96 h-96 bg-amber-500/10 rounded-full blur-[120px] animate-pulse-slow animation-delay-2000"></div>
 
             <div class="relative z-10 max-w-4xl mx-auto px-6 lg:px-8 text-center">
-                <div
-                    v-if="googleAuthNotice"
-                    class="mb-8 mx-auto max-w-xl rounded-xl border border-emerald-400/30 bg-emerald-500/10 backdrop-blur px-5 py-3 text-sm text-emerald-200"
-                >
-                    {{ googleAuthNotice }}
+                <div class="mb-8 mx-auto max-w-xl">
+                    <FlashMessage :message="googleAuthNotice" type="success" variant="dark" />
                 </div>
 
                 <h1 class="animate-fade-in-up text-4xl sm:text-5xl lg:text-7xl font-serif font-bold text-white leading-[1.1] tracking-tight">
@@ -353,6 +350,7 @@
 <script setup>
 import { computed, onMounted, reactive, ref } from 'vue';
 import { apiHeaders, performLogout, useUserMenu } from '../composables/useAuth';
+import FlashMessage from './FlashMessage.vue';
 
 const props = defineProps({
     currentUserName: { type: String, default: '' },

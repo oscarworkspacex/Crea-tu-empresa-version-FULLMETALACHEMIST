@@ -6,11 +6,8 @@
         <div class="absolute bottom-20 right-10 z-0 w-96 h-96 bg-amber-500/10 rounded-full blur-[120px] animate-pulse-slow animation-delay-2000"></div>
 
         <div class="relative z-10 max-w-7xl mx-auto px-6 lg:px-8">
-            <div
-                v-if="googleAuthError"
-                class="mb-6 rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-700"
-            >
-                {{ googleAuthError }}
+            <div class="mb-6 max-w-xl mx-auto lg:mx-0">
+                <FlashMessage :message="googleAuthError" type="error" variant="dark" />
             </div>
 
             <div class="grid lg:grid-cols-2 gap-16 items-center">
@@ -86,6 +83,7 @@
 <script setup>
 import { ref } from 'vue';
 import heroImage from '../../../images/hero-image.jpg';
+import FlashMessage from '../FlashMessage.vue';
 
 defineProps({
     googleAuthError: { type: String, default: '' },
