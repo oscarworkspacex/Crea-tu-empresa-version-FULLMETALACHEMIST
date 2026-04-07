@@ -33,17 +33,11 @@ class PaymentController extends Controller
 
         $formData = $submission->form_data ?? [];
 
-        $companyNames = array_values(array_filter([
-            $formData['nombre1'] ?? null,
-            $formData['nombre2'] ?? null,
-            $formData['nombre3'] ?? null,
-        ]));
-
         return response()->json([
             'already_paid' => false,
             'submission' => [
                 'id' => $submission->id,
-                'company_names' => $companyNames,
+                'company_names' => $submission->getCompanyNames(),
                 'society_type' => $formData['tipoSociedad'] ?? null,
                 'capital_total' => $formData['capitalTotal'] ?? 0,
                 'socios_count' => count($formData['socios'] ?? []),

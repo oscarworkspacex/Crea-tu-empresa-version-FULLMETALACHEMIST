@@ -1,5 +1,5 @@
 import { ref } from 'vue';
-import { getCsrfToken } from './useAuth';
+import { apiHeaders } from './useAuth';
 
 export function useIntakeGenerators(form) {
     const selectedSector = ref('');
@@ -21,22 +21,12 @@ export function useIntakeGenerators(form) {
             return;
         }
 
-        const token = getCsrfToken();
-        if (!token) {
-            generationError.value = 'No se encontró token de seguridad para generar nombres.';
-            return;
-        }
-
         isGenerating.value = true;
 
         try {
             const response = await fetch('/api/company-name-suggestions', {
                 method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json',
-                    Accept: 'application/json',
-                    'X-CSRF-TOKEN': token,
-                },
+                headers: apiHeaders(),
                 body: JSON.stringify({ giro }),
             });
 
@@ -73,22 +63,12 @@ export function useIntakeGenerators(form) {
             return;
         }
 
-        const token = getCsrfToken();
-        if (!token) {
-            socialPurposeError.value = 'No se encontró token de seguridad para generar el objeto social.';
-            return;
-        }
-
         isGeneratingSocialPurpose.value = true;
 
         try {
             const response = await fetch('/api/company-social-purpose', {
                 method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json',
-                    Accept: 'application/json',
-                    'X-CSRF-TOKEN': token,
-                },
+                headers: apiHeaders(),
                 body: JSON.stringify({ actividad }),
             });
 

@@ -19,10 +19,11 @@ class UserProfileController extends Controller
             ->values()
             ->map(fn (IntakeSubmission $s) => [
                 'id' => $s->id,
-                'project_name' => $this->extractProjectName($s),
+                'project_name' => $s->getProjectName(),
                 'society_type' => $s->form_data['tipoSociedad'] ?? null,
                 'tracking_step' => $s->tracking_step,
                 'tracking_steps' => IntakeSubmission::TRACKING_STEPS,
+                'payment_status' => $s->payment_status,
                 'review_status' => $s->review_status,
                 'submitted_at' => $s->submitted_at?->format('d/m/Y H:i'),
             ]);
@@ -43,7 +44,7 @@ class UserProfileController extends Controller
         $user = $request->user();
 
         $billingProfile = $user->billingProfile()->updateOrCreate(
-            ['user_id' => $user->id],
+            [],
             $request->validated(),
         );
 
@@ -54,16 +55,4 @@ class UserProfileController extends Controller
         ]);
     }
 
-    private function extractProjectName(IntakeSubmission $submission): ?string
-    {
-        $name = $submission->form_data['proyectoNombre'] ?? null;
-
-        if (! is_string($name)) {
-            return null;
-        }
-
-        $name = trim($name);
-
-        return $name === '' ? null : $name;
-    }
 }

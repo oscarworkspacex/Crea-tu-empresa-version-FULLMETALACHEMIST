@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -49,17 +50,17 @@ class IntakeSubmission extends Model
         return $this->belongsTo(User::class, 'reviewer_id');
     }
 
-    public function scopePending($query)
+    public function scopePending(Builder $query): Builder
     {
         return $query->where('review_status', 'pending');
     }
 
-    public function scopePaid($query)
+    public function scopePaid(Builder $query): Builder
     {
         return $query->where('payment_status', 'paid');
     }
 
-    public function scopeUnpaid($query)
+    public function scopeUnpaid(Builder $query): Builder
     {
         return $query->where('payment_status', 'pending');
     }
@@ -67,5 +68,27 @@ class IntakeSubmission extends Model
     public function trackingLogs(): HasMany
     {
         return $this->hasMany(SubmissionTrackingLog::class)->orderBy('created_at');
+    }
+
+    public function getProjectName(): ?string
+    {
+        $name = $this->form_data['proyectoNombre'] ?? null;
+
+        if (! is_string($name)) {
+            return null;
+        }
+
+        $name = trim($name);
+
+        return $name === '' ? null : $name;
+    }
+
+    public function getCompanyNames(): array
+    {
+        return array_values(array_filter([
+            $this->form_data['nombre1'] ?? null,
+            $this->form_data['nombre2'] ?? null,
+            $this->form_data['nombre3'] ?? null,
+        ]));
     }
 }

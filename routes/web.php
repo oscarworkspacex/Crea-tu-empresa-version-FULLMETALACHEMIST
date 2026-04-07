@@ -12,6 +12,7 @@ use App\Http\Controllers\CompanySocialPurposeController;
 use App\Http\Controllers\IntakeSubmissionController;
 use App\Http\Controllers\MySubmissionController;
 use App\Http\Controllers\PaymentController;
+use App\Http\Controllers\UserDashboardController;
 use App\Http\Controllers\UserProfileController;
 use Illuminate\Support\Facades\Route;
 
@@ -31,11 +32,11 @@ Route::get('/iniciar-sesion', function () {
     return view('welcome');
 })->name('iniciar-sesion');
 
-Route::get('/mi-cuenta', function () {
+Route::get('/mi-cuenta/{any?}', function () {
     return view('welcome');
-})->middleware(['web', 'auth'])->name('mi-cuenta');
+})->where('any', '.*')->middleware(['web', 'auth'])->name('mi-cuenta');
 
-Route::get('/mi-solicitud', function () {
+Route::get('/mi-solicitud/{id?}', function () {
     return view('welcome');
 })->middleware(['web', 'auth'])->name('mi-solicitud');
 
@@ -67,7 +68,20 @@ Route::post('/api/intake/submissions', [IntakeSubmissionController::class, 'stor
     ->middleware(['web', 'auth', 'throttle:30,1'])
     ->name('api.intake.submissions.store');
 
-Route::get('/api/my-submission', [MySubmissionController::class, 'index'])
+Route::get('/api/user/dashboard', [UserDashboardController::class, 'index'])
+    ->middleware(['web', 'auth'])
+    ->name('api.user.dashboard');
+
+Route::get('/api/my-submissions', [MySubmissionController::class, 'index'])
+    ->middleware(['web', 'auth'])
+    ->name('api.my-submissions');
+
+Route::get('/api/my-submissions/{submission}', [MySubmissionController::class, 'show'])
+    ->middleware(['web', 'auth'])
+    ->name('api.my-submissions.show');
+
+// Legacy route kept for backward compatibility
+Route::get('/api/my-submission', [MySubmissionController::class, 'latest'])
     ->middleware(['web', 'auth'])
     ->name('api.my-submission');
 
@@ -87,7 +101,7 @@ Route::get('/api/payment/{submission}', [PaymentController::class, 'show'])
     ->middleware(['web', 'auth'])
     ->name('api.payment.show');
 
-Route::middleware(['web', 'auth'])->prefix('admin/api')->group(function () {
+Route::middleware(['web', 'auth', 'role:admin|reviewer'])->prefix('admin/api')->group(function () {
     Route::get('/dashboard', [DashboardController::class, 'index'])->name('admin.api.dashboard');
     Route::get('/users', [UserController::class, 'index'])->name('admin.api.users');
     Route::post('/users', [UserController::class, 'store'])->name('admin.api.users.store');

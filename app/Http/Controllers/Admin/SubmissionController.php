@@ -41,7 +41,7 @@ class SubmissionController extends Controller
                 'id' => $s->id,
                 'client_name' => $s->user?->name ?? 'N/A',
                 'client_email' => $s->user?->email ?? 'N/A',
-                'company_names' => $this->extractCompanyNames($s->form_data),
+                'company_names' => $s->getCompanyNames(),
                 'society_type' => $s->form_data['tipoSociedad'] ?? 'N/A',
                 'payment_status' => $s->payment_status,
                 'review_status' => $s->review_status,
@@ -127,16 +127,4 @@ class SubmissionController extends Controller
         ]);
     }
 
-    private function extractCompanyNames(?array $formData): array
-    {
-        if (! $formData) {
-            return [];
-        }
-
-        return array_values(array_filter([
-            $formData['nombre1'] ?? null,
-            $formData['nombre2'] ?? null,
-            $formData['nombre3'] ?? null,
-        ]));
-    }
 }

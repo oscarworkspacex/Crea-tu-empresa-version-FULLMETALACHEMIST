@@ -1,0 +1,64 @@
+import { createRouter, createWebHistory } from 'vue-router';
+import { useCurrentUser } from './composables/useCurrentUser';
+
+import LandingPage from './components/LandingPage.vue';
+import IntakeFormPage from './components/IntakeFormPage.vue';
+
+const AdminPanel = () => import('./components/AdminPanel.vue');
+const PaymentPage = () => import('./components/PaymentPage.vue');
+const PrivacyNoticePage = () => import('./components/PrivacyNoticePage.vue');
+
+const DashboardLayout = () => import('./components/dashboard/DashboardLayout.vue');
+const DashboardHome = () => import('./components/dashboard/DashboardHome.vue');
+const DashboardSubmissionsList = () => import('./components/dashboard/DashboardSubmissionsList.vue');
+const DashboardSubmissionDetail = () => import('./components/dashboard/DashboardSubmissionDetail.vue');
+const DashboardDocuments = () => import('./components/dashboard/DashboardDocuments.vue');
+const DashboardPayments = () => import('./components/dashboard/DashboardPayments.vue');
+const DashboardSettings = () => import('./components/dashboard/DashboardSettings.vue');
+
+const routes = [
+    { path: '/', name: 'home', component: LandingPage },
+    { path: '/iniciar-sesion', name: 'intake', component: IntakeFormPage },
+    { path: '/aviso-de-privacidad', name: 'privacy', component: PrivacyNoticePage },
+    { path: '/admin', name: 'admin', component: AdminPanel, meta: { requiresAuth: true, requiresRole: 'admin' } },
+    { path: '/pago', name: 'pago', component: PaymentPage, meta: { requiresAuth: true } },
+
+    {
+        path: '/mi-cuenta',
+        component: DashboardLayout,
+        meta: { requiresAuth: true },
+        children: [
+            { path: '', name: 'dashboard', component: DashboardHome },
+            { path: 'solicitudes', name: 'submissions', component: DashboardSubmissionsList },
+            { path: 'solicitudes/:id', name: 'submission-detail', component: DashboardSubmissionDetail },
+            { path: 'documentos', name: 'documents', component: DashboardDocuments },
+            { path: 'pagos', name: 'payments', component: DashboardPayments },
+            { path: 'configuracion', name: 'settings', component: DashboardSettings },
+        ],
+    },
+
+    { path: '/mi-solicitud', redirect: '/mi-cuenta/solicitudes' },
+];
+
+const router = createRouter({
+    history: createWebHistory(),
+    routes,
+    scrollBehavior() {
+        return { top: 0 };
+    },
+});
+
+router.beforeEach((to) => {
+    if (to.meta.requiresAuth) {
+        const { isAuthenticated, role } = useCurrentUser();
+        if (!isAuthenticated) {
+            window.location.href = '/auth/google/redirect?mode=login';
+            return false;
+        }
+        if (to.meta.requiresRole && !['admin', 'reviewer'].includes(role)) {
+            return { name: 'home' };
+        }
+    }
+});
+
+export default router;

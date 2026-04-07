@@ -1,60 +1,142 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# Legal Flow — Constitución de Empresas
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+Aplicación web para la constitución legal de sociedades mercantiles en México. Los usuarios completan un formulario guiado, realizan el pago y dan seguimiento al avance de su trámite desde un panel personalizado.
 
-## About Laravel
+**Stack:** Laravel 12 · Vue 3 · Tailwind CSS 4 · MySQL · Vite
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+---
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+## Requisitos previos
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+| Herramienta | Versión mínima |
+|---|---|
+| PHP | 8.2 |
+| Composer | 2.x |
+| Node.js | 18+ |
+| npm | 9+ |
+| MySQL | 5.7+ (incluido en XAMPP) |
+| Apache | (incluido en XAMPP) |
 
-## Learning Laravel
+> Si usas **XAMPP**, asegúrate de que Apache y MySQL estén iniciados antes de continuar.
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework. You can also check out [Laravel Learn](https://laravel.com/learn), where you will be guided through building a modern Laravel application.
+---
 
-If you don't feel like reading, [Laracasts](https://laracasts.com) can help. Laracasts contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+## Instalación rápida
 
-## Laravel Sponsors
+```bash
+# 1. Clonar el repositorio
+git clone <url-del-repo> legal-flow
+cd legal-flow
 
-We would like to extend our thanks to the following sponsors for funding Laravel development. If you are interested in becoming a sponsor, please visit the [Laravel Partners program](https://partners.laravel.com).
+# 2. Instalar dependencias de PHP
+composer install
 
-### Premium Partners
+# 3. Instalar dependencias de Node
+npm install
 
-- **[Vehikl](https://vehikl.com)**
-- **[Tighten Co.](https://tighten.co)**
-- **[Kirschbaum Development Group](https://kirschbaumdevelopment.com)**
-- **[64 Robots](https://64robots.com)**
-- **[Curotec](https://www.curotec.com/services/technologies/laravel)**
-- **[DevSquad](https://devsquad.com/hire-laravel-developers)**
-- **[Redberry](https://redberry.international/laravel-development)**
-- **[Active Logic](https://activelogic.com)**
+# 4. Copiar el archivo de entorno y generar la app key
+cp .env.example .env
+php artisan key:generate
 
-## Contributing
+# 5. Crear la base de datos en MySQL
+#    Abre phpMyAdmin (http://localhost/phpmyadmin) o la terminal de MySQL:
+#    CREATE DATABASE mi_proyecto CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+# 6. Ejecutar migraciones y seeders
+php artisan migrate --seed
 
-## Code of Conduct
+# 7. Compilar los assets del frontend
+npm run build
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+# 8. Iniciar el servidor de desarrollo
+php artisan serve
+```
 
-## Security Vulnerabilities
+La aplicación estará disponible en **http://127.0.0.1:8000**
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+---
 
-## License
+## Variables de entorno importantes
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
-# Crea-tu-Marca
+Edita el archivo `.env` después de copiarlo:
+
+| Variable | Descripción |
+|---|---|
+| `DB_DATABASE` | Nombre de tu base de datos MySQL (default: `mi_proyecto`) |
+| `DB_USERNAME` | Usuario MySQL (default en XAMPP: `root`) |
+| `DB_PASSWORD` | Contraseña MySQL (vacía en XAMPP por default) |
+| `GOOGLE_CLIENT_ID` | Client ID de Google OAuth (Google Cloud Console) |
+| `GOOGLE_CLIENT_SECRET` | Client Secret de Google OAuth |
+| `GOOGLE_REDIRECT_URI` | `http://127.0.0.1:8000/auth/google/callback` |
+| `OPENAI_API_KEY` | API key de OpenAI (para sugerencias de nombres y objeto social) |
+
+---
+
+## Comandos útiles
+
+```bash
+# Desarrollo con hot-reload del frontend
+npm run dev
+
+# Compilar frontend para producción
+npm run build
+
+# Ejecutar los tests (usa SQLite en memoria, no necesita MySQL)
+php artisan test
+
+# Limpiar cachés
+php artisan optimize:clear
+
+# Ver todas las rutas
+php artisan route:list
+
+# Re-ejecutar migraciones desde cero (BORRA DATOS)
+php artisan migrate:fresh --seed
+```
+
+---
+
+## Seeders incluidos
+
+Al ejecutar `php artisan migrate --seed` se crean:
+
+- **Roles:** `admin`, `reviewer`, `user` (Spatie Permission)
+- **Admin:** `admin@legalflow.com` / `admin123`
+- **Usuario de prueba:** `test@example.com` (rol `user`)
+- **Configuración de pagos:** monto default $8,500 MXN
+
+---
+
+## Tests
+
+Los tests usan **SQLite en memoria** (`phpunit.xml`), por lo que no necesitas crear una base de datos adicional para testing.
+
+```bash
+php artisan test
+```
+
+---
+
+## Estructura del proyecto
+
+```
+app/
+├── Http/Controllers/
+│   ├── Admin/          # Panel de administración
+│   ├── Auth/           # Google OAuth, Admin login
+│   ├── MySubmissionController.php
+│   ├── UserDashboardController.php
+│   └── UserProfileController.php
+├── Models/
+│   ├── User.php
+│   ├── IntakeSubmission.php
+│   └── AppSetting.php
+resources/js/
+├── components/
+│   ├── dashboard/      # Panel del cliente (Vue Router)
+│   ├── intake/         # Formulario de constitución
+│   └── admin/          # Panel de administración
+├── composables/        # Lógica reutilizable (useAuth, useWhatsApp)
+├── router.js           # Vue Router con rutas SPA
+└── App.vue             # Entry point
+```

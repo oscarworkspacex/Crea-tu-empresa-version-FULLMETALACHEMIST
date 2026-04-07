@@ -21,7 +21,7 @@ class UserController extends Controller
 
         $role = $request->query('role', 'all');
 
-        $query = User::query()->with('roles');
+        $query = User::query()->with('roles')->withCount('intakeSubmissions');
 
         if ($role === 'reviewer') {
             $query->role('reviewer');
@@ -38,7 +38,7 @@ class UserController extends Controller
                 'name' => $user->name,
                 'email' => $user->email,
                 'role' => $user->roles->pluck('name')->first() ?? 'user',
-                'submissions_count' => $user->intakeSubmissions()->count(),
+                'submissions_count' => $user->intake_submissions_count,
                 'created_at' => $user->created_at->format('d/m/Y'),
             ]);
 
@@ -63,8 +63,8 @@ class UserController extends Controller
             'name' => $validated['name'],
             'email' => $validated['email'],
             'password' => Hash::make($validated['password']),
-            'email_verified_at' => now(),
         ]);
+        $user->forceFill(['email_verified_at' => now()])->save();
 
         $user->assignRole('reviewer');
 

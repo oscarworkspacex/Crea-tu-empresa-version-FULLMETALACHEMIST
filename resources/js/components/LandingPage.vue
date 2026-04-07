@@ -17,11 +17,11 @@
 
                     <a
                         v-if="currentUserName"
-                        href="/mi-solicitud"
+                        href="/mi-cuenta"
                         class="hidden md:inline-flex items-center gap-2 bg-amber-500 text-slate-900 px-6 py-2.5 rounded-full text-sm font-bold hover:bg-amber-400 transition-all duration-300 hover:shadow-lg hover:shadow-amber-500/20 transform hover:-translate-y-0.5"
                     >
                         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"></path></svg>
-                        Mi solicitud
+                        Mi cuenta
                     </a>
 
                     <div v-if="currentUserName" class="hidden md:block relative ml-3" data-user-menu>

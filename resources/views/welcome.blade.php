@@ -21,8 +21,10 @@
     <div id="app"></div>
     @php
         $appUser = auth()->check() ? [
+            'id' => auth()->user()->id,
             'name' => auth()->user()->name,
             'email' => auth()->user()->email,
+            'avatar' => auth()->user()->avatar,
             'role' => auth()->user()->roles->pluck('name')->first() ?? 'user',
         ] : null;
     @endphp

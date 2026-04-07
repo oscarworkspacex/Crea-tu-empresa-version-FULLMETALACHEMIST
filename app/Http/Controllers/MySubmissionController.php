@@ -12,6 +12,65 @@ class MySubmissionController extends Controller
     {
         $user = $request->user();
 
+        $submissions = IntakeSubmission::where('user_id', $user->id)
+            ->latest('submitted_at')
+            ->get()
+            ->map(fn (IntakeSubmission $s) => [
+                'id' => $s->id,
+                'project_name' => $s->getProjectName(),
+                'company_names' => $s->getCompanyNames(),
+                'society_type' => $s->form_data['tipoSociedad'] ?? null,
+                'tracking_step' => $s->tracking_step,
+                'tracking_steps' => IntakeSubmission::TRACKING_STEPS,
+                'payment_status' => $s->payment_status,
+                'review_status' => $s->review_status,
+                'submitted_at' => $s->submitted_at?->format('d/m/Y H:i'),
+            ]);
+
+        return response()->json(['submissions' => $submissions]);
+    }
+
+    public function show(Request $request, IntakeSubmission $submission): JsonResponse
+    {
+        $user = $request->user();
+
+        if ($submission->user_id !== $user->id) {
+            abort(403, 'No tienes acceso a esta solicitud.');
+        }
+
+        $submission->load('trackingLogs.changedByUser:id,name');
+
+        return response()->json([
+            'submission' => [
+                'id' => $submission->id,
+                'project_name' => $submission->getProjectName(),
+                'company_names' => $submission->getCompanyNames(),
+                'society_type' => $submission->form_data['tipoSociedad'] ?? null,
+                'tracking_step' => $submission->tracking_step,
+                'tracking_steps' => IntakeSubmission::TRACKING_STEPS,
+                'payment_status' => $submission->payment_status,
+                'review_status' => $submission->review_status,
+                'submitted_at' => $submission->submitted_at?->format('d/m/Y H:i'),
+                'logs' => $submission->trackingLogs->map(fn ($log) => [
+                    'id' => $log->id,
+                    'step' => $log->step,
+                    'step_label' => IntakeSubmission::TRACKING_STEPS[$log->step] ?? "Paso {$log->step}",
+                    'action' => $log->action,
+                    'note' => $log->note,
+                    'changed_by' => $log->changedByUser?->name ?? 'Sistema',
+                    'created_at' => $log->created_at->format('d/m/Y H:i'),
+                ]),
+            ],
+        ]);
+    }
+
+    /**
+     * Legacy endpoint: returns only the latest submission for backward compatibility.
+     */
+    public function latest(Request $request): JsonResponse
+    {
+        $user = $request->user();
+
         $submission = IntakeSubmission::where('user_id', $user->id)
             ->latest('submitted_at')
             ->first();
@@ -22,25 +81,11 @@ class MySubmissionController extends Controller
 
         $submission->load('trackingLogs.changedByUser:id,name');
 
-        $companyNames = array_values(array_filter([
-            $submission->form_data['nombre1'] ?? null,
-            $submission->form_data['nombre2'] ?? null,
-            $submission->form_data['nombre3'] ?? null,
-        ]));
-
-        $projectName = $submission->form_data['proyectoNombre'] ?? null;
-        if (is_string($projectName)) {
-            $projectName = trim($projectName);
-            $projectName = $projectName === '' ? null : $projectName;
-        } else {
-            $projectName = null;
-        }
-
         return response()->json([
             'submission' => [
                 'id' => $submission->id,
-                'project_name' => $projectName,
-                'company_names' => $companyNames,
+                'project_name' => $submission->getProjectName(),
+                'company_names' => $submission->getCompanyNames(),
                 'society_type' => $submission->form_data['tipoSociedad'] ?? null,
                 'tracking_step' => $submission->tracking_step,
                 'tracking_steps' => IntakeSubmission::TRACKING_STEPS,
@@ -57,4 +102,5 @@ class MySubmissionController extends Controller
             ],
         ]);
     }
+
 }

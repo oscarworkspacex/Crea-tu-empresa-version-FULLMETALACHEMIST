@@ -42,7 +42,7 @@
                 </div>
                 <h2 class="text-xl font-bold text-slate-900">Pago ya registrado</h2>
                 <p class="mt-2 text-sm text-slate-500">Este formulario ya cuenta con un pago registrado.</p>
-                <a href="/mi-solicitud" class="inline-block mt-6 px-6 py-2.5 bg-slate-900 text-white rounded-xl text-sm font-medium hover:bg-slate-800 transition-colors">
+                <a href="/mi-cuenta/solicitudes" class="inline-block mt-6 px-6 py-2.5 bg-slate-900 text-white rounded-xl text-sm font-medium hover:bg-slate-800 transition-colors">
                     Ver mi solicitud
                 </a>
             </div>

@@ -1,126 +1,63 @@
 <template>
-    <AdminPanel
-        v-if="isAdminPage"
-        :user-name="currentUserName"
-        :user-email="currentUserEmail"
-        :user-role="currentUserRole"
-    />
-
-    <PaymentPage
-        v-else-if="isPaymentPage"
-    />
-
-    <UserDashboardPage
-        v-else-if="isDashboardPage"
-        :current-user-name="currentUserName"
-        :current-user-email="currentUserEmail"
-        :google-auth-notice="googleAuthNotice"
-    />
-
-    <MySubmissionPage
-        v-else-if="isMySubmissionPage"
-        :current-user-name="currentUserName"
-    />
-
-    <PrivacyNoticePage
-        v-else-if="isPrivacyPage"
-    />
-
-    <LandingPage
-        v-else-if="!isIntakePage"
-        :current-user-name="currentUserName"
-        :google-auth-error="googleAuthError"
-        @go-to-intake="goToIntake"
-    />
-
-    <IntakeFormPage
-        v-else
-        :google-auth-error="googleAuthError"
-        :google-auth-notice="googleAuthNotice"
-        :current-user-name="currentUserName"
-    />
+    <router-view v-slot="{ Component, route }">
+        <component
+            :is="Component"
+            v-bind="routeProps(route)"
+        />
+    </router-view>
 </template>
 
 <script setup>
-import AdminPanel from './components/AdminPanel.vue';
-import IntakeFormPage from './components/IntakeFormPage.vue';
-import LandingPage from './components/LandingPage.vue';
-import MySubmissionPage from './components/MySubmissionPage.vue';
-import PaymentPage from './components/PaymentPage.vue';
-import PrivacyNoticePage from './components/PrivacyNoticePage.vue';
-import UserDashboardPage from './components/UserDashboardPage.vue';
+import { useCurrentUser } from './composables/useCurrentUser';
 
-const isAdminPage = window.location.pathname === '/admin';
-const isPaymentPage = window.location.pathname === '/pago';
-const isDashboardPage = window.location.pathname === '/mi-cuenta';
-const isMySubmissionPage = window.location.pathname === '/mi-solicitud';
-const isPrivacyPage = window.location.pathname === '/aviso-de-privacidad';
-const isIntakePage = window.location.pathname === '/iniciar-sesion';
-const googleAuthError = getGoogleAuthErrorMessage();
-const googleAuthNotice = getGoogleAuthNoticeMessage();
-const currentUserName = getCurrentUserName();
-const currentUserEmail = getCurrentUserEmail();
-const currentUserRole = getCurrentUserRole();
+const { user } = useCurrentUser();
 
-function goToIntake() {
-    window.location.href = '/iniciar-sesion';
+const googleErrorMessages = {
+    cancelado: 'Inicio de sesión con Google cancelado por el usuario.',
+    ssl_local: 'PHP no pudo validar el certificado SSL con Google (frecuente en Windows). En .env local: borra GOOGLE_HTTP_VERIFY si lo tienes en true, o apunta GOOGLE_CACERT_PATH a cacert.pem.',
+    denegado: 'No pudimos completar la conexión con Google en este intento. Vuelve a intentarlo.',
+    no_account: 'No encontramos una cuenta con ese Google. Usa "Registrar usuario" para crear una cuenta nueva.',
+    config_missing: 'El acceso con Google no está configurado. Define GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET y GOOGLE_REDIRECT_URI en .env.',
+};
+
+const googleNoticeMessages = {
+    registered: 'Cuenta creada con Google correctamente.',
+    already_registered: 'Esta cuenta ya estaba registrada. Iniciaste sesión correctamente.',
+};
+
+const params = new URLSearchParams(window.location.search);
+const googleError = googleErrorMessages[params.get('google_error')] || '';
+const googleNotice = googleNoticeMessages[params.get('google_notice')] || '';
+
+if (params.has('google_error') || params.has('google_notice')) {
+    const cleanUrl = window.location.pathname;
+    window.history.replaceState({}, '', cleanUrl);
 }
 
-function getGoogleAuthErrorMessage() {
-    const status = new URLSearchParams(window.location.search).get('google_error');
-
-    if (status === 'cancelado') {
-        return 'Inicio de sesión con Google cancelado por el usuario.';
+function routeProps(route) {
+    if (route.name === 'home') {
+        return {
+            currentUserName: user.name || '',
+            googleAuthError: googleError,
+        };
     }
 
-    if (status === 'ssl_local') {
-        return 'PHP no pudo validar el certificado SSL con Google (frecuente en Windows). En .env local: borra GOOGLE_HTTP_VERIFY si lo tienes en true, o apunta GOOGLE_CACERT_PATH a cacert.pem (descarga en curl.se/ca/cacert.pem). En producción usa verificación SSL o cacert.pem.';
+    if (route.name === 'intake') {
+        return {
+            googleAuthError: googleError,
+            googleAuthNotice: googleNotice,
+            currentUserName: user.name || '',
+        };
     }
 
-    if (status === 'denegado') {
-        return 'No pudimos completar la conexión con Google en este intento. Vuelve a intentarlo; si el problema continúa, revisa que la URI de redirección en Google coincida con la dirección que usas en el navegador.';
+    if (route.name === 'admin') {
+        return {
+            userName: user.name || '',
+            userEmail: user.email || '',
+            userRole: user.role || 'user',
+        };
     }
 
-    if (status === 'no_account') {
-        return 'No encontramos una cuenta con ese Google. Usa "Registrar usuario" para crear una cuenta nueva, o inicia sesión si ya te registraste.';
-    }
-
-    if (status === 'config_missing') {
-        return 'El acceso con Google no está configurado. Define GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET y GOOGLE_REDIRECT_URI en el archivo .env.';
-    }
-
-    return '';
-}
-
-function getGoogleAuthNoticeMessage() {
-    const status = new URLSearchParams(window.location.search).get('google_notice');
-
-    if (status === 'registered') {
-        return 'Cuenta creada con Google correctamente.';
-    }
-
-    if (status === 'already_registered') {
-        return 'Esta cuenta ya estaba registrada. Iniciaste sesión correctamente.';
-    }
-
-    return '';
-}
-
-function getCurrentUserName() {
-    const user = window.__APP_USER__;
-    if (!user || typeof user !== 'object') return '';
-    return user.name || '';
-}
-
-function getCurrentUserEmail() {
-    const user = window.__APP_USER__;
-    if (!user || typeof user !== 'object') return '';
-    return user.email || '';
-}
-
-function getCurrentUserRole() {
-    const user = window.__APP_USER__;
-    if (!user || typeof user !== 'object') return '';
-    return user.role || 'user';
+    return {};
 }
 </script>
