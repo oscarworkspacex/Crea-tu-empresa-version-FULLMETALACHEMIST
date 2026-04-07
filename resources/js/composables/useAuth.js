@@ -4,6 +4,21 @@ export function getCsrfToken() {
     return document.querySelector('meta[name="csrf-token"]')?.content || '';
 }
 
+export async function refreshCsrfToken() {
+    try {
+        const res = await fetch('/api/csrf-token', {
+            headers: { Accept: 'application/json' },
+        });
+        if (res.ok) {
+            const { token } = await res.json();
+            const meta = document.querySelector('meta[name="csrf-token"]');
+            if (meta && token) meta.content = token;
+        }
+    } catch {
+        // Will proceed with existing token
+    }
+}
+
 export function apiHeaders() {
     return {
         'Content-Type': 'application/json',

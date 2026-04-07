@@ -19,6 +19,10 @@ Route::get('/', function () {
     return view('welcome');
 });
 
+Route::get('/api/csrf-token', function () {
+    return response()->json(['token' => csrf_token()]);
+})->middleware('web')->name('api.csrf-token');
+
 Route::get('/aviso-de-privacidad', function () {
     return view('welcome');
 })->name('aviso-de-privacidad');

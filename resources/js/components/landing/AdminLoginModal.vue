@@ -64,7 +64,7 @@
 
 <script setup>
 import { ref, watch } from 'vue';
-import { apiHeaders } from '../../composables/useAuth';
+import { apiHeaders, refreshCsrfToken } from '../../composables/useAuth';
 
 const props = defineProps({
     visible: { type: Boolean, default: false },
@@ -87,19 +87,32 @@ function close() {
     emit('close');
 }
 
+async function attemptLogin() {
+    const response = await fetch('/auth/admin/login', {
+        method: 'POST',
+        headers: apiHeaders(),
+        body: JSON.stringify(form.value),
+    });
+
+    const isJson = response.headers.get('content-type')?.includes('application/json');
+    const data = isJson ? await response.json() : null;
+
+    return { response, data };
+}
+
 async function handleLogin() {
     loading.value = true;
     error.value = '';
 
     try {
-        const response = await fetch('/auth/admin/login', {
-            method: 'POST',
-            headers: apiHeaders(),
-            body: JSON.stringify(form.value),
-        });
+        await refreshCsrfToken();
 
-        const isJson = response.headers.get('content-type')?.includes('application/json');
-        const data = isJson ? await response.json() : null;
+        let { response, data } = await attemptLogin();
+
+        if (response.status === 419) {
+            await refreshCsrfToken();
+            ({ response, data } = await attemptLogin());
+        }
 
         if (response.ok) {
             close();
