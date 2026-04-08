@@ -42,6 +42,36 @@
                         </span>
                     </div>
 
+                    <div v-if="mpStatus.connected && mpStatus.checkout_redirect" class="flex items-start gap-2 px-3 py-2 rounded-lg text-xs font-medium bg-sky-50 text-sky-900">
+                        <svg class="w-4 h-4 shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z"></path>
+                        </svg>
+                        <span>
+                            Checkout Pro redirige a:
+                            <strong>{{ mpStatus.checkout_redirect === 'sandbox' ? 'Sandbox (usa tarjetas de prueba del panel)' : 'Producción (tarjetas reales)' }}</strong>.
+                            <span v-if="mpStatus.checkout_redirect === 'sandbox'" class="block mt-1 text-sky-800/90">Si ves errores al pagar con tarjeta de prueba, confirma que aquí diga Sandbox y que uses credenciales de prueba en .env.</span>
+                        </span>
+                    </div>
+
+                    <div
+                        v-if="mpStatus.connected && mpStatus.callbacks_public_https === false"
+                        class="flex items-start gap-2 px-3 py-3 rounded-xl text-xs font-medium bg-amber-50 text-amber-950 border border-amber-200"
+                    >
+                        <svg class="w-4 h-4 shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"></path>
+                        </svg>
+                        <div class="space-y-1.5">
+                            <p>
+                                <strong>URLs de retorno y webhook no son HTTPS públicas.</strong>
+                                Mercado Pago indica que <code class="px-1 py-0.5 rounded bg-amber-100/80 text-amber-900">localhost</code> o HTTP pueden provocar bucles al redirigir en sandbox.
+                            </p>
+                            <p class="text-amber-900/90">
+                                Define <code class="px-1 py-0.5 rounded bg-amber-100/80">MERCADOPAGO_PUBLIC_URL</code> en <code class="px-1 py-0.5 rounded bg-amber-100/80">.env</code> con una URL pública HTTPS (p. ej. túnel ngrok apuntando a tu Laravel), reinicia la app y <strong>entra a Legal Flow usando esa misma URL</strong> para que la sesión coincida al volver del pago.
+                            </p>
+                            <p class="text-amber-800/80 font-mono text-[11px] break-all">Base actual: {{ mpStatus.callback_base_url || '—' }}</p>
+                        </div>
+                    </div>
+
                     <div v-if="mpStatus.webhook_url" class="space-y-1.5">
                         <label class="block text-xs font-semibold text-slate-500 uppercase tracking-wider">URL del Webhook</label>
                         <div class="flex items-center gap-2">
@@ -259,6 +289,9 @@ const mpStatus = ref({
     connected: false,
     webhook_url: '',
     mode: 'sandbox',
+    checkout_redirect: 'sandbox',
+    callback_base_url: '',
+    callbacks_public_https: false,
 });
 
 async function loadSettings() {

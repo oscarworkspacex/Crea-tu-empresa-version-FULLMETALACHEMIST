@@ -60,12 +60,16 @@ class PaymentSettingController extends Controller
             abort(403);
         }
 
-        $webhookUrl = rtrim(config('app.url'), '/') . '/api/webhooks/mercadopago';
+        $callbackBase = $mpService->applicationBaseUrlForCallbacks();
+        $webhookUrl = $callbackBase . '/api/webhooks/mercadopago';
 
         return response()->json([
             'connected' => $mpService->isConfigured(),
             'webhook_url' => $webhookUrl,
+            'callback_base_url' => $callbackBase,
+            'callbacks_public_https' => $mpService->callbacksArePublicHttps(),
             'mode' => app()->environment('production') ? 'production' : 'sandbox',
+            'checkout_redirect' => $mpService->shouldUseSandboxCheckout() ? 'sandbox' : 'production',
         ]);
     }
 }

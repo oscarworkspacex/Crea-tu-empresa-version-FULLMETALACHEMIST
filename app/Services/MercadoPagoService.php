@@ -20,9 +20,7 @@ class MercadoPagoService
     {
         $client = new PreferenceClient();
 
-        $appUrl = rtrim(config('app.url'), '/');
-
-        $isPublic = $this->isPublicUrl($appUrl);
+        $appUrl = $this->applicationBaseUrlForCallbacks();
         $resultUrl = $appUrl . '/pago/resultado?ref=' . $payment->external_reference;
 
         $preferenceData = [
@@ -44,9 +42,13 @@ class MercadoPagoService
             'pending' => $resultUrl,
         ];
 
-        if ($isPublic) {
+        if ($this->callbacksArePublicHttps()) {
             $preferenceData['auto_return'] = 'approved';
             $preferenceData['notification_url'] = $appUrl . '/api/webhooks/mercadopago';
+        } else {
+            Log::warning('MercadoPago: back_urls sin URL pública HTTPS (configura MERCADOPAGO_PUBLIC_URL o APP_URL https). Sandbox puede fallar en redirecciones según soporte MP.', [
+                'base' => $appUrl,
+            ]);
         }
 
         $preference = $client->create($preferenceData);
@@ -55,11 +57,39 @@ class MercadoPagoService
             'mp_preference_id' => $preference->id,
         ]);
 
+        $checkoutUrl = $this->resolveCheckoutRedirectUrl($preference);
+
         return [
             'preference_id' => $preference->id,
-            'init_point' => $preference->init_point,
+            'init_point' => $checkoutUrl,
             'sandbox_init_point' => $preference->sandbox_init_point,
+            'production_init_point' => $preference->init_point,
         ];
+    }
+
+    /**
+     * Las tarjetas de prueba del panel de desarrolladores solo funcionan en la URL sandbox.
+     * Si se usa init_point (producción) con credenciales de prueba, el pago falla genéricamente.
+     */
+    public function shouldUseSandboxCheckout(): bool
+    {
+        $configured = config('mercadopago.sandbox_checkout');
+
+        if ($configured === null || $configured === '') {
+            return ! app()->environment('production');
+        }
+
+        return filter_var($configured, FILTER_VALIDATE_BOOLEAN);
+    }
+
+    private function resolveCheckoutRedirectUrl(object $preference): string
+    {
+        if ($this->shouldUseSandboxCheckout()
+            && ! empty($preference->sandbox_init_point)) {
+            return $preference->sandbox_init_point;
+        }
+
+        return $preference->init_point ?? '';
     }
 
     public function getPaymentInfo(string $mpPaymentId): ?array
@@ -151,6 +181,33 @@ class MercadoPagoService
     public function isConfigured(): bool
     {
         return ! empty(config('mercadopago.access_token'));
+    }
+
+    /**
+     * Base URL usada en la preferencia para back_urls y notification_url.
+     * Prioridad: MERCADOPAGO_PUBLIC_URL → APP_URL.
+     */
+    public function applicationBaseUrlForCallbacks(): string
+    {
+        $configured = config('mercadopago.public_url');
+
+        if (is_string($configured) && trim($configured) !== '') {
+            return rtrim(trim($configured), '/');
+        }
+
+        return rtrim((string) config('app.url'), '/');
+    }
+
+    public function callbacksArePublicHttps(): bool
+    {
+        $base = $this->applicationBaseUrlForCallbacks();
+
+        return $this->isPublicUrl($base) && $this->isHttpsUrl($base);
+    }
+
+    private function isHttpsUrl(string $url): bool
+    {
+        return str_starts_with(strtolower($url), 'https://');
     }
 
     private function isPublicUrl(string $url): bool

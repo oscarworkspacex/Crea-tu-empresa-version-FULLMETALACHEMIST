@@ -18,6 +18,11 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->validateCsrfTokens(except: [
             'api/webhooks/mercadopago',
         ]);
+
+        $trusted = env('TRUSTED_PROXIES');
+        if ($trusted === '*' || $trusted === 'true') {
+            $middleware->trustProxies(at: '*');
+        }
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         //
