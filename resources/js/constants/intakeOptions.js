@@ -65,6 +65,25 @@ export const powers = [
     'Para otorgar y revocar poderes generales y especiales',
 ];
 
+/** Descripciones para ayuda contextual (sección 8, poderes del administrador único). Claves = etiquetas en `powers`. */
+export const powerTooltips = {
+    'Pleitos y cobranzas':
+        'Facultad para representar a la sociedad en procedimientos judiciales y realizar gestiones de cobro.',
+    'Pleitos y cobranzas en materia laboral':
+        'Facultad para representar a la sociedad en juicios y procedimientos ante autoridades laborales.',
+    'Actos de administración':
+        'Facultad para llevar a cabo la gestión y administración ordinaria de la sociedad.',
+    'Actos de administración en materia laboral':
+        'Permite administrar asuntos relacionados con el personal, como contrataciones, despidos y condiciones de trabajo.',
+    'Actos de dominio': 'Autoriza comprar, vender o disponer de bienes de la sociedad.',
+    'Suscribir y otorgar títulos y operaciones de crédito':
+        'Permite firmar y celebrar operaciones financieras, así como abrir, manejar y cancelar cuentas bancarias a nombre de la sociedad.',
+    'Para garantizar en nombre de la sociedad':
+        'Autoriza otorgar garantías, como avales o fianzas, en nombre de la empresa.',
+    'Para otorgar y revocar poderes generales y especiales':
+        'Permite nombrar o quitar representantes y funcionarios, así como otorgar o retirar sus facultades.',
+};
+
 export const socioTextFieldConfig = [
     { key: 'estadoCivil', placeholder: 'Estado civil', types: ['pf_mex', 'pf_ext', 'pm_mex', 'pm_ext'] },
     { key: 'ocupacion', placeholder: 'Ocupación', types: ['pf_mex', 'pf_ext', 'pm_mex', 'pm_ext'] },
