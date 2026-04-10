@@ -11,8 +11,8 @@ use App\Http\Controllers\Auth\GoogleAuthController;
 use App\Http\Controllers\CompanyNameSuggestionController;
 use App\Http\Controllers\CompanySocialPurposeController;
 use App\Http\Controllers\IntakeSubmissionController;
-use App\Http\Controllers\MySubmissionController;
 use App\Http\Controllers\MercadoPagoWebhookController;
+use App\Http\Controllers\MySubmissionController;
 use App\Http\Controllers\PaymentController;
 use App\Http\Controllers\UserDashboardController;
 use App\Http\Controllers\UserProfileController;
@@ -85,6 +85,10 @@ Route::get('/api/my-submissions', [MySubmissionController::class, 'index'])
 Route::get('/api/my-submissions/{submission}', [MySubmissionController::class, 'show'])
     ->middleware(['web', 'auth'])
     ->name('api.my-submissions.show');
+
+Route::patch('/api/my-submissions/{submission}/project-name', [MySubmissionController::class, 'updateProjectName'])
+    ->middleware(['web', 'auth', 'throttle:60,1'])
+    ->name('api.my-submissions.update-project-name');
 
 // Legacy route kept for backward compatibility
 Route::get('/api/my-submission', [MySubmissionController::class, 'latest'])

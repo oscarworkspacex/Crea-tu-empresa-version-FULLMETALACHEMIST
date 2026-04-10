@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Requests\UpdateMySubmissionProjectNameRequest;
 use App\Models\IntakeSubmission;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -46,11 +47,13 @@ class MySubmissionController extends Controller
                 'project_name' => $submission->getProjectName(),
                 'company_names' => $submission->getCompanyNames(),
                 'society_type' => $submission->form_data['tipoSociedad'] ?? null,
+                'form_data' => $submission->form_data,
                 'tracking_step' => $submission->tracking_step,
                 'tracking_steps' => IntakeSubmission::TRACKING_STEPS,
                 'payment_status' => $submission->payment_status,
                 'review_status' => $submission->review_status,
                 'submitted_at' => $submission->submitted_at?->format('d/m/Y H:i'),
+                'updated_at' => $submission->updated_at?->format('d/m/Y H:i'),
                 'logs' => $submission->trackingLogs->map(fn ($log) => [
                     'id' => $log->id,
                     'step' => $log->step,
@@ -61,6 +64,18 @@ class MySubmissionController extends Controller
                     'created_at' => $log->created_at->format('d/m/Y H:i'),
                 ]),
             ],
+        ]);
+    }
+
+    public function updateProjectName(UpdateMySubmissionProjectNameRequest $request, IntakeSubmission $submission): JsonResponse
+    {
+        $trimmed = trim((string) ($request->validated('project_name') ?? ''));
+        $formData = $submission->form_data ?? [];
+        $formData['proyectoNombre'] = $trimmed;
+        $submission->update(['form_data' => $formData]);
+
+        return response()->json([
+            'project_name' => $submission->fresh()->getProjectName(),
         ]);
     }
 
@@ -102,5 +117,4 @@ class MySubmissionController extends Controller
             ],
         ]);
     }
-
 }
