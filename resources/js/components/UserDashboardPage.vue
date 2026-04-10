@@ -137,7 +137,7 @@
                             >
                                 <div class="flex items-center gap-4 min-w-0">
                                     <div class="w-10 h-10 rounded-lg flex items-center justify-center shrink-0" :class="projectStatusColor(sub)">
-                                        <svg v-if="sub.tracking_step >= 6" class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>
+                                        <svg v-if="sub.tracking_step >= TOTAL_TRACKING_STEPS" class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>
                                         <svg v-else class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
                                     </div>
                                     <div class="min-w-0">
@@ -350,6 +350,7 @@
 <script setup>
 import { computed, onMounted, reactive, ref } from 'vue';
 import { apiHeaders, performLogout, useUserMenu } from '../composables/useAuth';
+import { TOTAL_TRACKING_STEPS } from '../utils/dashboardHelpers';
 import FlashMessage from './FlashMessage.vue';
 
 const props = defineProps({
@@ -488,12 +489,12 @@ function toggleProfile() {
 }
 
 function projectStatusColor(sub) {
-    if (sub.tracking_step >= 6) return 'bg-emerald-100 text-emerald-600';
+    if (sub.tracking_step >= TOTAL_TRACKING_STEPS) return 'bg-emerald-100 text-emerald-600';
     return 'bg-amber-100 text-amber-600';
 }
 
 function projectStatusBadge(sub) {
-    if (sub.tracking_step >= 6) return 'bg-emerald-50 text-emerald-700 border border-emerald-200';
+    if (sub.tracking_step >= TOTAL_TRACKING_STEPS) return 'bg-emerald-50 text-emerald-700 border border-emerald-200';
     return 'bg-amber-50 text-amber-700 border border-amber-200';
 }
 

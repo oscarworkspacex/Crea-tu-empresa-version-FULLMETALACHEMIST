@@ -18,8 +18,10 @@ class SubmissionTrackingController extends Controller
             abort(403);
         }
 
+        $maxStep = max(array_keys(IntakeSubmission::TRACKING_STEPS));
+
         $validated = $request->validate([
-            'tracking_step' => ['required', 'integer', 'min:1', 'max:6'],
+            'tracking_step' => ['required', 'integer', 'min:1', 'max:'.$maxStep],
             'note' => ['nullable', 'string', 'max:500'],
         ]);
 

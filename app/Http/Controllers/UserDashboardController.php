@@ -20,7 +20,7 @@ class UserDashboardController extends Controller
         $stats = [
             'projects_count' => $submissions->count(),
             'active_step' => $activeSubmission?->tracking_step ?? 0,
-            'total_steps' => 6,
+            'total_steps' => count(IntakeSubmission::TRACKING_STEPS),
             'payment_status' => $activeSubmission?->payment_status ?? 'none',
             'days_since' => $activeSubmission?->submitted_at
                 ? (int) $activeSubmission->submitted_at->diffInDays(now())
@@ -103,7 +103,7 @@ class UserDashboardController extends Controller
             ];
         }
 
-        if ($activeSubmission && $activeSubmission->tracking_step >= 3 && $activeSubmission->tracking_step < 4) {
+        if ($activeSubmission && $activeSubmission->tracking_step >= 4 && $activeSubmission->tracking_step < 5) {
             $actions[] = [
                 'type' => 'review',
                 'icon' => 'eye',
@@ -114,7 +114,7 @@ class UserDashboardController extends Controller
             ];
         }
 
-        if ($activeSubmission && $activeSubmission->tracking_step >= 4 && $activeSubmission->tracking_step < 5) {
+        if ($activeSubmission && $activeSubmission->tracking_step >= 5 && $activeSubmission->tracking_step < 6) {
             $actions[] = [
                 'type' => 'schedule',
                 'icon' => 'calendar',

@@ -123,7 +123,7 @@
                                         v-for="(label, stepNum) in submission.tracking_steps"
                                         :key="stepNum"
                                         class="flex flex-col items-center text-center"
-                                        :style="{ width: `${100 / 6}%` }"
+                                        :style="{ width: `${100 / totalSteps}%` }"
                                     >
                                         <div
                                             class="relative z-10 w-12 h-12 rounded-full flex items-center justify-center border-2 transition-all duration-500"
@@ -162,7 +162,7 @@
                                             <span v-else class="text-xs font-bold">{{ stepNum }}</span>
                                         </div>
                                         <div
-                                            v-if="stepNum < 6"
+                                            v-if="Number(stepNum) < totalSteps"
                                             class="w-0.5 h-8 transition-colors duration-500"
                                             :class="stepNum < submission.tracking_step ? 'bg-amber-500' : 'bg-slate-200'"
                                         ></div>
@@ -195,14 +195,14 @@
                             <p class="text-sm text-amber-800 font-medium">Tu solicitud ha sido recibida y está siendo revisada por nuestro equipo. Pronto verás avances aquí.</p>
                         </div>
 
-                        <div v-else-if="submission.tracking_step >= 6" class="mt-8 rounded-xl bg-emerald-50 border border-emerald-200 p-4">
+                        <div v-else-if="submission.tracking_step >= totalSteps" class="mt-8 rounded-xl bg-emerald-50 border border-emerald-200 p-4">
                             <div class="flex items-center gap-3">
                                 <div class="w-10 h-10 rounded-full bg-emerald-100 flex items-center justify-center shrink-0">
                                     <svg class="w-5 h-5 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
                                 </div>
                                 <div>
                                     <p class="text-sm font-bold text-emerald-800">Proceso completado</p>
-                                    <p class="text-xs text-emerald-600">Tus estatutos han sido inscritos y entregados. Tu empresa está legalmente constituida.</p>
+                                    <p class="text-xs text-emerald-600">Recibiste tu testimonio y boleta de inscripción ante el RPPyC. Tu empresa está legalmente constituida.</p>
                                 </div>
                             </div>
                         </div>
@@ -242,6 +242,7 @@
 <script setup>
 import { computed, onMounted, ref } from 'vue';
 import { apiHeaders, performLogout, useUserMenu } from '../composables/useAuth';
+import { TOTAL_TRACKING_STEPS } from '../utils/dashboardHelpers';
 
 defineProps({
     currentUserName: { type: String, default: '' },
@@ -253,10 +254,18 @@ const loading = ref(false);
 const loadError = ref('');
 const submission = ref(null);
 
+const totalSteps = computed(() => {
+    const steps = submission.value?.tracking_steps;
+    if (!steps || typeof steps !== 'object') return TOTAL_TRACKING_STEPS;
+    return Object.keys(steps).length;
+});
+
 const progressWidth = computed(() => {
     if (!submission.value || submission.value.tracking_step <= 0) return '0%';
-    const step = Math.min(submission.value.tracking_step, 6);
-    return `${((step - 1) / 5) * 100}%`;
+    const n = totalSteps.value;
+    if (n <= 1) return '100%';
+    const step = Math.min(submission.value.tracking_step, n);
+    return `${((step - 1) / (n - 1)) * 100}%`;
 });
 
 function stepCircleClass(stepNum) {

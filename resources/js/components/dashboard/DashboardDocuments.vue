@@ -25,7 +25,7 @@
                     </div>
                     <div>
                         <h2 class="text-lg font-bold text-slate-900">{{ activeSubmission.project_name || 'Mi empresa' }}</h2>
-                        <p class="text-sm text-slate-500">Paso {{ activeSubmission.tracking_step }} de 6</p>
+                        <p class="text-sm text-slate-500">Paso {{ activeSubmission.tracking_step }} de {{ totalTrackingSteps }}</p>
                     </div>
                 </div>
 
@@ -80,22 +80,25 @@
 </template>
 
 <script setup>
-import { computed, onMounted, ref } from 'vue';
+import { computed, onMounted } from 'vue';
 import { useApi } from '../../composables/useApi';
+import { TOTAL_TRACKING_STEPS } from '../../utils/dashboardHelpers';
 
 const { data: dashData, loading, execute: fetchData } = useApi('/api/user/dashboard');
 
 const activeSubmission = computed(() => dashData.value?.active_submission ?? null);
 
+const totalTrackingSteps = computed(() => dashData.value?.stats?.total_steps ?? TOTAL_TRACKING_STEPS);
+
 const documents = computed(() => {
     const step = activeSubmission.value?.tracking_step ?? 0;
     return [
         { id: 'denominacion', name: 'Permiso de denominación (SE)', requiredStep: 2, available: step >= 2, pendingText: 'Disponible al completar paso 2' },
-        { id: 'proyecto', name: 'Proyecto de estatutos', requiredStep: 3, available: step >= 3, pendingText: 'Disponible al completar paso 3' },
-        { id: 'acta', name: 'Acta constitutiva', requiredStep: 5, available: step >= 5, pendingText: 'Disponible al completar paso 5' },
-        { id: 'rfc', name: 'Inscripción en RFC', requiredStep: 5, available: step >= 5, pendingText: 'Disponible al completar paso 5' },
-        { id: 'csf', name: 'Constancia de situación fiscal', requiredStep: 5, available: step >= 5, pendingText: 'Disponible al completar paso 5' },
-        { id: 'estatutos', name: 'Estatutos inscritos en RPPyC', requiredStep: 6, available: step >= 6, pendingText: 'Disponible al completar paso 6' },
+        { id: 'proyecto', name: 'Proyecto de estatutos', requiredStep: 4, available: step >= 4, pendingText: 'Disponible al completar paso 4' },
+        { id: 'acta', name: 'Acta constitutiva', requiredStep: 6, available: step >= 6, pendingText: 'Disponible al completar paso 6' },
+        { id: 'rfc', name: 'Inscripción en RFC', requiredStep: 7, available: step >= 7, pendingText: 'Disponible al completar paso 7' },
+        { id: 'csf', name: 'Constancia de situación fiscal', requiredStep: 7, available: step >= 7, pendingText: 'Disponible al completar paso 7' },
+        { id: 'estatutos', name: 'Estatutos inscritos en RPPyC', requiredStep: 8, available: step >= 8, pendingText: 'Disponible al completar paso 8' },
     ];
 });
 

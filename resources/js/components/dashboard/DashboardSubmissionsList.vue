@@ -61,12 +61,12 @@
                                     <div class="w-16 h-1.5 bg-slate-100 rounded-full overflow-hidden">
                                         <div
                                             class="h-full rounded-full transition-all"
-                                            :class="sub.tracking_step >= 6 ? 'bg-emerald-500' : 'bg-blue-600'"
-                                            :style="{ width: `${Math.round((Math.min(sub.tracking_step, 6) / 6) * 100)}%` }"
+                                            :class="sub.tracking_step >= TOTAL_TRACKING_STEPS ? 'bg-emerald-500' : 'bg-blue-600'"
+                                            :style="{ width: `${Math.round((Math.min(sub.tracking_step, TOTAL_TRACKING_STEPS) / TOTAL_TRACKING_STEPS) * 100)}%` }"
                                         ></div>
                                     </div>
-                                    <span class="text-xs font-medium" :class="sub.tracking_step >= 6 ? 'text-emerald-600' : 'text-slate-600'">
-                                        {{ sub.tracking_step >= 6 ? 'Completado' : `${sub.tracking_step}/6` }}
+                                    <span class="text-xs font-medium" :class="sub.tracking_step >= TOTAL_TRACKING_STEPS ? 'text-emerald-600' : 'text-slate-600'">
+                                        {{ sub.tracking_step >= TOTAL_TRACKING_STEPS ? 'Completado' : `${sub.tracking_step}/${TOTAL_TRACKING_STEPS}` }}
                                     </span>
                                 </div>
                             </td>
@@ -97,6 +97,7 @@
 <script setup>
 import { computed, onMounted } from 'vue';
 import { useApi } from '../../composables/useApi';
+import { TOTAL_TRACKING_STEPS } from '../../utils/dashboardHelpers';
 
 const { data: rawData, loading, execute: fetchSubmissions } = useApi('/api/my-submissions');
 const submissions = computed(() => rawData.value?.submissions ?? []);

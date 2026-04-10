@@ -2,7 +2,7 @@
     <div class="space-y-10">
         <div class="rounded-2xl bg-white border border-slate-200 p-6 shadow-sm">
             <div class="border-b border-slate-100 pb-6 mb-6">
-                <h3 class="font-bold text-slate-900">0. Nombre de tu proyecto (solo para ti)</h3>
+                <h3 class="font-bold text-slate-900">Nombre de tu proyecto (solo para ti)</h3>
                 <p class="text-sm text-slate-500 mt-1.5 leading-relaxed max-w-3xl">
                     Así verás esta solicitud en «Mi solicitud». No es la denominación ante la Secretaría de Economía.
                 </p>

@@ -16,10 +16,12 @@ class IntakeSubmission extends Model
     public const TRACKING_STEPS = [
         1 => 'Captura de información',
         2 => 'Denominación autorizada',
-        3 => 'Revisa tu proyecto',
-        4 => 'Agenda fecha de firma',
-        5 => 'Inscrito en RFC UEFM',
-        6 => 'Estatutos inscritos y entregados al cliente',
+        3 => 'En espera de proyecto',
+        4 => 'Revisa tu proyecto',
+        5 => 'Fecha para firma',
+        6 => 'Entrega de copias certificadas',
+        7 => 'Inscrito ante RPPyC',
+        8 => 'Entrega de testimonio con boleta de inscripción ante el RPPyC',
     ];
 
     protected $fillable = [

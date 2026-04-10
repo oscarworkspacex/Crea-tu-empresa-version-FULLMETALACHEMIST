@@ -99,12 +99,13 @@
                                 @change="pendingTrackingStep = Number($event.target.value)"
                             >
                                 <option :value="0">Sin iniciar</option>
-                                <option :value="1">1. Captura de información</option>
-                                <option :value="2">2. Denominación autorizada</option>
-                                <option :value="3">3. Revisa tu proyecto</option>
-                                <option :value="4">4. Agenda fecha de firma</option>
-                                <option :value="5">5. Inscrito en RFC UEFM</option>
-                                <option :value="6">6. Estatutos inscritos y entregados</option>
+                                <option
+                                    v-for="(label, num) in detail.tracking_steps"
+                                    :key="num"
+                                    :value="Number(num)"
+                                >
+                                    {{ num }}. {{ label }}
+                                </option>
                             </select>
                         </div>
                         <div class="flex-1 min-w-[200px]">

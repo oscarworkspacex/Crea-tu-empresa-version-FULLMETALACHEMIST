@@ -132,14 +132,14 @@
                     <div class="h-2 bg-slate-100 rounded-full overflow-hidden">
                         <div
                             class="h-full rounded-full transition-all duration-700 ease-out"
-                            :class="data.active_submission.tracking_step >= 6 ? 'bg-emerald-500' : 'bg-gradient-to-r from-blue-600 to-cyan-500'"
+                            :class="data.active_submission.tracking_step >= data.stats.total_steps ? 'bg-emerald-500' : 'bg-gradient-to-r from-blue-600 to-cyan-500'"
                             :style="{ width: progressPercent }"
                         ></div>
                     </div>
                 </div>
 
                 <!-- Steps -->
-                <div class="hidden md:grid grid-cols-6 gap-1 mt-4">
+                <div class="hidden md:grid md:grid-cols-4 lg:grid-cols-8 gap-1 mt-4">
                     <div
                         v-for="(label, stepNum) in data.active_submission.tracking_steps"
                         :key="stepNum"
@@ -162,7 +162,7 @@
                 <div class="md:hidden mt-4">
                     <div class="flex items-center justify-between text-sm">
                         <span class="font-medium text-slate-700">
-                            Paso {{ data.active_submission.tracking_step }} de 6
+                            Paso {{ data.active_submission.tracking_step }} de {{ data.stats.total_steps }}
                         </span>
                         <span class="text-slate-500">
                             {{ data.active_submission.tracking_steps[data.active_submission.tracking_step] || 'En proceso' }}
@@ -171,13 +171,13 @@
                 </div>
 
                 <!-- Completion message -->
-                <div v-if="data.active_submission.tracking_step >= 6" class="mt-6 rounded-xl bg-emerald-50 border border-emerald-200 p-4 flex items-center gap-3">
+                <div v-if="data.active_submission.tracking_step >= data.stats.total_steps" class="mt-6 rounded-xl bg-emerald-50 border border-emerald-200 p-4 flex items-center gap-3">
                     <div class="w-9 h-9 rounded-full bg-emerald-100 flex items-center justify-center shrink-0">
                         <svg class="w-5 h-5 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
                     </div>
                     <div>
                         <p class="text-sm font-bold text-emerald-800">Proceso completado</p>
-                        <p class="text-xs text-emerald-600">Tu empresa está legalmente constituida.</p>
+                        <p class="text-xs text-emerald-600">Testimonio y boleta de inscripción ante el RPPyC entregados. Tu empresa está legalmente constituida.</p>
                     </div>
                 </div>
             </div>

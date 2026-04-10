@@ -25,13 +25,13 @@
             <div class="px-6 py-5 border-b border-slate-100">
                 <h2 class="text-lg font-bold text-slate-900">Formularios recientes</h2>
             </div>
-            <div v-if="!data.recent_submissions?.length" class="px-6 py-12 text-center text-slate-400">
+            <div v-if="!recentSubmissions.length" class="px-6 py-12 text-center text-slate-400">
                 <DocumentIcon class="w-10 h-10 mx-auto mb-3 text-slate-300" />
                 <p>No hay formularios enviados todavía.</p>
             </div>
             <div v-else class="divide-y divide-slate-100">
                 <div
-                    v-for="sub in data.recent_submissions"
+                    v-for="sub in recentSubmissions"
                     :key="sub.id"
                     role="button"
                     tabindex="0"
@@ -66,6 +66,18 @@ defineEmits(['open-submission']);
 const props = defineProps({
     loading: { type: Boolean, default: true },
     data: { type: Object, default: () => ({ stats: {}, recent_submissions: [] }) },
+});
+
+const recentSubmissions = computed(() => {
+    const d = props.data || {};
+    const raw = d.recent_submissions ?? d.recentSubmissions ?? d.data?.recent_submissions;
+    if (Array.isArray(raw)) {
+        return raw;
+    }
+    if (raw && typeof raw === 'object') {
+        return Object.values(raw);
+    }
+    return [];
 });
 
 const statsCards = computed(() => {

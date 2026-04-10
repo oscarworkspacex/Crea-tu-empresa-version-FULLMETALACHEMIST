@@ -27,9 +27,11 @@ class DashboardController extends Controller
         $inReview = IntakeSubmission::where('review_status', 'in_review')->count();
         $completed = IntakeSubmission::where('review_status', 'completed')->count();
 
-        $recentSubmissions = IntakeSubmission::with('user:id,name,email')
-            ->latest('submitted_at')
-            ->take(5)
+        $recentSubmissions = IntakeSubmission::query()
+            ->with('user:id,name,email')
+            ->orderByDesc('submitted_at')
+            ->orderByDesc('id')
+            ->limit(5)
             ->get()
             ->map(fn ($s) => [
                 'id' => $s->id,
@@ -38,7 +40,9 @@ class DashboardController extends Controller
                 'payment_status' => $s->payment_status,
                 'review_status' => $s->review_status,
                 'submitted_at' => $s->submitted_at?->format('d/m/Y H:i'),
-            ]);
+            ])
+            ->values()
+            ->all();
 
         return response()->json([
             'stats' => [
@@ -52,6 +56,6 @@ class DashboardController extends Controller
                 'completed' => $completed,
             ],
             'recent_submissions' => $recentSubmissions,
-        ]);
+        ], 200, [], JSON_UNESCAPED_UNICODE);
     }
 }

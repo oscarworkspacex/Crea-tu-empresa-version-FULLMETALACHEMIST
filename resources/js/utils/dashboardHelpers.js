@@ -1,4 +1,4 @@
-export const TOTAL_TRACKING_STEPS = 6;
+export const TOTAL_TRACKING_STEPS = 8;
 
 export function progressPercent(step) {
     const s = Math.min(step ?? 0, TOTAL_TRACKING_STEPS);

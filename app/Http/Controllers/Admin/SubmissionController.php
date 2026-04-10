@@ -81,6 +81,7 @@ class SubmissionController extends Controller
             'payment_status' => $submission->payment_status,
             'review_status' => $submission->review_status,
             'tracking_step' => $submission->tracking_step,
+            'tracking_steps' => IntakeSubmission::TRACKING_STEPS,
             'reviewer_name' => $submission->reviewer?->name,
             'admin_notes' => $submission->admin_notes,
             'submitted_at' => $submission->submitted_at?->format('d/m/Y H:i'),

@@ -64,7 +64,29 @@
                         <button v-if="!isReadonly" type="button" class="text-rose-600 text-sm hover:underline" @click="$emit('remove-representante', idx)" :disabled="representantes.length === 1">Quitar</button>
                     </div>
                     <div class="mt-3 grid md:grid-cols-2 gap-2 text-sm">
-                        <label v-for="p in powers" :key="p + idx" class="inline-flex items-center gap-2"><input type="checkbox" :value="p" v-model="rep.poderes" :disabled="isReadonly"> {{ p }}</label>
+                        <div v-for="(p, pIdx) in powers" :key="`${idx}-${p}`" class="min-w-0">
+                            <span :id="`rep-power-desc-${idx}-${pIdx}`" class="sr-only">{{ powerTooltips[p] }}</span>
+                            <label class="inline-flex items-start gap-2">
+                                <input type="checkbox" :value="p" v-model="rep.poderes" :disabled="isReadonly" class="mt-0.5 shrink-0">
+                                <span class="inline-flex flex-wrap items-center gap-1.5 min-w-0">
+                                    <span>{{ p }}</span>
+                                    <button
+                                        type="button"
+                                        class="inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full border border-slate-300 bg-white text-[10px] font-bold text-slate-600 hover:bg-slate-100"
+                                        :title="powerTooltips[p]"
+                                        :aria-label="`Información sobre el poder: ${p}`"
+                                        :aria-expanded="repPowerCellKey(idx, pIdx) === activeRepPowerTooltip ? 'true' : 'false'"
+                                        :aria-describedby="`rep-power-desc-${idx}-${pIdx}`"
+                                        @click.stop="toggleRepPowerTooltip(idx, pIdx)"
+                                    >i</button>
+                                </span>
+                            </label>
+                            <p
+                                v-if="repPowerCellKey(idx, pIdx) === activeRepPowerTooltip"
+                                class="mt-1.5 rounded-md border border-slate-200 bg-slate-50 px-2 py-1.5 text-xs leading-relaxed text-slate-600"
+                                role="status"
+                            >{{ powerTooltips[p] }}</p>
+                        </div>
                     </div>
                 </div>
                 <button v-if="!isReadonly" type="button" @click="$emit('add-representante')" class="px-4 py-2 rounded-lg border border-slate-300 hover:bg-slate-50 text-sm">+ Agregar apoderado</button>
@@ -119,9 +141,19 @@ import DynamicMemberList from './DynamicMemberList.vue';
 const isReadonly = inject('intakeReadonly', false);
 
 const activeAdminPowerTooltip = ref('');
+const activeRepPowerTooltip = ref('');
+
+function repPowerCellKey(repIdx, powerIdx) {
+    return `${repIdx}-${powerIdx}`;
+}
 
 function toggleAdminPowerTooltip(powerLabel) {
     activeAdminPowerTooltip.value = activeAdminPowerTooltip.value === powerLabel ? '' : powerLabel;
+}
+
+function toggleRepPowerTooltip(repIdx, powerIdx) {
+    const key = repPowerCellKey(repIdx, powerIdx);
+    activeRepPowerTooltip.value = activeRepPowerTooltip.value === key ? '' : key;
 }
 
 const props = defineProps({
