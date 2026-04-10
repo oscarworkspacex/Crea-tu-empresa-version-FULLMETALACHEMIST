@@ -65,6 +65,13 @@ export const powers = [
     'Para otorgar y revocar poderes generales y especiales',
 ];
 
+/** Ayuda contextual para el tipo de administración (sección 8). Claves = valores de `form.adminTipo`. */
+export const adminTipoTooltips = {
+    unico: 'Concentra las decisiones en una sola persona, lo que agiliza la operación, pero reduce la supervisión y el control interno.',
+    consejo:
+        'Se recomienda porque permite una toma de decisiones colegiada, mayor control interno y mejor supervisión de la gestión, lo que reduce riesgos y fortalece la transparencia de la empresa.',
+};
+
 /** Descripciones para ayuda contextual (sección 8, poderes del administrador único). Claves = etiquetas en `powers`. */
 export const powerTooltips = {
     'Pleitos y cobranzas':

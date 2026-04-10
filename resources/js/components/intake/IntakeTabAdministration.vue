@@ -2,9 +2,53 @@
     <div class="space-y-10">
         <div class="rounded-2xl bg-white border border-slate-200 p-6 shadow-sm">
             <h3 class="font-bold text-slate-900">8. Administración de la empresa</h3>
-            <div class="mt-4 flex flex-wrap gap-6">
-                <label class="inline-flex items-center gap-2"><input v-model="form.adminTipo" value="unico" type="radio" :disabled="isReadonly"> {{ singleAdminRoleLabel }}</label>
-                <label class="inline-flex items-center gap-2"><input v-model="form.adminTipo" value="consejo" type="radio" :disabled="isReadonly"> {{ boardRoleLabel }}</label>
+            <div class="mt-4 flex flex-wrap gap-6 items-start">
+                <div class="min-w-0 max-w-md">
+                    <span id="admin-tipo-desc-unico" class="sr-only">{{ adminTipoTooltips.unico }}</span>
+                    <div class="inline-flex flex-wrap items-center gap-1.5">
+                        <label class="inline-flex items-center gap-2">
+                            <input v-model="form.adminTipo" value="unico" type="radio" :disabled="isReadonly">
+                            {{ singleAdminRoleLabel }}
+                        </label>
+                        <button
+                            type="button"
+                            class="inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full border border-slate-300 bg-white text-[10px] font-bold text-slate-600 hover:bg-slate-100"
+                            :title="adminTipoTooltips.unico"
+                            :aria-label="`Información sobre: ${singleAdminRoleLabel}`"
+                            :aria-expanded="activeAdminTipoTooltip === 'unico' ? 'true' : 'false'"
+                            aria-describedby="admin-tipo-desc-unico"
+                            @click.stop="toggleAdminTipoTooltip('unico')"
+                        >?</button>
+                    </div>
+                    <p
+                        v-if="activeAdminTipoTooltip === 'unico'"
+                        class="mt-1.5 rounded-md border border-slate-200 bg-slate-50 px-2 py-1.5 text-xs leading-relaxed text-slate-600"
+                        role="status"
+                    >{{ adminTipoTooltips.unico }}</p>
+                </div>
+                <div class="min-w-0 max-w-md">
+                    <span id="admin-tipo-desc-consejo" class="sr-only">{{ adminTipoTooltips.consejo }}</span>
+                    <div class="inline-flex flex-wrap items-center gap-1.5">
+                        <label class="inline-flex items-center gap-2">
+                            <input v-model="form.adminTipo" value="consejo" type="radio" :disabled="isReadonly">
+                            {{ boardRoleLabel }}
+                        </label>
+                        <button
+                            type="button"
+                            class="inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full border border-slate-300 bg-white text-[10px] font-bold text-slate-600 hover:bg-slate-100"
+                            :title="adminTipoTooltips.consejo"
+                            :aria-label="`Información sobre: ${boardRoleLabel}`"
+                            :aria-expanded="activeAdminTipoTooltip === 'consejo' ? 'true' : 'false'"
+                            aria-describedby="admin-tipo-desc-consejo"
+                            @click.stop="toggleAdminTipoTooltip('consejo')"
+                        >?</button>
+                    </div>
+                    <p
+                        v-if="activeAdminTipoTooltip === 'consejo'"
+                        class="mt-1.5 rounded-md border border-slate-200 bg-slate-50 px-2 py-1.5 text-xs leading-relaxed text-slate-600"
+                        role="status"
+                    >{{ adminTipoTooltips.consejo }}</p>
+                </div>
             </div>
 
             <div v-if="form.adminTipo === 'unico'" class="mt-4 space-y-3">
@@ -25,7 +69,7 @@
                                     :aria-expanded="activeAdminPowerTooltip === p ? 'true' : 'false'"
                                     :aria-describedby="`admin-power-desc-${idx}`"
                                     @click.stop="toggleAdminPowerTooltip(p)"
-                                >i</button>
+                                >?</button>
                             </span>
                         </label>
                         <p
@@ -78,7 +122,7 @@
                                         :aria-expanded="repPowerCellKey(idx, pIdx) === activeRepPowerTooltip ? 'true' : 'false'"
                                         :aria-describedby="`rep-power-desc-${idx}-${pIdx}`"
                                         @click.stop="toggleRepPowerTooltip(idx, pIdx)"
-                                    >i</button>
+                                    >?</button>
                                 </span>
                             </label>
                             <p
@@ -135,16 +179,21 @@
 
 <script setup>
 import { computed, inject, ref } from 'vue';
-import { powers, powerTooltips } from '../../constants/intakeOptions';
+import { powers, powerTooltips, adminTipoTooltips } from '../../constants/intakeOptions';
 import DynamicMemberList from './DynamicMemberList.vue';
 
 const isReadonly = inject('intakeReadonly', false);
 
 const activeAdminPowerTooltip = ref('');
+const activeAdminTipoTooltip = ref('');
 const activeRepPowerTooltip = ref('');
 
 function repPowerCellKey(repIdx, powerIdx) {
     return `${repIdx}-${powerIdx}`;
+}
+
+function toggleAdminTipoTooltip(tipo) {
+    activeAdminTipoTooltip.value = activeAdminTipoTooltip.value === tipo ? '' : tipo;
 }
 
 function toggleAdminPowerTooltip(powerLabel) {
