@@ -53,11 +53,21 @@
             </div>
         </nav>
 
-        <LandingHero :google-auth-error="googleAuthError" />
+        <LandingHero
+            :google-auth-error="googleAuthError"
+            @open-user-auth="openUserAuth"
+        />
 
         <LandingFooter
             :current-user-name="currentUserName"
             @open-admin-login="showAdminLogin = true"
+            @open-user-auth="openUserAuth"
+        />
+
+        <UserAuthModal
+            :visible="showUserAuth"
+            :initial-mode="userAuthMode"
+            @close="closeUserAuth"
         />
 
         <AdminLoginModal
@@ -68,13 +78,15 @@
 </template>
 
 <script setup>
-import { ref } from 'vue';
+import { onMounted, ref } from 'vue';
+import { useRoute, useRouter } from 'vue-router';
 import logoImage from '../../images/legal-flow-logo.jpg';
 import { performLogout, useUserMenu } from '../composables/useAuth';
 import { requestFreeConsultationViaWhatsApp } from '../composables/useWhatsApp';
 import AdminLoginModal from './landing/AdminLoginModal.vue';
 import LandingFooter from './landing/LandingFooter.vue';
 import LandingHero from './landing/LandingHero.vue';
+import UserAuthModal from './landing/UserAuthModal.vue';
 
 defineProps({
     currentUserName: { type: String, default: '' },
@@ -83,6 +95,32 @@ defineProps({
 
 defineEmits(['go-to-intake']);
 
+const route = useRoute();
+const router = useRouter();
+
 const { showUserMenu, toggleUserMenu } = useUserMenu();
 const showAdminLogin = ref(false);
+const showUserAuth = ref(false);
+const userAuthMode = ref('login');
+
+function openUserAuth(mode) {
+    userAuthMode.value = mode === 'register' ? 'register' : 'login';
+    showUserAuth.value = true;
+}
+
+function closeUserAuth() {
+    showUserAuth.value = false;
+    if (route.query.auth) {
+        const query = { ...route.query };
+        delete query.auth;
+        router.replace({ path: route.path, query });
+    }
+}
+
+onMounted(() => {
+    const mode = route.query.auth;
+    if (mode === 'login' || mode === 'register') {
+        openUserAuth(mode);
+    }
+});
 </script>

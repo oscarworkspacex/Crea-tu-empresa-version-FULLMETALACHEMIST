@@ -10,7 +10,7 @@
             <div class="flex flex-col sm:flex-row justify-center gap-4">
                 <button
                     v-if="!currentUserName"
-                    @click="continueWithGoogle('register')"
+                    @click="$emit('open-user-auth', 'register')"
                     class="px-10 py-4 bg-slate-900 text-white rounded-full font-bold text-lg hover:bg-blue-900 transition-all shadow-xl hover:shadow-2xl hover:-translate-y-1"
                 >
                     Comenzar ahora
@@ -64,9 +64,5 @@ defineProps({
     currentUserName: { type: String, default: '' },
 });
 
-defineEmits(['open-admin-login']);
-
-function continueWithGoogle(mode) {
-    window.location.href = `/auth/google/redirect?mode=${mode === 'register' ? 'register' : 'login'}`;
-}
+defineEmits(['open-admin-login', 'open-user-auth']);
 </script>

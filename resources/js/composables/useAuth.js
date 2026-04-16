@@ -31,7 +31,7 @@ export function apiHeaders() {
 
 export async function performLogout() {
     try {
-        await fetch('/auth/admin/logout', {
+        await fetch('/auth/logout', {
             method: 'POST',
             headers: apiHeaders(),
             credentials: 'include',

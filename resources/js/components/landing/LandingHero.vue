@@ -23,42 +23,23 @@
                     <div class="flex flex-col sm:flex-row gap-5 pt-4">
                         <button
                             type="button"
-                            @click="showAuthMenu = !showAuthMenu"
+                            @click="openAuth('register')"
                             class="px-8 py-4 rounded-xl font-bold text-white bg-gradient-to-r from-indigo-600 via-blue-600 to-cyan-500 shadow-xl shadow-blue-900/30 hover:from-indigo-500 hover:via-blue-500 hover:to-cyan-400 transition-all duration-300 hover:-translate-y-1"
                         >
                             Empezar
                         </button>
+                        <button
+                            type="button"
+                            @click="openAuth('login')"
+                            class="px-8 py-4 rounded-xl font-semibold text-white border border-white/20 bg-white/5 hover:bg-white/10 transition-all duration-300 hover:-translate-y-1"
+                        >
+                            Iniciar sesión
+                        </button>
                     </div>
 
-                    <div v-if="showAuthMenu" class="mt-5 max-w-xl rounded-2xl border border-white/20 bg-slate-900/80 backdrop-blur-xl p-5 shadow-2xl">
-                        <div class="flex items-start justify-between gap-4">
-                            <div>
-                                <h3 class="text-white font-semibold">Continuar con Google</h3>
-                                <p class="text-slate-300 text-sm mt-1">Elige la acción para continuar con tu cuenta de Gmail.</p>
-                            </div>
-                            <button type="button" class="text-slate-400 hover:text-white" @click="showAuthMenu = false">✕</button>
-                        </div>
-
-                        <div class="mt-4 grid sm:grid-cols-2 gap-3">
-                            <button
-                                type="button"
-                                @click="continueWithGoogle('login')"
-                                class="w-full rounded-xl border border-slate-600 bg-slate-800/70 px-4 py-3 text-left text-white hover:border-blue-400 hover:bg-slate-800 transition"
-                            >
-                                <span class="block font-semibold">Iniciar sesión</span>
-                                <span class="block text-xs text-slate-300 mt-1">Entrar con una cuenta ya registrada.</span>
-                            </button>
-
-                            <button
-                                type="button"
-                                @click="continueWithGoogle('register')"
-                                class="w-full rounded-xl border border-cyan-400/50 bg-cyan-500/10 px-4 py-3 text-left text-white hover:bg-cyan-500/20 transition"
-                            >
-                                <span class="block font-semibold">Crear cuenta nueva</span>
-                                <span class="block text-xs text-slate-200 mt-1">Registrar nuevo usuario con Google.</span>
-                            </button>
-                        </div>
-                    </div>
+                    <p class="text-sm text-slate-400">
+                        Puedes entrar con tu correo y contraseña o usar tu cuenta de Google.
+                    </p>
                 </div>
 
                 <div class="relative lg:h-auto animate-fade-in-left">
@@ -81,7 +62,6 @@
 </template>
 
 <script setup>
-import { ref } from 'vue';
 import heroImage from '../../../images/hero-image.jpg';
 import FlashMessage from '../FlashMessage.vue';
 
@@ -89,9 +69,9 @@ defineProps({
     googleAuthError: { type: String, default: '' },
 });
 
-const showAuthMenu = ref(false);
+const emit = defineEmits(['open-user-auth']);
 
-function continueWithGoogle(mode) {
-    window.location.href = `/auth/google/redirect?mode=${mode === 'register' ? 'register' : 'login'}`;
+function openAuth(mode) {
+    emit('open-user-auth', mode);
 }
 </script>

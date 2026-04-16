@@ -8,6 +8,8 @@ use App\Http\Controllers\Admin\SubmissionTrackingController;
 use App\Http\Controllers\Admin\UserController;
 use App\Http\Controllers\Auth\AdminAuthController;
 use App\Http\Controllers\Auth\GoogleAuthController;
+use App\Http\Controllers\Auth\PasswordResetController;
+use App\Http\Controllers\Auth\UserAuthController;
 use App\Http\Controllers\CompanyNameSuggestionController;
 use App\Http\Controllers\CompanySocialPurposeController;
 use App\Http\Controllers\IntakeSubmissionController;
@@ -33,6 +35,10 @@ Route::get('/aviso-de-privacidad', function () {
 Route::get('/iniciar-sesion', function () {
     return view('welcome');
 })->name('iniciar-sesion');
+
+Route::get('/restablecer-contrasena', function () {
+    return view('welcome');
+})->middleware('web')->name('password.reset');
 
 Route::get('/mi-cuenta/{any?}', function () {
     return view('welcome');
@@ -69,6 +75,26 @@ Route::post('/auth/admin/login', [AdminAuthController::class, 'login'])
 Route::post('/auth/admin/logout', [AdminAuthController::class, 'logout'])
     ->middleware(['web', 'auth'])
     ->name('auth.admin.logout');
+
+Route::post('/auth/register', [UserAuthController::class, 'register'])
+    ->middleware(['web', 'throttle:5,1'])
+    ->name('auth.register');
+
+Route::post('/auth/login', [UserAuthController::class, 'login'])
+    ->middleware(['web', 'throttle:10,1'])
+    ->name('auth.login');
+
+Route::post('/auth/logout', [UserAuthController::class, 'logout'])
+    ->middleware(['web', 'auth'])
+    ->name('auth.logout');
+
+Route::post('/auth/password/forgot', [PasswordResetController::class, 'sendResetLink'])
+    ->middleware(['web', 'throttle:5,1'])
+    ->name('auth.password.forgot');
+
+Route::post('/auth/password/reset', [PasswordResetController::class, 'reset'])
+    ->middleware(['web', 'throttle:5,1'])
+    ->name('auth.password.update');
 
 Route::post('/api/intake/submissions', [IntakeSubmissionController::class, 'store'])
     ->middleware(['web', 'auth', 'throttle:30,1'])

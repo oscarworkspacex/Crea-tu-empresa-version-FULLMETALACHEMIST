@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Auth;
 
 use App\Http\Controllers\Controller;
 use App\Models\User;
+use App\Services\Auth\ClientRoleAssigner;
 use App\Services\GoogleOAuthStateCodec;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -17,7 +18,8 @@ use Throwable;
 class GoogleAuthController extends Controller
 {
     public function __construct(
-        private readonly GoogleOAuthStateCodec $googleOAuthStateCodec
+        private readonly GoogleOAuthStateCodec $googleOAuthStateCodec,
+        private readonly ClientRoleAssigner $clientRoleAssigner,
     ) {}
 
     public function redirect(Request $request): RedirectResponse
@@ -91,7 +93,7 @@ class GoogleAuthController extends Controller
             ])->save();
         }
 
-        $this->ensureClientRole($user);
+        $this->clientRoleAssigner->ensure($user);
 
         Auth::login($user, true);
         $request->session()->regenerate();
@@ -126,20 +128,5 @@ class GoogleAuthController extends Controller
         }
 
         return rtrim((string) Config::get('app.url'), '/').'/auth/google/callback';
-    }
-
-    /**
-     * Las cuentas de cliente deben tener el rol Spatie "user" para el panel (stats y filtros).
-     * No modifica administradores ni revisores.
-     */
-    private function ensureClientRole(User $user): void
-    {
-        if ($user->hasAnyRole(['admin', 'reviewer'])) {
-            return;
-        }
-
-        if (! $user->hasRole('user')) {
-            $user->assignRole('user');
-        }
     }
 }

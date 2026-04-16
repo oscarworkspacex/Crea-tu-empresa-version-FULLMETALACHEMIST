@@ -8,6 +8,7 @@ const AdminPanel = () => import('./components/AdminPanel.vue');
 const PaymentPage = () => import('./components/PaymentPage.vue');
 const PaymentResult = () => import('./components/PaymentResult.vue');
 const PrivacyNoticePage = () => import('./components/PrivacyNoticePage.vue');
+const ResetPasswordPage = () => import('./components/auth/ResetPasswordPage.vue');
 
 const DashboardLayout = () => import('./components/dashboard/DashboardLayout.vue');
 const DashboardHome = () => import('./components/dashboard/DashboardHome.vue');
@@ -21,6 +22,7 @@ const routes = [
     { path: '/', name: 'home', component: LandingPage },
     { path: '/iniciar-sesion', name: 'intake', component: IntakeFormPage },
     { path: '/aviso-de-privacidad', name: 'privacy', component: PrivacyNoticePage },
+    { path: '/restablecer-contrasena', name: 'password-reset', component: ResetPasswordPage },
     { path: '/admin', name: 'admin', component: AdminPanel, meta: { requiresAuth: true, requiresRole: 'admin' } },
     { path: '/pago', name: 'pago', component: PaymentPage, meta: { requiresAuth: true } },
     { path: '/pago/resultado', name: 'pago-resultado', component: PaymentResult, meta: { requiresAuth: true } },
@@ -54,8 +56,7 @@ router.beforeEach((to) => {
     if (to.meta.requiresAuth) {
         const { isAuthenticated, role } = useCurrentUser();
         if (!isAuthenticated) {
-            window.location.href = '/auth/google/redirect?mode=login';
-            return false;
+            return { name: 'home', query: { auth: 'login' } };
         }
         if (to.meta.requiresRole && !['admin', 'reviewer'].includes(role)) {
             return { name: 'home' };
