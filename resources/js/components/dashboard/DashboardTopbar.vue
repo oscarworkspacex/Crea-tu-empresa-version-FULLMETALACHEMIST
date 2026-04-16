@@ -98,7 +98,6 @@ const { showUserMenu: showMenu, toggleUserMenu } = useUserMenu();
 const breadcrumbMap = {
     '/mi-cuenta': null,
     '/mi-cuenta/solicitudes': 'Mis solicitudes',
-    '/mi-cuenta/documentos': 'Documentos',
     '/mi-cuenta/pagos': 'Pagos',
     '/mi-cuenta/configuracion': 'Mi perfil',
 };

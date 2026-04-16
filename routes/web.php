@@ -10,6 +10,7 @@ use App\Http\Controllers\Auth\AdminAuthController;
 use App\Http\Controllers\Auth\GoogleAuthController;
 use App\Http\Controllers\Auth\PasswordResetController;
 use App\Http\Controllers\Auth\UserAuthController;
+use App\Http\Controllers\Auth\UserPasswordController;
 use App\Http\Controllers\CompanyNameSuggestionController;
 use App\Http\Controllers\CompanySocialPurposeController;
 use App\Http\Controllers\IntakeSubmissionController;
@@ -128,6 +129,10 @@ Route::get('/api/user/profile', [UserProfileController::class, 'show'])
 Route::put('/api/user/billing', [UserProfileController::class, 'updateBilling'])
     ->middleware(['web', 'auth', 'throttle:30,1'])
     ->name('api.user.billing');
+
+Route::put('/api/user/password', [UserPasswordController::class, 'update'])
+    ->middleware(['web', 'auth', 'throttle:10,1'])
+    ->name('api.user.password.update');
 
 Route::get('/api/payment-status', [PaymentController::class, 'status'])
     ->middleware(['web'])

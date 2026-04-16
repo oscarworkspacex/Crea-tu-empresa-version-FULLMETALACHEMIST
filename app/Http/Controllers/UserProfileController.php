@@ -33,6 +33,8 @@ class UserProfileController extends Controller
                 'name' => $user->name,
                 'email' => $user->email,
                 'avatar' => $user->avatar,
+                'has_password' => $user->hasUsablePassword(),
+                'has_google' => $user->hasGoogleAccount(),
             ],
             'billing' => $user->billingProfile,
             'submissions' => $submissions,

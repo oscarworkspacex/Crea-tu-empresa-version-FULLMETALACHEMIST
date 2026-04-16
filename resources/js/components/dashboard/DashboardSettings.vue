@@ -163,26 +163,112 @@
                 </div>
             </div>
 
+            <!-- Password section -->
+            <div class="bg-white rounded-2xl border border-slate-200 p-6 lg:p-8 shadow-sm">
+                <div class="flex items-start justify-between gap-4 mb-5">
+                    <div>
+                        <h2 class="text-sm font-bold uppercase tracking-wider text-slate-400">
+                            {{ hasPassword ? 'Cambiar contraseña' : 'Configurar contraseña' }}
+                        </h2>
+                        <p v-if="!hasPassword" class="text-sm text-slate-500 mt-2 max-w-xl">
+                            Tu cuenta se creó con Google, por lo que aún no tienes una contraseña.
+                            Si configuras una aquí, podrás iniciar sesión con <strong>{{ profileData.email }}</strong>
+                            y esa contraseña, sin necesidad de usar Google la próxima vez.
+                        </p>
+                    </div>
+                    <span
+                        v-if="hasGoogle"
+                        class="inline-flex items-center gap-1.5 shrink-0 px-2.5 py-1 rounded-full text-[11px] font-medium bg-slate-100 text-slate-600 border border-slate-200"
+                    >
+                        <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="currentColor"><path d="M21.35 11.1h-9.17v2.93h5.51c-.24 1.27-1.48 3.72-5.51 3.72-3.32 0-6.02-2.75-6.02-6.13 0-3.38 2.7-6.13 6.02-6.13 1.89 0 3.16.8 3.88 1.49l2.64-2.54C17.1 3.09 14.86 2 12.18 2 6.97 2 2.75 6.22 2.75 11.42S6.97 20.84 12.18 20.84c7.04 0 9.33-4.94 9.33-7.52 0-.5-.05-.87-.16-2.22z"/></svg>
+                        Vinculada con Google
+                    </span>
+                </div>
+
+                <form @submit.prevent="savePassword" class="space-y-5">
+                    <div v-if="hasPassword">
+                        <label class="block text-xs font-semibold text-slate-600 mb-1.5">
+                            Contraseña actual <span class="text-rose-500">*</span>
+                        </label>
+                        <input
+                            v-model="passwordForm.current_password"
+                            type="password"
+                            autocomplete="current-password"
+                            class="input-base"
+                            placeholder="••••••••"
+                        />
+                        <p v-if="passwordErrors.current_password" class="mt-1 text-xs text-rose-500">
+                            {{ passwordErrors.current_password[0] }}
+                        </p>
+                    </div>
+
+                    <div class="grid sm:grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-600 mb-1.5">
+                                {{ hasPassword ? 'Nueva contraseña' : 'Contraseña' }} <span class="text-rose-500">*</span>
+                            </label>
+                            <input
+                                v-model="passwordForm.password"
+                                type="password"
+                                autocomplete="new-password"
+                                class="input-base"
+                                placeholder="Mínimo 8 caracteres"
+                            />
+                            <p v-if="passwordErrors.password" class="mt-1 text-xs text-rose-500">
+                                {{ passwordErrors.password[0] }}
+                            </p>
+                            <p v-else class="mt-1 text-xs text-slate-400">
+                                Al menos 8 caracteres, con mayúsculas, minúsculas y un número.
+                            </p>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-600 mb-1.5">
+                                Confirmar contraseña <span class="text-rose-500">*</span>
+                            </label>
+                            <input
+                                v-model="passwordForm.password_confirmation"
+                                type="password"
+                                autocomplete="new-password"
+                                class="input-base"
+                                placeholder="Repite la contraseña"
+                            />
+                        </div>
+                    </div>
+
+                    <div class="flex items-center gap-4 pt-2">
+                        <button
+                            type="submit"
+                            :disabled="savingPassword"
+                            class="inline-flex items-center gap-2 px-6 py-3 rounded-xl font-bold text-white bg-slate-900 hover:bg-blue-900 transition-all duration-300 shadow-lg hover:shadow-xl transform hover:-translate-y-0.5 disabled:opacity-50 disabled:cursor-not-allowed"
+                        >
+                            <div v-if="savingPassword" class="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin"></div>
+                            <svg v-else class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 11c0-1.657-1.343-3-3-3s-3 1.343-3 3 1.343 3 3 3 3-1.343 3-3zm0 0V7a4 4 0 118 0m-4 8v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2z"></path></svg>
+                            {{ hasPassword ? 'Actualizar contraseña' : 'Guardar contraseña' }}
+                        </button>
+                    </div>
+
+                    <div v-if="passwordSaved" class="rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-700 flex items-center gap-2">
+                        <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>
+                        {{ passwordSuccessMessage }}
+                    </div>
+
+                    <div v-if="passwordError" class="rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-700">
+                        {{ passwordError }}
+                    </div>
+                </form>
+            </div>
+
             <!-- Account info -->
             <div class="bg-white rounded-2xl border border-slate-200 p-6 lg:p-8 shadow-sm">
                 <h2 class="text-sm font-bold uppercase tracking-wider text-slate-400 mb-5">Cuenta</h2>
-                <div class="space-y-4">
-                    <div class="flex items-center gap-3 p-4 rounded-xl bg-slate-50 border border-slate-200/70">
-                        <svg class="w-5 h-5 text-slate-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 7a2 2 0 012 2m4 0a6 6 0 01-7.743 5.743L11 17H9v2H7v2H4a1 1 0 01-1-1v-2.586a1 1 0 01.293-.707l5.964-5.964A6 6 0 1121 9z"></path></svg>
-                        <div>
-                            <p class="text-sm font-medium text-slate-700">Sesión vinculada con Google</p>
-                            <p class="text-xs text-slate-400 mt-0.5">Tu cuenta fue creada con Google. No se requiere contraseña.</p>
-                        </div>
-                    </div>
-                    <button
-                        type="button"
-                        @click="performLogout"
-                        class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl text-sm font-medium text-rose-600 bg-rose-50 border border-rose-200 hover:bg-rose-100 transition-colors"
-                    >
-                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"></path></svg>
-                        Cerrar sesión
-                    </button>
-                </div>
+                <button
+                    type="button"
+                    @click="performLogout"
+                    class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl text-sm font-medium text-rose-600 bg-rose-50 border border-rose-200 hover:bg-rose-100 transition-colors"
+                >
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"></path></svg>
+                    Cerrar sesión
+                </button>
             </div>
         </template>
     </div>
@@ -200,6 +286,21 @@ const billingSaved = ref(false);
 const billingError = ref('');
 const billingErrors = ref({});
 let savedTimer = null;
+
+const hasPassword = ref(false);
+const hasGoogle = ref(false);
+const savingPassword = ref(false);
+const passwordSaved = ref(false);
+const passwordError = ref('');
+const passwordErrors = ref({});
+const passwordSuccessMessage = ref('');
+let passwordSavedTimer = null;
+
+const passwordForm = reactive({
+    current_password: '',
+    password: '',
+    password_confirmation: '',
+});
 
 const { name, email, avatar } = useCurrentUser();
 const profileData = reactive({
@@ -233,6 +334,8 @@ async function fetchProfile() {
         profileData.name = data.user.name;
         profileData.email = data.user.email;
         profileData.avatar = data.user.avatar;
+        hasPassword.value = Boolean(data.user.has_password);
+        hasGoogle.value = Boolean(data.user.has_google);
 
         if (data.billing) {
             assignBillingFromApi(data.billing);
@@ -291,6 +394,61 @@ async function saveBilling() {
     }
 }
 
-onBeforeUnmount(() => clearTimeout(savedTimer));
+async function savePassword() {
+    savingPassword.value = true;
+    passwordSaved.value = false;
+    passwordError.value = '';
+    passwordErrors.value = {};
+
+    const payload = {
+        password: passwordForm.password,
+        password_confirmation: passwordForm.password_confirmation,
+    };
+    if (hasPassword.value) {
+        payload.current_password = passwordForm.current_password;
+    }
+
+    try {
+        const res = await fetch('/api/user/password', {
+            method: 'PUT',
+            headers: apiHeaders(),
+            body: JSON.stringify(payload),
+        });
+
+        let data;
+        try {
+            data = await res.json();
+        } catch {
+            throw new Error('Respuesta inesperada del servidor.');
+        }
+
+        if (!res.ok) {
+            if (res.status === 422 && data.errors) {
+                passwordErrors.value = data.errors;
+                return;
+            }
+            throw new Error(data.message || 'No pudimos actualizar la contraseña.');
+        }
+
+        passwordSuccessMessage.value = data.message || 'Contraseña actualizada correctamente.';
+        passwordSaved.value = true;
+        hasPassword.value = true;
+        passwordForm.current_password = '';
+        passwordForm.password = '';
+        passwordForm.password_confirmation = '';
+
+        clearTimeout(passwordSavedTimer);
+        passwordSavedTimer = setTimeout(() => { passwordSaved.value = false; }, 5000);
+    } catch (e) {
+        passwordError.value = e.message || 'No pudimos actualizar la contraseña. Intenta de nuevo.';
+    } finally {
+        savingPassword.value = false;
+    }
+}
+
+onBeforeUnmount(() => {
+    clearTimeout(savedTimer);
+    clearTimeout(passwordSavedTimer);
+});
 onMounted(fetchProfile);
 </script>

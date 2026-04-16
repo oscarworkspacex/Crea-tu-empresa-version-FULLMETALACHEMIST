@@ -14,7 +14,6 @@ const DashboardLayout = () => import('./components/dashboard/DashboardLayout.vue
 const DashboardHome = () => import('./components/dashboard/DashboardHome.vue');
 const DashboardSubmissionsList = () => import('./components/dashboard/DashboardSubmissionsList.vue');
 const DashboardSubmissionDetail = () => import('./components/dashboard/DashboardSubmissionDetail.vue');
-const DashboardDocuments = () => import('./components/dashboard/DashboardDocuments.vue');
 const DashboardPayments = () => import('./components/dashboard/DashboardPayments.vue');
 const DashboardSettings = () => import('./components/dashboard/DashboardSettings.vue');
 
@@ -35,7 +34,6 @@ const routes = [
             { path: '', name: 'dashboard', component: DashboardHome },
             { path: 'solicitudes', name: 'submissions', component: DashboardSubmissionsList },
             { path: 'solicitudes/:id', name: 'submission-detail', component: DashboardSubmissionDetail },
-            { path: 'documentos', name: 'documents', component: DashboardDocuments },
             { path: 'pagos', name: 'payments', component: DashboardPayments },
             { path: 'configuracion', name: 'settings', component: DashboardSettings },
         ],

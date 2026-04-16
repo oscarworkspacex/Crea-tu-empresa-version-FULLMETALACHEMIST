@@ -30,6 +30,7 @@ class UserAuthController extends Controller
                 'name' => $data['name'],
                 'email' => $data['email'],
                 'password' => $data['password'],
+                'password_set_at' => now(),
             ]);
 
             $user->forceFill(['email_verified_at' => now()])->save();

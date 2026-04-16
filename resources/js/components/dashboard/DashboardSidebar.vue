@@ -120,10 +120,6 @@ const IconFolder = (_, { attrs }) => h('svg', { ...attrs, fill: 'none', stroke: 
     h('path', { 'stroke-linecap': 'round', 'stroke-linejoin': 'round', 'stroke-width': '2', d: 'M3 7v10a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-6l-2-2H5a2 2 0 00-2 2z' }),
 ]);
 
-const IconDocument = (_, { attrs }) => h('svg', { ...attrs, fill: 'none', stroke: 'currentColor', viewBox: '0 0 24 24' }, [
-    h('path', { 'stroke-linecap': 'round', 'stroke-linejoin': 'round', 'stroke-width': '2', d: 'M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z' }),
-]);
-
 const IconCreditCard = (_, { attrs }) => h('svg', { ...attrs, fill: 'none', stroke: 'currentColor', viewBox: '0 0 24 24' }, [
     h('path', { 'stroke-linecap': 'round', 'stroke-linejoin': 'round', 'stroke-width': '2', d: 'M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z' }),
 ]);
@@ -147,7 +143,6 @@ const IconLogout = (_, { attrs }) => h('svg', { ...attrs, fill: 'none', stroke: 
 const mainItems = computed(() => [
     { to: '/mi-cuenta', label: 'Resumen', icon: IconChart, badge: null, exact: true },
     { to: '/mi-cuenta/solicitudes', label: 'Mis solicitudes', icon: IconFolder, badge: null, exact: false },
-    { to: '/mi-cuenta/documentos', label: 'Documentos', icon: IconDocument, badge: null, exact: false },
     { to: '/mi-cuenta/pagos', label: 'Pagos', icon: IconCreditCard, badge: null, exact: false },
     { to: '/mi-cuenta/configuracion', label: 'Mi perfil', icon: IconUser, badge: null, exact: false },
 ]);

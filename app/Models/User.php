@@ -26,6 +26,7 @@ class User extends Authenticatable
         'google_id',
         'avatar',
         'password',
+        'password_set_at',
     ];
 
     /**
@@ -47,6 +48,7 @@ class User extends Authenticatable
     {
         return [
             'email_verified_at' => 'datetime',
+            'password_set_at' => 'datetime',
             'password' => 'hashed',
         ];
     }
@@ -59,5 +61,21 @@ class User extends Authenticatable
     public function billingProfile(): HasOne
     {
         return $this->hasOne(BillingProfile::class);
+    }
+
+    /**
+     * Indica si el usuario tiene una contraseña real configurada por él mismo
+     * (registro clásico, restablecimiento o cambio manual). Los usuarios que
+     * entraron solo por Google tienen un hash aleatorio interno y se consideran
+     * "sin contraseña" hasta que la configuren desde su perfil.
+     */
+    public function hasUsablePassword(): bool
+    {
+        return $this->password_set_at !== null;
+    }
+
+    public function hasGoogleAccount(): bool
+    {
+        return filled($this->google_id);
     }
 }
