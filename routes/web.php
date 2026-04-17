@@ -37,6 +37,10 @@ Route::get('/iniciar-sesion', function () {
     return view('welcome');
 })->name('iniciar-sesion');
 
+Route::get('/crear-empresa', function () {
+    return view('welcome');
+})->name('crear-empresa');
+
 Route::get('/restablecer-contrasena', function () {
     return view('welcome');
 })->middleware('web')->name('password.reset');

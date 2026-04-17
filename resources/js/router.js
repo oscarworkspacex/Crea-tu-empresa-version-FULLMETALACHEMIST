@@ -19,7 +19,15 @@ const DashboardSettings = () => import('./components/dashboard/DashboardSettings
 
 const routes = [
     { path: '/', name: 'home', component: LandingPage },
-    { path: '/iniciar-sesion', name: 'intake', component: IntakeFormPage },
+
+    // Wizard de constitución: ruta principal legible + alias legacy para compatibilidad.
+    {
+        path: '/crear-empresa',
+        name: 'intake',
+        component: IntakeFormPage,
+        alias: ['/iniciar-sesion'],
+    },
+
     { path: '/aviso-de-privacidad', name: 'privacy', component: PrivacyNoticePage },
     { path: '/restablecer-contrasena', name: 'password-reset', component: ResetPasswordPage },
     { path: '/admin', name: 'admin', component: AdminPanel, meta: { requiresAuth: true, requiresRole: 'admin' } },
@@ -40,6 +48,7 @@ const routes = [
     },
 
     { path: '/mi-solicitud', redirect: '/mi-cuenta/solicitudes' },
+    { path: '/mi-solicitud/:id', redirect: (to) => `/mi-cuenta/solicitudes/${to.params.id}` },
 ];
 
 const router = createRouter({

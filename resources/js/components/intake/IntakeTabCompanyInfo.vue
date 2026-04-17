@@ -22,7 +22,7 @@
             <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-start">
                 <div class="lg:col-span-8 space-y-3">
                     <div class="flex items-center gap-2">
-                        <h3 class="font-bold text-slate-900">1. Nombre de la empresa</h3>
+                        <h3 class="font-bold text-slate-900">¿Cómo se va a llamar?</h3>
                         <button
                             type="button"
                             @click="showNameHelp = !showNameHelp"
@@ -83,7 +83,7 @@
         </div>
 
         <div class="rounded-2xl bg-white border border-slate-200 p-6 shadow-sm">
-            <h3 class="font-bold text-slate-900">2. Tipo de sociedad</h3>
+            <h3 class="font-bold text-slate-900">Tipo de sociedad</h3>
             <p class="text-sm text-slate-500 mt-1">Selecciona el tipo de empresa. El término legal se ajusta automáticamente.</p>
             <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-3 mt-4">
                 <label v-for="op in societyOptions" :key="op.value" class="rounded-xl border p-3 transition"
@@ -114,7 +114,7 @@
 
         <div class="rounded-2xl bg-white border border-slate-200 p-6 shadow-sm">
             <div class="flex items-center gap-2">
-                <h3 class="font-bold text-slate-900">3. Domicilio de la empresa</h3>
+                <h3 class="font-bold text-slate-900">Domicilio</h3>
                 <button
                     type="button"
                     @click="showDomicilioHelp = !showDomicilioHelp"
@@ -141,7 +141,7 @@
 
         <div class="rounded-2xl bg-white border border-slate-200 p-6 shadow-sm">
             <div class="flex items-center gap-2">
-                <h3 class="font-bold text-slate-900">4. Duración de la empresa</h3>
+                <h3 class="font-bold text-slate-900">Duración</h3>
                 <button
                     type="button"
                     @click="showDuracionHelp = !showDuracionHelp"

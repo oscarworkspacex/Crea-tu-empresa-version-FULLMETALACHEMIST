@@ -1,7 +1,7 @@
 <template>
     <div class="rounded-2xl bg-white border border-slate-200 p-6 shadow-sm">
         <div class="flex items-center gap-2">
-            <h3 class="font-bold text-slate-900">6. Capital social</h3>
+            <h3 class="font-bold text-slate-900">Capital y reparto</h3>
             <button
                 type="button"
                 @click="showCapitalHelp = !showCapitalHelp"

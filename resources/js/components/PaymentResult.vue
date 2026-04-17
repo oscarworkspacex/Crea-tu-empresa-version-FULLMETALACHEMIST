@@ -1,147 +1,147 @@
 <template>
-    <div class="min-h-screen bg-gradient-to-br from-slate-50 via-white to-slate-100 font-sans">
-        <nav class="bg-white border-b border-slate-200 shadow-sm">
-            <div class="max-w-4xl mx-auto px-6 h-16 flex items-center justify-between">
-                <div class="flex items-center gap-3">
-                    <div class="relative w-8 h-8 flex items-center justify-center">
-                        <div class="absolute inset-0 bg-gradient-to-tr from-amber-500 to-amber-400 rounded-lg"></div>
-                        <span class="relative text-slate-900 font-serif font-bold text-sm">L</span>
-                    </div>
-                    <span class="text-lg font-serif font-bold text-slate-900 tracking-tight">Legal Flow</span>
-                </div>
+    <div class="min-h-screen bg-canvas-100 font-sans antialiased">
+        <nav class="bg-white/85 backdrop-blur-xl border-b border-slate-200/70 sticky top-0 z-40">
+            <div class="max-w-4xl mx-auto px-5 sm:px-6 h-[72px] flex items-center justify-between">
+                <router-link to="/" class="flex items-center gap-2.5">
+                    <img :src="logo" alt="Legal Flow" class="h-8 w-auto" />
+                </router-link>
             </div>
         </nav>
 
         <!-- Step indicator -->
         <div class="max-w-2xl mx-auto px-6 pt-8">
-            <div class="flex items-center justify-center gap-0">
+            <div class="flex items-center justify-center">
                 <div class="flex items-center gap-2">
-                    <div class="w-8 h-8 rounded-full bg-emerald-500 flex items-center justify-center">
-                        <svg class="w-4 h-4 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"></path></svg>
+                    <div class="w-8 h-8 rounded-full bg-emerald-500 flex items-center justify-center shadow-md shadow-emerald-500/30">
+                        <Check class="w-4 h-4 text-white" :stroke-width="2.8" />
                     </div>
-                    <span class="text-sm font-medium text-emerald-700">Formulario</span>
+                    <span class="text-sm font-medium text-slate-700">Formulario</span>
                 </div>
-                <div class="w-12 h-px bg-emerald-300 mx-2"></div>
+                <div class="w-10 h-px bg-emerald-300 mx-3 hidden sm:block"></div>
                 <div class="flex items-center gap-2">
-                    <div class="w-8 h-8 rounded-full bg-emerald-500 flex items-center justify-center">
-                        <svg class="w-4 h-4 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"></path></svg>
+                    <div class="w-8 h-8 rounded-full bg-emerald-500 flex items-center justify-center shadow-md shadow-emerald-500/30">
+                        <Check class="w-4 h-4 text-white" :stroke-width="2.8" />
                     </div>
-                    <span class="text-sm font-medium text-emerald-700">Pago</span>
+                    <span class="text-sm font-medium text-slate-700">Pago</span>
                 </div>
-                <div class="w-12 h-px mx-2" :class="resolvedStatus === 'approved' ? 'bg-emerald-300' : 'bg-slate-300'"></div>
+                <div class="w-10 h-px mx-3 hidden sm:block" :class="resolvedStatus === 'approved' ? 'bg-emerald-300' : 'bg-slate-300'"></div>
                 <div class="flex items-center gap-2">
                     <div class="w-8 h-8 rounded-full flex items-center justify-center" :class="stepThreeClasses">
-                        <svg v-if="resolvedStatus === 'approved'" class="w-4 h-4 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"></path></svg>
-                        <span v-else class="font-bold text-sm" :class="resolvedStatus === 'pending' ? 'text-amber-700' : 'text-slate-500'">3</span>
+                        <Check v-if="resolvedStatus === 'approved'" class="w-4 h-4 text-white" :stroke-width="2.8" />
+                        <span v-else class="font-bold text-xs" :class="resolvedStatus === 'pending' ? 'text-white' : 'text-slate-500'">3</span>
                     </div>
-                    <span class="text-sm font-medium" :class="resolvedStatus === 'approved' ? 'text-emerald-700' : resolvedStatus === 'pending' ? 'text-amber-600' : 'text-slate-400'">Confirmación</span>
+                    <span class="text-sm font-medium" :class="resolvedStatus === 'approved' ? 'text-slate-900' : resolvedStatus === 'pending' ? 'text-amber-700' : 'text-slate-500'">Confirmación</span>
                 </div>
             </div>
         </div>
 
-        <main class="max-w-2xl mx-auto px-6 py-8">
+        <main class="max-w-2xl mx-auto px-5 sm:px-6 py-12">
             <!-- Loading -->
             <div v-if="loading" class="flex flex-col items-center justify-center py-20">
-                <div class="w-10 h-10 border-4 border-slate-200 border-t-amber-500 rounded-full animate-spin"></div>
-                <p class="mt-4 text-sm text-slate-500">Verificando estado del pago...</p>
+                <div class="w-12 h-12 border-4 border-slate-200 border-t-gold-500 rounded-full animate-spin"></div>
+                <p class="mt-5 text-sm text-slate-500">Verificando tu pago…</p>
             </div>
 
             <!-- Missing reference -->
-            <div v-else-if="missingReference" class="text-center py-20">
-                <div class="w-20 h-20 mx-auto mb-6 bg-slate-100 rounded-full flex items-center justify-center">
-                    <svg class="w-10 h-10 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8.228 9c.549-1.165 2.03-2 3.772-2 2.21 0 4 1.343 4 3 0 1.4-1.278 2.575-3.006 2.907-.542.104-.994.54-.994 1.093m0 3h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+            <div v-else-if="missingReference" class="text-center py-16">
+                <div class="w-20 h-20 mx-auto mb-6 bg-slate-100 rounded-2xl flex items-center justify-center">
+                    <HelpCircle class="w-10 h-10 text-slate-400" :stroke-width="1.6" />
                 </div>
                 <h1 class="text-2xl font-serif font-bold text-slate-900">No se encontró información del pago</h1>
-                <p class="mt-3 text-slate-500 max-w-md mx-auto">No pudimos identificar la referencia de pago. Esto puede ocurrir si accediste a esta página directamente.</p>
+                <p class="mt-3 text-slate-500 max-w-md mx-auto">No pudimos identificar la referencia de pago. Esto ocurre si accediste a esta página directamente.</p>
                 <div class="mt-8 flex flex-col sm:flex-row gap-3 justify-center">
-                    <a href="/mi-cuenta/solicitudes" class="px-6 py-3 bg-slate-900 text-white rounded-xl font-semibold text-sm hover:bg-slate-800 transition-colors">
-                        Ver mis solicitudes
-                    </a>
+                    <BaseButton tag="router-link" to="/mi-cuenta/solicitudes" variant="dark" size="md">Ver mis solicitudes</BaseButton>
                 </div>
             </div>
 
             <template v-else>
                 <!-- Approved -->
                 <div v-if="resolvedStatus === 'approved'" class="text-center">
-                    <div class="w-20 h-20 mx-auto mb-6 bg-emerald-100 rounded-full flex items-center justify-center">
-                        <svg class="w-10 h-10 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>
-                    </div>
-                    <h1 class="text-2xl lg:text-3xl font-serif font-bold text-slate-900">Pago confirmado</h1>
-                    <p class="mt-3 text-slate-500 max-w-md mx-auto">Tu pago ha sido procesado exitosamente. Nuestro equipo revisará tu solicitud y te contactaremos pronto.</p>
-
-                    <div v-if="paymentInfo" class="mt-8 bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden text-left">
-                        <div class="bg-emerald-50 border-b border-emerald-100 px-6 py-3">
-                            <p class="text-sm font-semibold text-emerald-800">Detalles del pago</p>
+                    <div class="relative w-24 h-24 mx-auto mb-7">
+                        <div class="absolute inset-0 rounded-full bg-emerald-400/30 animate-ring-pulse"></div>
+                        <div class="relative w-24 h-24 rounded-full bg-gradient-to-br from-emerald-500 to-emerald-400 flex items-center justify-center shadow-xl shadow-emerald-500/40">
+                            <Check class="w-12 h-12 text-white" :stroke-width="3" />
                         </div>
-                        <div class="px-6 py-4 space-y-3">
-                            <div class="flex justify-between text-sm">
-                                <span class="text-slate-500">Monto</span>
-                                <span class="font-semibold text-slate-900">${{ Number(paymentInfo.amount).toLocaleString('es-MX', { minimumFractionDigits: 2 }) }} {{ paymentInfo.currency }}</span>
-                            </div>
-                            <div class="flex justify-between text-sm">
-                                <span class="text-slate-500">Servicio</span>
+                    </div>
+                    <h1 class="text-3xl lg:text-4xl font-serif font-bold text-slate-900 tracking-tight">
+                        ¡Pago confirmado!
+                    </h1>
+                    <p class="mt-3 text-slate-600 max-w-md mx-auto">
+                        Tu solicitud está en camino. Revisaremos todo y te contactaremos en breve con los próximos pasos.
+                    </p>
+
+                    <div v-if="paymentInfo" class="mt-8 bg-white rounded-3xl border border-slate-200 shadow-sm overflow-hidden text-left">
+                        <div class="bg-gradient-to-r from-emerald-50 to-emerald-50/50 border-b border-emerald-100 px-6 py-3.5">
+                            <p class="text-sm font-semibold text-emerald-800 flex items-center gap-2">
+                                <Receipt class="w-4 h-4" />
+                                Detalles del pago
+                            </p>
+                        </div>
+                        <div class="px-6 py-5 space-y-3.5">
+                            <DetailRow label="Monto">
+                                <span class="font-bold text-slate-900">${{ Number(paymentInfo.amount).toLocaleString('es-MX', { minimumFractionDigits: 2 }) }} {{ paymentInfo.currency }}</span>
+                            </DetailRow>
+                            <DetailRow label="Servicio">
                                 <span class="text-slate-700">{{ paymentInfo.description }}</span>
-                            </div>
-                            <div class="flex justify-between text-sm">
-                                <span class="text-slate-500">Referencia</span>
-                                <span class="text-slate-700 font-mono text-xs">{{ paymentInfo.external_reference }}</span>
-                            </div>
-                            <div v-if="paymentInfo.paid_at" class="flex justify-between text-sm">
-                                <span class="text-slate-500">Fecha</span>
+                            </DetailRow>
+                            <DetailRow label="Referencia">
+                                <span class="text-slate-600 font-mono text-xs bg-slate-50 px-2 py-0.5 rounded">{{ paymentInfo.external_reference }}</span>
+                            </DetailRow>
+                            <DetailRow v-if="paymentInfo.paid_at" label="Fecha">
                                 <span class="text-slate-700">{{ paymentInfo.paid_at }}</span>
-                            </div>
+                            </DetailRow>
                         </div>
                     </div>
 
                     <div class="mt-8 flex flex-col sm:flex-row gap-3 justify-center">
-                        <a href="/mi-cuenta/solicitudes" class="px-6 py-3 bg-slate-900 text-white rounded-xl font-semibold text-sm hover:bg-slate-800 transition-colors">
+                        <BaseButton tag="router-link" to="/mi-cuenta/solicitudes" variant="dark" size="md">
                             Ver mi solicitud
-                        </a>
-                        <a href="/mi-cuenta" class="px-6 py-3 bg-white border border-slate-200 text-slate-700 rounded-xl font-semibold text-sm hover:bg-slate-50 transition-colors">
+                        </BaseButton>
+                        <BaseButton tag="router-link" to="/mi-cuenta" variant="outline" size="md">
                             Ir al panel
-                        </a>
+                        </BaseButton>
                     </div>
                 </div>
 
                 <!-- Pending -->
                 <div v-else-if="resolvedStatus === 'pending'" class="text-center">
-                    <div class="w-20 h-20 mx-auto mb-6 bg-amber-100 rounded-full flex items-center justify-center">
-                        <svg class="w-10 h-10 text-amber-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                    <div class="w-20 h-20 mx-auto mb-6 bg-gradient-to-br from-amber-100 to-amber-50 rounded-2xl flex items-center justify-center border border-amber-200">
+                        <Clock class="w-10 h-10 text-amber-600" :stroke-width="1.8" />
                     </div>
-                    <h1 class="text-2xl lg:text-3xl font-serif font-bold text-slate-900">Pago pendiente</h1>
-                    <p class="mt-3 text-slate-500 max-w-md mx-auto">Tu pago está siendo procesado. Recibirás una confirmación cuando se complete. No es necesario que realices otra acción.</p>
+                    <h1 class="text-2xl lg:text-3xl font-serif font-bold text-slate-900">Pago en proceso</h1>
+                    <p class="mt-3 text-slate-600 max-w-md mx-auto">
+                        Estamos esperando la confirmación. Te avisaremos por email en cuanto se complete.
+                    </p>
 
-                    <div class="mt-8 bg-amber-50 border border-amber-200 rounded-xl px-6 py-4">
-                        <p class="text-sm text-amber-800">
-                            <strong>Importante:</strong> Si elegiste un método de pago en efectivo, recuerda completar el pago en el punto de pago indicado antes de la fecha de vencimiento.
+                    <div class="mt-8 bg-amber-50 border border-amber-200 rounded-2xl px-6 py-4 text-left flex gap-3">
+                        <Info class="w-5 h-5 text-amber-600 flex-shrink-0 mt-0.5" />
+                        <p class="text-sm text-amber-900">
+                            <strong>Importante:</strong> Si elegiste un pago en efectivo, recuerda completarlo en el punto indicado antes de la fecha de vencimiento.
                         </p>
                     </div>
 
                     <div class="mt-8 flex flex-col sm:flex-row gap-3 justify-center">
-                        <a href="/mi-cuenta/solicitudes" class="px-6 py-3 bg-slate-900 text-white rounded-xl font-semibold text-sm hover:bg-slate-800 transition-colors">
+                        <BaseButton tag="router-link" to="/mi-cuenta/solicitudes" variant="dark" size="md">
                             Ver mi solicitud
-                        </a>
+                        </BaseButton>
                     </div>
                 </div>
 
-                <!-- Rejected / Failed -->
+                <!-- Rejected -->
                 <div v-else class="text-center">
-                    <div class="w-20 h-20 mx-auto mb-6 bg-rose-100 rounded-full flex items-center justify-center">
-                        <svg class="w-10 h-10 text-rose-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+                    <div class="w-20 h-20 mx-auto mb-6 bg-gradient-to-br from-rose-100 to-rose-50 rounded-2xl flex items-center justify-center border border-rose-200">
+                        <X class="w-10 h-10 text-rose-500" :stroke-width="2.2" />
                     </div>
                     <h1 class="text-2xl lg:text-3xl font-serif font-bold text-slate-900">Pago no completado</h1>
-                    <p class="mt-3 text-slate-500 max-w-md mx-auto">{{ rejectionMessage }}</p>
+                    <p class="mt-3 text-slate-600 max-w-md mx-auto">{{ rejectionMessage }}</p>
 
                     <div class="mt-8 flex flex-col sm:flex-row gap-3 justify-center">
-                        <button
-                            @click="retryPayment"
-                            class="px-6 py-3 bg-[#009ee3] text-white rounded-xl font-semibold text-sm hover:bg-[#0087c9] transition-colors"
-                        >
+                        <BaseButton variant="primary" size="md" @click="retryPayment">
                             Reintentar pago
-                        </button>
-                        <a href="/mi-cuenta/solicitudes" class="px-6 py-3 bg-white border border-slate-200 text-slate-700 rounded-xl font-semibold text-sm hover:bg-slate-50 transition-colors">
+                        </BaseButton>
+                        <BaseButton tag="router-link" to="/mi-cuenta/solicitudes" variant="outline" size="md">
                             Ver mi solicitud
-                        </a>
+                        </BaseButton>
                     </div>
                 </div>
             </template>
@@ -150,9 +150,12 @@
 </template>
 
 <script setup>
-import { computed, onMounted, ref } from 'vue';
+import { Check, Clock, HelpCircle, Info, Receipt, X } from 'lucide-vue-next';
+import { computed, h, onMounted, ref } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
+import logo from '../../images/legal-flow-logo.svg';
 import { apiHeaders } from '../composables/useAuth';
+import BaseButton from './ui/BaseButton.vue';
 
 const route = useRoute();
 const router = useRouter();
@@ -161,6 +164,7 @@ const loading = ref(true);
 const paymentInfo = ref(null);
 const queryStatus = ref('');
 const missingReference = ref(false);
+const confettiFired = ref(false);
 
 const resolvedStatus = computed(() => {
     if (paymentInfo.value) {
@@ -176,24 +180,39 @@ const resolvedStatus = computed(() => {
 });
 
 const stepThreeClasses = computed(() => {
-    if (resolvedStatus.value === 'approved') return 'bg-emerald-500';
-    if (resolvedStatus.value === 'pending') return 'bg-amber-400';
+    if (resolvedStatus.value === 'approved') return 'bg-emerald-500 shadow-md shadow-emerald-500/30';
+    if (resolvedStatus.value === 'pending') return 'bg-amber-400 shadow-md shadow-amber-400/30';
     return 'bg-slate-200';
 });
 
 const rejectionMessage = computed(() => {
     const detail = paymentInfo.value?.mp_status_detail;
     const messages = {
-        cc_rejected_call_for_authorize: 'Tu banco requiere que autorices el pago. Contacta a tu banco e inténtalo de nuevo.',
+        cc_rejected_call_for_authorize: 'Tu banco requiere que autorices el pago. Contáctalo e inténtalo de nuevo.',
         cc_rejected_insufficient_amount: 'Tu tarjeta no tiene fondos suficientes.',
         cc_rejected_bad_filled_security_code: 'El código de seguridad es incorrecto.',
         cc_rejected_bad_filled_date: 'La fecha de vencimiento es incorrecta.',
         cc_rejected_bad_filled_other: 'Algún dato de la tarjeta es incorrecto.',
         cc_rejected_high_risk: 'El pago fue rechazado por el sistema de seguridad.',
-        cc_rejected_max_attempts: 'Alcanzaste el límite de intentos. Intenta con otro medio de pago.',
+        cc_rejected_max_attempts: 'Alcanzaste el límite de intentos. Prueba con otro medio de pago.',
     };
-    return messages[detail] || 'El pago fue rechazado o cancelado. Puedes intentarlo de nuevo con otro medio de pago.';
+    return messages[detail] || 'El pago fue rechazado o cancelado. Prueba de nuevo con otro medio de pago.';
 });
+
+async function fireConfetti() {
+    if (confettiFired.value) return;
+    confettiFired.value = true;
+    try {
+        const { default: confetti } = await import('canvas-confetti');
+        const end = Date.now() + 1200;
+        const colors = ['#d4a84b', '#eac478', '#f0d79a', '#ffffff'];
+        (function frame() {
+            confetti({ particleCount: 4, angle: 60, spread: 55, origin: { x: 0, y: 0.7 }, colors });
+            confetti({ particleCount: 4, angle: 120, spread: 55, origin: { x: 1, y: 0.7 }, colors });
+            if (Date.now() < end) requestAnimationFrame(frame);
+        }());
+    } catch { /* canvas-confetti missing; silent */ }
+}
 
 async function loadPaymentResult() {
     const reference = route.query.ref;
@@ -227,20 +246,30 @@ async function loadPaymentResult() {
             paymentInfo.value = data.payment;
         }
     } catch {
-        // Fall back to query param status
+        /* fall back to query param */
     } finally {
         loading.value = false;
+        if (resolvedStatus.value === 'approved') {
+            setTimeout(fireConfetti, 250);
+        }
     }
 }
 
 function retryPayment() {
     const submissionId = sessionStorage.getItem('pending_payment_submission_id');
-    if (submissionId) {
-        router.push('/pago');
-    } else {
-        router.push('/mi-cuenta/pagos');
-    }
+    if (submissionId) router.push('/pago');
+    else router.push('/mi-cuenta/pagos');
 }
+
+const DetailRow = {
+    props: { label: String },
+    setup(props, { slots }) {
+        return () => h('div', { class: 'flex justify-between items-center gap-4 text-sm' }, [
+            h('span', { class: 'text-slate-500' }, props.label),
+            h('span', { class: 'text-right' }, slots.default ? slots.default() : null),
+        ]);
+    },
+};
 
 onMounted(loadPaymentResult);
 </script>

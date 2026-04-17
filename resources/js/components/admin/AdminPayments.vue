@@ -1,12 +1,12 @@
 <template>
     <div>
         <div class="mb-8">
-            <h1 class="text-2xl font-serif font-bold text-slate-900">Configuración de pagos</h1>
-            <p class="mt-1 text-sm text-slate-500">Administra el modo de pago con Mercado Pago Checkout Pro.</p>
+            <h1 class="text-2xl lg:text-[1.9rem] font-serif font-bold text-slate-900 tracking-tight">Pagos</h1>
+            <p class="mt-1 text-sm text-slate-500">Configuración de Mercado Pago Checkout Pro.</p>
         </div>
 
         <div v-if="loading" class="flex items-center justify-center py-20">
-            <div class="w-8 h-8 border-4 border-slate-200 border-t-amber-500 rounded-full animate-spin"></div>
+            <div class="w-8 h-8 border-4 border-slate-200 border-t-gold-500 rounded-full animate-spin"></div>
         </div>
 
         <div v-else class="space-y-6">

@@ -1,7 +1,7 @@
 <template>
     <div class="rounded-2xl bg-white border border-slate-200 p-6 shadow-sm">
         <div class="flex items-center justify-between gap-3">
-            <h3 class="font-bold text-slate-900">7. {{ partnerLabel }}s de la empresa</h3>
+            <h3 class="font-bold text-slate-900">Datos de cada {{ partnerLabel.toLowerCase() }}</h3>
             <button
                 type="button"
                 @click="showIntegrantesHelp = !showIntegrantesHelp"

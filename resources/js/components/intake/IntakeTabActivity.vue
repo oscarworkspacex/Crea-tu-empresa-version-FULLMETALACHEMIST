@@ -2,7 +2,7 @@
     <div class="space-y-10">
         <div class="rounded-2xl bg-white border border-slate-200 p-6 shadow-sm">
             <div class="flex items-center gap-2">
-                <h3 class="font-bold text-slate-900">5. Actividad de la empresa</h3>
+                <h3 class="font-bold text-slate-900">¿A qué se dedica tu empresa?</h3>
                 <button
                     type="button"
                     @click="showActivityHelp = !showActivityHelp"

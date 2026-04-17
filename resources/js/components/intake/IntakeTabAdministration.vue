@@ -1,7 +1,7 @@
 <template>
     <div class="space-y-10">
         <div class="rounded-2xl bg-white border border-slate-200 p-6 shadow-sm">
-            <h3 class="font-bold text-slate-900">8. Administración de la empresa</h3>
+            <h3 class="font-bold text-slate-900">Cómo se administra tu empresa</h3>
             <div class="mt-4 flex flex-wrap gap-6 items-start">
                 <div class="min-w-0 max-w-md">
                     <span id="admin-tipo-desc-unico" class="sr-only">{{ adminTipoTooltips.unico }}</span>
@@ -95,7 +95,7 @@
         </div>
 
         <div class="rounded-2xl bg-white border border-slate-200 p-6 shadow-sm">
-            <h3 class="font-bold text-slate-900">9. Representantes legales adicionales</h3>
+            <h3 class="font-bold text-slate-900">Apoderados adicionales</h3>
             <div class="mt-4 flex gap-6">
                 <label class="inline-flex items-center gap-2"><input v-model="form.tieneApoderados" :value="true" type="radio" :disabled="isReadonly"> Sí</label>
                 <label class="inline-flex items-center gap-2"><input v-model="form.tieneApoderados" :value="false" type="radio" :disabled="isReadonly"> No</label>
@@ -161,7 +161,7 @@
         </div>
 
         <div v-if="needsComisario" class="rounded-2xl bg-white border border-slate-200 p-6 shadow-sm">
-            <h3 class="font-bold text-slate-900">10. Comisario</h3>
+            <h3 class="font-bold text-slate-900">Comisario</h3>
             <div class="mt-3">
                 <DynamicMemberList
                     :members="comisarios"

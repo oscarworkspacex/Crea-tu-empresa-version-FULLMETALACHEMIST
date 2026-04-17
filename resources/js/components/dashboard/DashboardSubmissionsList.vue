@@ -6,7 +6,7 @@
                 <p class="text-sm text-slate-500 mt-1">Consulta el estado de tus trámites de constitución</p>
             </div>
             <router-link
-                to="/iniciar-sesion"
+                to="/crear-empresa"
                 class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl text-sm font-semibold text-white bg-slate-900 hover:bg-blue-900 shadow-sm transition-all duration-200 hover:shadow-md self-start"
             >
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6"></path></svg>
@@ -24,7 +24,7 @@
             </div>
             <p class="text-slate-600 font-medium mb-1">Aún no tienes solicitudes</p>
             <p class="text-sm text-slate-400 mb-5">Inicia el proceso de constitución de tu empresa</p>
-            <router-link to="/iniciar-sesion" class="inline-flex items-center gap-2 px-6 py-3 rounded-xl text-sm font-bold text-white bg-gradient-to-r from-indigo-600 via-blue-600 to-cyan-500 shadow-lg shadow-blue-600/20 hover:shadow-xl transition-all">
+            <router-link to="/crear-empresa" class="inline-flex items-center gap-2 px-6 py-3 rounded-xl text-sm font-bold text-white bg-gradient-to-r from-indigo-600 via-blue-600 to-cyan-500 shadow-lg shadow-blue-600/20 hover:shadow-xl transition-all">
                 Comenzar ahora
             </router-link>
         </div>

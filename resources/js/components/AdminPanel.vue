@@ -1,5 +1,5 @@
 <template>
-    <div class="min-h-screen bg-slate-50 font-sans flex">
+    <div class="min-h-screen bg-canvas-100 font-sans antialiased flex">
         <AdminSidebar
             :current-view="currentView === 'review' ? previousView : currentView"
             :pending-review-count="pendingReviewCount"
@@ -10,7 +10,7 @@
             @logout="handleLogout"
         />
 
-        <main class="flex-1 lg:ml-64 pt-16 lg:pt-0">
+        <main class="flex-1 lg:ml-64 pt-[60px] lg:pt-0">
             <div class="p-6 lg:p-10 max-w-7xl mx-auto">
                 <AdminDashboard
                     v-if="currentView === 'dashboard'"

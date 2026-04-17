@@ -6,8 +6,8 @@ export function progressPercent(step) {
 }
 
 export function stepClass(stepNum, currentStep) {
-    if (stepNum < currentStep) return 'bg-blue-600 text-white';
-    if (stepNum === currentStep) return 'bg-blue-600 text-white ring-4 ring-blue-100';
+    if (stepNum < currentStep) return 'bg-gradient-to-br from-emerald-500 to-emerald-400 text-white shadow-md shadow-emerald-500/30';
+    if (stepNum === currentStep) return 'bg-gradient-to-br from-indigo-600 to-cyan-500 text-white ring-4 ring-blue-500/15 shadow-lg shadow-blue-600/30';
     return 'bg-slate-100 text-slate-400';
 }
 
